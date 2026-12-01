@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>BORODA | BIO</title>
-    <!-- Подключаем Telegram WebApp для работы с именем и вибрацией -->
+    <!-- Подключаем Telegram WebApp -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
     
@@ -27,7 +27,7 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ================= ФОН (ГЛУБОКИЙ ДЫМ) ================= */
+        /* ================= ФОН ================= */
         .bg-layer { position: fixed; inset: 0; pointer-events: none; }
         .bg-gradient { background: radial-gradient(circle at 50% 50%, #151515 0%, #050505 60%, #000 100%); z-index: -4; }
         
@@ -38,7 +38,7 @@
         }
         .bg-vignette { box-shadow: inset 0 0 200px 60px #000; z-index: -1; }
 
-        /* ================= ЭКРАН ПРИВЕТСТВИЯ (С ИМЕНЕМ ИЗ ТГ) ================= */
+        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
         #welcome-screen {
             position: fixed; inset: 0; z-index: 100;
             background: #000;
@@ -71,7 +71,6 @@
             clip-path: polygon(0 55%, 100% 55%, 100% 95%, 0 95%);
         }
 
-        /* Текст приветствия */
         .welcome-msg {
             margin-top: 20px; font-size: 14px; letter-spacing: 4px;
             color: #888; text-transform: uppercase; opacity: 0;
@@ -109,20 +108,20 @@
         }
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
-        /* --- БЛОК ПРОФИЛЯ (АВАТАРКА) --- */
+        /* --- БЛОК ПРОФИЛЯ --- */
         .profile-block {
             display: flex; flex-direction: column; align-items: center;
             margin-bottom: 10px;
         }
 
         .avatar-container {
-            position: relative; width: 90px; height: 90px;
+            position: relative; width: 100px; height: 100px;
             display: flex; justify-content: center; align-items: center;
         }
 
         /* Крутящееся неоновое кольцо */
         .avatar-ring {
-            position: absolute; inset: -5px;
+            position: absolute; inset: -6px;
             border-radius: 50%;
             border: 2px solid transparent;
             border-top-color: #fff;
@@ -133,17 +132,22 @@
 
         @keyframes spinRing { 100% { transform: rotate(360deg); } }
 
-        /* Сама аватарка (глитч) */
+        /* САМА АВАТАРКА (БАЛАКЛАВА) */
         .avatar-img {
             width: 100%; height: 100%; border-radius: 50%;
-            background: #111 url('https://i.pravatar.cc/150?img=11') center/cover; /* Замени ссылку на свою фотку */
-            filter: grayscale(100%) contrast(1.2);
+            background: #0a0a0a; /* Темный фон аватарки */
             border: 2px solid #333;
             position: relative; overflow: hidden;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            box-shadow: 0 0 25px rgba(0,0,0,0.9);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Сама балаклава (SVG) */
+        .avatar-img svg {
+            width: 85%; height: 85%;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));
         }
         
-        /* Псевдо-глитч на аватарке */
         .avatar-img::after {
             content: ''; position: absolute; inset: 0;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
@@ -152,7 +156,7 @@
 
         /* Статус системы */
         .status {
-            margin-top: 10px; font-size: 11px; letter-spacing: 3px;
+            margin-top: 15px; font-size: 11px; letter-spacing: 3px;
             color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px;
         }
 
@@ -191,7 +195,7 @@
             transform: scale(0.96); background: #0a0a0a;
         }
 
-        /* Глитч-текст внутри кнопок */
+        /* Текст кнопок */
         .neon-text {
             font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px;
             color: #fff; text-transform: uppercase; letter-spacing: 4px;
@@ -242,7 +246,7 @@
         .neon-btn:nth-of-type(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* ================= СКАНЕР ПРИ НАЖАТИИ (ФИЧА 1) ================= */
+        /* ================= СКАНЕР ПРИ НАЖАТИИ ================= */
         #scanner-overlay {
             position: fixed; inset: 0; z-index: 999;
             background: rgba(0, 0, 0, 0.85);
@@ -251,9 +255,7 @@
             opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
         }
 
-        #scanner-overlay.active {
-            opacity: 1; pointer-events: auto;
-        }
+        #scanner-overlay.active { opacity: 1; pointer-events: auto; }
 
         .scanner-line {
             position: absolute; top: 0; left: 0; width: 100%; height: 4px;
@@ -296,7 +298,6 @@
     <div id="welcome-screen">
         <div class="username-container">
             <div class="username">BORODA</div>
-            <!-- Сюда вставится имя из ТГ -->
             <div class="welcome-msg" id="tg-welcome-msg">WELCOME, GUEST</div>
         </div>
     </div>
@@ -310,34 +311,53 @@
     <!-- МЕНЮ -->
     <div id="main-menu">
         
-        <!-- БЛОК ПРОФИЛЯ (ФИЧА 4) -->
+        <!-- БЛОК ПРОФИЛЯ С БАЛАКЛАВОЙ -->
         <div class="profile-block">
             <div class="avatar-container">
                 <div class="avatar-ring"></div>
-                <!-- Замени URL ниже на свою картинку, если нужно -->
-                <div class="avatar-img"></div>
+                <div class="avatar-img">
+                    <!-- Векторная черная балаклава -->
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Форма головы -->
+                        <path d="M20,20 C20,0 80,0 80,20 L85,70 C85,90 15,90 15,70 Z" fill="#111" stroke="#444" stroke-width="2"/>
+                        <path d="M25,85 L75,85 L80,110 L20,110 Z" fill="#111" stroke="#444" stroke-width="2"/>
+                        
+                        <!-- Вырез для глаз -->
+                        <path d="M28,42 Q50,35 72,42 Q50,55 28,42 Z" fill="#000" stroke="#222" stroke-width="1"/>
+                        
+                        <!-- Светящиеся глаза (щели) -->
+                        <polygon points="35,44 45,43 42,48 38,48" fill="#fff" opacity="0.9" />
+                        <polygon points="55,43 65,44 62,48 58,48" fill="#fff" opacity="0.9" />
+                        
+                        <!-- Тени и складки ткани -->
+                        <path d="M25,60 Q50,65 75,60" fill="none" stroke="#333" stroke-width="2"/>
+                        <path d="M30,75 Q50,80 70,75" fill="none" stroke="#333" stroke-width="2"/>
+                        <path d="M40,90 L40,110" fill="none" stroke="#333" stroke-width="2"/>
+                        <path d="M60,90 L60,110" fill="none" stroke="#333" stroke-width="2"/>
+                        
+                        <!-- Блик на маске -->
+                        <path d="M25,25 Q30,15 45,18" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
             </div>
             <div class="status">
                 <div class="status-dot"></div> SYSTEM READY
             </div>
         </div>
 
-        <!-- КНОПКА 1 -->
+        <!-- КНОПКИ -->
         <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TELEGRAM KANAL">TELEGRAM KANAL</span>
         </a>
 
-        <!-- КНОПКА 2 -->
         <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TIK TOK">TIK TOK</span>
         </a>
 
-        <!-- КНОПКА 3 -->
         <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="HUSS KANAL TG">HUSS KANAL TG</span>
         </a>
 
-        <!-- КНОПКА 4 -->
         <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TWITCH">TWITCH</span>
         </a>
@@ -346,54 +366,58 @@
 
     <script>
         // === 1. ЛОГИКА TELEGRAM И ПРИВЕТСТВИЯ ===
-        let tgUser = null;
+        let tg = null;
         if (window.Telegram && window.Telegram.WebApp) {
-            const tg = window.Telegram.WebApp;
+            tg = window.Telegram.WebApp;
             tg.ready();
             tg.expand();
+            
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                tgUser = tg.initDataUnsafe.user;
-                // Достаем имя или ник
-                const name = tgUser.first_name || tgUser.username || 'GUEST';
+                const user = tg.initDataUnsafe.user;
+                const name = user.first_name || user.username || 'GUEST';
                 document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${name.toUpperCase()}`;
             }
         }
 
-        // Запуск приложения
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 document.getElementById('welcome-screen').classList.add('hidden');
                 document.getElementById('main-menu').classList.add('visible');
-            }, 2800); // Даем чуть больше времени прочитать приветствие
+            }, 2800); 
 
-            // === 2. СКАНЕР ПРИ НАЖАТИИ НА КНОПКИ ===
+            // === 2. СКАНЕР И ПЕРЕХОД ПО ССЫЛКЕ ===
             const buttons = document.querySelectorAll('.neon-btn');
             const scanner = document.getElementById('scanner-overlay');
 
             buttons.forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    e.preventDefault(); // Блокируем мгновенный переход
+                    e.preventDefault(); // Останавливаем стандартный переход
                     const targetUrl = btn.getAttribute('href');
 
                     // Вибрация (если в ТГ)
-                    if (window.Telegram && window.Telegram.WebApp) {
-                        window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy');
-                    }
+                    if (tg) tg.HapticFeedback.impactOccurred('heavy');
 
-                    // Включаем сканер
+                    // Показываем сканер
                     scanner.classList.add('active');
-                    scanner.querySelector('.scanner-text').style.animation = 'none'; // Сброс анимации
-                    void scanner.querySelector('.scanner-text').offsetWidth; // Триггер рефлоу
-                    scanner.querySelector('.scanner-text').style.animation = 'flashText 1s forwards';
+                    const scanText = scanner.querySelector('.scanner-text');
+                    scanText.style.animation = 'none'; 
+                    void scanText.offsetWidth; 
+                    scanText.style.animation = 'flashText 1s forwards';
 
-                    // Через 1 секунду (пока идет скан) открываем ссылку
+                    // Ждем 1 секунду (эффект сканирования) и переходим
                     setTimeout(() => {
-                        window.open(targetUrl, '_blank');
+                        // Внутри Telegram используем нативный метод (обходит блокировщики)
+                        if (tg && tg.openLink) {
+                            tg.openLink(targetUrl);
+                        } else {
+                            // Для обычного браузера — принудительный переход
+                            window.location.href = targetUrl;
+                        }
                         
-                        // Выключаем сканер через пол-секунды после открытия
+                        // Убираем сканер через пол-секунды
                         setTimeout(() => {
                             scanner.classList.remove('active');
-                        }, 400);
+                        }, 500);
                     }, 1000); 
                 });
             });
