@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>BORODA | BIO</title>
+    <!-- Подключаем Telegram WebApp для работы с именем и вибрацией -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
     
     <style>
@@ -26,85 +28,61 @@
         }
 
         /* ================= ФОН (ГЛУБОКИЙ ДЫМ) ================= */
-        .bg-layer {
-            position: fixed; inset: 0; pointer-events: none;
-        }
-
-        .bg-gradient {
-            background: radial-gradient(circle at 50% 50%, #151515 0%, #050505 60%, #000 100%);
-            z-index: -4;
-        }
-
-        /* Канвас для дыма */
+        .bg-layer { position: fixed; inset: 0; pointer-events: none; }
+        .bg-gradient { background: radial-gradient(circle at 50% 50%, #151515 0%, #050505 60%, #000 100%); z-index: -4; }
+        
         #smoke-canvas {
-            position: fixed; inset: 0;
-            width: 100%; height: 100%;
-            z-index: -3;
-            pointer-events: none;
-            filter: blur(20px);
-            opacity: 0.6;
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: -3; pointer-events: none;
+            filter: blur(20px); opacity: 0.6;
         }
+        .bg-vignette { box-shadow: inset 0 0 200px 60px #000; z-index: -1; }
 
-        /* Виньетка (затемнение по краям) */
-        .bg-vignette {
-            box-shadow: inset 0 0 200px 60px #000;
-            z-index: -1;
-        }
-
-        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
+        /* ================= ЭКРАН ПРИВЕТСТВИЯ (С ИМЕНЕМ ИЗ ТГ) ================= */
         #welcome-screen {
             position: fixed; inset: 0; z-index: 100;
             background: #000;
-            display: flex; justify-content: center; align-items: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
             transition: opacity 0.8s ease, visibility 0.8s;
         }
 
-        #welcome-screen.hidden {
-            opacity: 0; visibility: hidden;
-        }
+        #welcome-screen.hidden { opacity: 0; visibility: hidden; }
 
-        .username-container {
-            position: relative;
-            text-align: center;
-        }
+        .username-container { position: relative; text-align: center; }
 
         .username {
-            font-family: 'Cinzel', serif;
-            font-size: 58px;
-            font-weight: 900;
-            letter-spacing: 12px;
-            color: #fff;
-            text-transform: uppercase;
-            position: relative;
-            animation: textPulse 2s infinite alternate;
+            font-family: 'Cinzel', serif; font-size: 58px; font-weight: 900;
+            letter-spacing: 12px; color: #fff; text-transform: uppercase;
+            position: relative; animation: textPulse 2s infinite alternate;
         }
 
         .username::before, .username::after {
-            content: 'BORODA';
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000;
-            overflow: hidden;
+            content: 'BORODA'; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; overflow: hidden;
         }
-
         .username::before {
-            left: 4px;
-            text-shadow: -4px 0 rgba(255,255,255,0.6);
+            left: 4px; text-shadow: -4px 0 rgba(255,255,255,0.6);
             animation: glitchAnim1 2s infinite linear alternate-reverse;
             clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%);
         }
-
         .username::after {
-            left: -4px;
-            text-shadow: 4px 0 rgba(255,255,255,0.9);
+            left: -4px; text-shadow: 4px 0 rgba(255,255,255,0.9);
             animation: glitchAnim2 3s infinite linear alternate-reverse;
             clip-path: polygon(0 55%, 100% 55%, 100% 95%, 0 95%);
         }
 
+        /* Текст приветствия */
+        .welcome-msg {
+            margin-top: 20px; font-size: 14px; letter-spacing: 4px;
+            color: #888; text-transform: uppercase; opacity: 0;
+            animation: fadeInMsg 1s forwards 1s;
+        }
+
+        @keyframes fadeInMsg { to { opacity: 1; } }
         @keyframes textPulse {
             0% { text-shadow: 0 0 5px #fff, 0 0 20px #555; }
             100% { text-shadow: 0 0 20px #fff, 0 0 50px #999; }
         }
-
         @keyframes glitchAnim1 {
             0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
             20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
@@ -113,7 +91,6 @@
             80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
             100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
         }
-
         @keyframes glitchAnim2 {
             0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); }
             20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
@@ -123,33 +100,74 @@
             100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
 
-        /* ================= МЕНЮ И НЕОНОВЫЕ КНОПКИ ================= */
+        /* ================= МЕНЮ И ПРОФИЛЬ ================= */
         #main-menu {
             display: flex; flex-direction: column; gap: 25px;
             padding: 20px; width: 100%; max-width: 400px;
             z-index: 10; opacity: 0; transition: opacity 1s ease, transform 1s ease;
             transform: translateY(20px);
         }
+        #main-menu.visible { opacity: 1; transform: translateY(0); }
 
-        #main-menu.visible {
-            opacity: 1; transform: translateY(0);
+        /* --- БЛОК ПРОФИЛЯ (АВАТАРКА) --- */
+        .profile-block {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 10px;
         }
 
-        /* Кнопка */
+        .avatar-container {
+            position: relative; width: 90px; height: 90px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Крутящееся неоновое кольцо */
+        .avatar-ring {
+            position: absolute; inset: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #fff;
+            border-bottom-color: rgba(255,255,255,0.3);
+            animation: spinRing 4s linear infinite;
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        @keyframes spinRing { 100% { transform: rotate(360deg); } }
+
+        /* Сама аватарка (глитч) */
+        .avatar-img {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: #111 url('https://i.pravatar.cc/150?img=11') center/cover; /* Замени ссылку на свою фотку */
+            filter: grayscale(100%) contrast(1.2);
+            border: 2px solid #333;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        /* Псевдо-глитч на аватарке */
+        .avatar-img::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: scan 3s infinite linear;
+        }
+
+        /* Статус системы */
+        .status {
+            margin-top: 10px; font-size: 11px; letter-spacing: 3px;
+            color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px; height: 6px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 8px #fff; animation: blink 1.5s infinite alternate;
+        }
+
+        @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        /* ================= НЕОНОВЫЕ КНОПКИ ================= */
         .neon-btn {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 70px;
-            background: #000;
-            border: 2px solid #fff;
-            border-radius: 8px;
-            text-decoration: none;
-            cursor: pointer;
-            overflow: hidden;
-            /* Пульсирующее неоновое свечение */
+            position: relative; display: flex; align-items: center; justify-content: center;
+            width: 100%; height: 70px; background: #000; border: 2px solid #fff;
+            border-radius: 8px; text-decoration: none; cursor: pointer; overflow: hidden;
             box-shadow: 0 0 15px rgba(255,255,255,0.3), inset 0 0 20px rgba(255,255,255,0.1);
             transition: all 0.3s ease;
             animation: btnNeonPulse 2s infinite alternate;
@@ -160,41 +178,24 @@
             100% { box-shadow: 0 0 25px rgba(255,255,255,0.6), inset 0 0 25px rgba(255,255,255,0.2); border-color: #fff; }
         }
 
-        /* Сканирующая линия внутри кнопки */
         .neon-btn::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            animation: scan 3s infinite linear;
-            z-index: 1;
+            animation: scan 3s infinite linear; z-index: 1;
         }
 
-        @keyframes scan {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
+        @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
 
-        /* Эффект при нажатии */
         .neon-btn:hover, .neon-btn:active {
             box-shadow: 0 0 40px rgba(255,255,255,0.9), inset 0 0 35px rgba(255,255,255,0.5);
-            transform: scale(0.96);
-            background: #0a0a0a;
+            transform: scale(0.96); background: #0a0a0a;
         }
 
-        /* ================= ГЛИТЧ-ТЕКСТ ВНУТРИ КНОПОК ================= */
+        /* Глитч-текст внутри кнопок */
         .neon-text {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 900;
-            font-size: 16px;
-            color: #fff;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            position: relative;
-            display: inline-block; /* Важно для позиционирования глитча */
-            z-index: 10;
-            /* Пульсация белого неона */
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px;
+            color: #fff; text-transform: uppercase; letter-spacing: 4px;
+            position: relative; display: inline-block; z-index: 10;
             animation: textPulseBtn 2s infinite alternate;
         }
 
@@ -203,24 +204,16 @@
             100% { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff; }
         }
 
-        /* Слои для глитча */
         .neon-text::before, .neon-text::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            color: #fff;
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: #fff;
         }
-
         .neon-text::before {
-            left: 2px;
-            text-shadow: -2px 0 rgba(255,255,255,0.7);
+            left: 2px; text-shadow: -2px 0 rgba(255,255,255,0.7);
             animation: glitchText1 2s infinite linear alternate-reverse;
             clip-path: polygon(0 20%, 100% 20%, 100% 50%, 0 50%);
         }
-
         .neon-text::after {
-            left: -2px;
-            text-shadow: 2px 0 rgba(255,255,255,0.9);
+            left: -2px; text-shadow: 2px 0 rgba(255,255,255,0.9);
             animation: glitchText2 3s infinite linear alternate-reverse;
             clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
         }
@@ -233,7 +226,6 @@
             80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
             100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
         }
-
         @keyframes glitchText2 {
             0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); }
             20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
@@ -243,15 +235,52 @@
             100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
 
-        /* Анимация появления кнопок */
-        .neon-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
-        .neon-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
-        .neon-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.5s; }
-        .neon-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
+        /* Появление кнопок */
+        .neon-btn:nth-of-type(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
+        .neon-btn:nth-of-type(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
+        .neon-btn:nth-of-type(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.5s; }
+        .neon-btn:nth-of-type(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* ================= СКАНЕР ПРИ НАЖАТИИ (ФИЧА 1) ================= */
+        #scanner-overlay {
+            position: fixed; inset: 0; z-index: 999;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+
+        #scanner-overlay.active {
+            opacity: 1; pointer-events: auto;
+        }
+
+        .scanner-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: #fff;
+            box-shadow: 0 0 30px 10px rgba(255,255,255,0.8), 0 0 100px 20px rgba(255,255,255,0.4);
+            opacity: 0;
+        }
+
+        #scanner-overlay.active .scanner-line {
+            animation: scanning 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes scanning {
+            0% { top: 0; opacity: 1; }
+            90% { top: 100%; opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .scanner-text {
+            color: #fff; font-family: 'Cinzel', serif; font-size: 24px;
+            letter-spacing: 8px; text-transform: uppercase;
+            opacity: 0; animation: flashText 1s forwards;
+        }
+
+        @keyframes flashText {
+            0%, 100% { opacity: 0; text-shadow: none; }
+            50% { opacity: 1; text-shadow: 0 0 20px #fff; }
         }
 
     </style>
@@ -260,39 +289,55 @@
 
     <!-- ФОН -->
     <div class="bg-layer bg-gradient"></div>
-    
-    <!-- КАНВАС ДЛЯ ДЫМА -->
     <canvas id="smoke-canvas"></canvas>
-    
-    <!-- Виньетка -->
     <div class="bg-layer bg-vignette"></div>
 
     <!-- ЭКРАН ПРИВЕТСТВИЯ -->
     <div id="welcome-screen">
         <div class="username-container">
             <div class="username">BORODA</div>
+            <!-- Сюда вставится имя из ТГ -->
+            <div class="welcome-msg" id="tg-welcome-msg">WELCOME, GUEST</div>
         </div>
+    </div>
+
+    <!-- СКАНЕР ПРИ ПЕРЕХОДЕ -->
+    <div id="scanner-overlay">
+        <div class="scanner-line"></div>
+        <div class="scanner-text">SCANNING...</div>
     </div>
 
     <!-- МЕНЮ -->
     <div id="main-menu">
         
-        <!-- КНОПКА 1: TELEGRAM -->
+        <!-- БЛОК ПРОФИЛЯ (ФИЧА 4) -->
+        <div class="profile-block">
+            <div class="avatar-container">
+                <div class="avatar-ring"></div>
+                <!-- Замени URL ниже на свою картинку, если нужно -->
+                <div class="avatar-img"></div>
+            </div>
+            <div class="status">
+                <div class="status-dot"></div> SYSTEM READY
+            </div>
+        </div>
+
+        <!-- КНОПКА 1 -->
         <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TELEGRAM KANAL">TELEGRAM KANAL</span>
         </a>
 
-        <!-- КНОПКА 2: TIK TOK -->
+        <!-- КНОПКА 2 -->
         <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TIK TOK">TIK TOK</span>
         </a>
 
-        <!-- КНОПКА 3: HUSS KANAL TG -->
+        <!-- КНОПКА 3 -->
         <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="HUSS KANAL TG">HUSS KANAL TG</span>
         </a>
 
-        <!-- КНОПКА 4: TWITCH -->
+        <!-- КНОПКА 4 -->
         <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TWITCH">TWITCH</span>
         </a>
@@ -300,24 +345,61 @@
     </div>
 
     <script>
-        // === СКРИПТ ПРИВЕТСТВИЯ И КНОПОК ===
+        // === 1. ЛОГИКА TELEGRAM И ПРИВЕТСТВИЯ ===
+        let tgUser = null;
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                tgUser = tg.initDataUnsafe.user;
+                // Достаем имя или ник
+                const name = tgUser.first_name || tgUser.username || 'GUEST';
+                document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${name.toUpperCase()}`;
+            }
+        }
+
+        // Запуск приложения
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 document.getElementById('welcome-screen').classList.add('hidden');
                 document.getElementById('main-menu').classList.add('visible');
-            }, 2200); 
+            }, 2800); // Даем чуть больше времени прочитать приветствие
 
+            // === 2. СКАНЕР ПРИ НАЖАТИИ НА КНОПКИ ===
             const buttons = document.querySelectorAll('.neon-btn');
+            const scanner = document.getElementById('scanner-overlay');
+
             buttons.forEach(btn => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault(); // Блокируем мгновенный переход
+                    const targetUrl = btn.getAttribute('href');
+
+                    // Вибрация (если в ТГ)
                     if (window.Telegram && window.Telegram.WebApp) {
                         window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy');
                     }
+
+                    // Включаем сканер
+                    scanner.classList.add('active');
+                    scanner.querySelector('.scanner-text').style.animation = 'none'; // Сброс анимации
+                    void scanner.querySelector('.scanner-text').offsetWidth; // Триггер рефлоу
+                    scanner.querySelector('.scanner-text').style.animation = 'flashText 1s forwards';
+
+                    // Через 1 секунду (пока идет скан) открываем ссылку
+                    setTimeout(() => {
+                        window.open(targetUrl, '_blank');
+                        
+                        // Выключаем сканер через пол-секунды после открытия
+                        setTimeout(() => {
+                            scanner.classList.remove('active');
+                        }, 400);
+                    }, 1000); 
                 });
             });
         });
 
-        // === СКРИПТ ДЫМА (CANVAS) ===
+        // === 3. СКРИПТ ДЫМА (CANVAS) ===
         const canvas = document.getElementById('smoke-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
@@ -384,12 +466,10 @@
 
         function animateSmoke() {
             ctx.clearRect(0, 0, width, height);
-            
             particles.forEach(p => {
                 p.update();
                 p.draw(ctx);
             });
-
             requestAnimationFrame(animateSmoke);
         }
 
