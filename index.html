@@ -4,17 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>BORODA | BIO</title>
-    <!-- Шрифты -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --bg-color: #050505;
-            --text-color: #ffffff;
-            --metal-dark: #111;
-            --metal-light: #444;
-            --crystal-white: #fff;
-            --crystal-gray: #888;
+            --bg-color: #030303;
+            --text-color: #fff;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -24,66 +19,85 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0; padding: 0;
-            overflow: hidden; /* Скрываем скролл для эффекта приложения */
+            overflow: hidden;
             user-select: none;
-            min-height: 100vh;
+            height: 100vh;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ====== ФОН С ЩУПАЛЬЦАМИ (КАГУНЕ) ====== */
-        .bg-tentacles {
-            position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            background: radial-gradient(circle at 50% 50%, #111 0%, #000 100%);
-            overflow: hidden;
+        /* ================= ФОН (КАГУНЕ И ПЕПЕЛ) ================= */
+        .bg-layer {
+            position: fixed; inset: 0; pointer-events: none;
+        }
+
+        .bg-gradient {
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0a0a0a 50%, #000 100%);
+            z-index: -3;
+        }
+
+        .bg-kagune {
+            z-index: -2;
+            opacity: 0.15;
+            filter: blur(3px) drop-shadow(0 0 15px rgba(255,255,255,0.4));
         }
         
-        .bg-tentacles svg {
-            position: absolute;
+        .bg-kagune svg {
             width: 100%; height: 100%;
-            opacity: 0.15; /* Полупрозрачные щупальца */
+            animation: pulseKagune 10s infinite alternate ease-in-out;
         }
 
-        .tentacle {
-            fill: none;
-            stroke: #fff;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            animation: writhe 12s infinite alternate ease-in-out;
+        @keyframes pulseKagune {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.1; }
+            100% { transform: scale(1.15) rotate(3deg); opacity: 0.25; }
         }
 
-        @keyframes writhe {
-            0% { stroke-dashoffset: 1000; transform: scale(1) rotate(0deg); }
-            100% { stroke-dashoffset: 0; transform: scale(1.1) rotate(5deg); }
+        .bg-particles {
+            z-index: -1;
+            background-image: 
+                radial-gradient(circle, #fff 1px, transparent 1px),
+                radial-gradient(circle, #fff 1px, transparent 1px);
+            background-size: 60px 60px, 120px 120px;
+            background-position: 0 0, 30px 30px;
+            opacity: 0.04;
+            animation: floatParticles 25s linear infinite;
         }
 
-        .tentacle:nth-child(2) { animation-duration: 15s; animation-delay: -5s; stroke-width: 1; }
-        .tentacle:nth-child(3) { animation-duration: 18s; animation-delay: -2s; stroke-width: 3; }
-        .tentacle:nth-child(4) { animation-duration: 10s; animation-delay: -8s; stroke-width: 1.5; }
+        @keyframes floatParticles {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-120px); }
+        }
 
-        /* ====== ЭКРАН ПРИВЕТСТВИЯ ====== */
+        .bg-vignette {
+            box-shadow: inset 0 0 200px 60px #000;
+            z-index: 0;
+        }
+
+        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
         #welcome-screen {
             position: fixed; inset: 0; z-index: 100;
             background: #000;
             display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.8s ease;
+            transition: opacity 0.8s ease, visibility 0.8s;
         }
 
         #welcome-screen.hidden {
-            opacity: 0; pointer-events: none;
+            opacity: 0; visibility: hidden;
         }
 
-        /* Эффект "Живого" ника BORODA */
+        .username-container {
+            position: relative;
+            text-align: center;
+        }
+
         .username {
             font-family: 'Cinzel', serif;
-            font-size: 48px;
+            font-size: 58px;
             font-weight: 900;
-            letter-spacing: 8px;
+            letter-spacing: 12px;
             color: #fff;
-            position: relative;
             text-transform: uppercase;
-            animation: breathe 3s infinite alternate;
+            position: relative;
+            animation: textPulse 2s infinite alternate;
         }
 
         .username::before, .username::after {
@@ -94,93 +108,134 @@
         }
 
         .username::before {
-            left: 2px;
-            text-shadow: -2px 0 #333;
-            animation: glitch 2s infinite linear alternate-reverse;
-            clip: rect(24px, 550px, 90px, 0);
+            left: 4px;
+            text-shadow: -4px 0 rgba(255,255,255,0.6);
+            animation: glitchAnim1 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%);
         }
 
         .username::after {
-            left: -2px;
-            text-shadow: 2px 0 #aaa;
-            animation: glitch 3s infinite linear alternate-reverse;
-            clip: rect(85px, 550px, 140px, 0);
+            left: -4px;
+            text-shadow: 4px 0 rgba(255,255,255,0.9);
+            animation: glitchAnim2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 55%, 100% 55%, 100% 95%, 0 95%);
         }
 
-        @keyframes breathe {
-            0% { text-shadow: 0 0 10px #fff, 0 0 20px #555, 0 0 30px #000; }
-            100% { text-shadow: 0 0 20px #fff, 0 0 40px #999, 0 0 60px #555; }
+        @keyframes textPulse {
+            0% { text-shadow: 0 0 5px #fff, 0 0 20px #555; }
+            100% { text-shadow: 0 0 20px #fff, 0 0 50px #999; }
         }
 
-        @keyframes glitch {
-            0% { clip: rect(10px, 9999px, 50px, 0); }
-            20% { clip: rect(60px, 9999px, 90px, 0); }
-            40% { clip: rect(30px, 9999px, 70px, 0); }
-            60% { clip: rect(80px, 9999px, 100px, 0); }
-            80% { clip: rect(20px, 9999px, 60px, 0); }
-            100% { clip: rect(50px, 9999px, 80px, 0); }
+        @keyframes glitchAnim1 {
+            0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
+            20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
+            40% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translateX(2px); }
+            80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+            100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
         }
 
-        /* ====== ОСНОВНОЙ ЭКРАН ====== */
+        @keyframes glitchAnim2 {
+            0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); }
+            20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
+            40% { clip-path: inset(10% 0 80% 0); transform: translateX(2px); }
+            60% { clip-path: inset(50% 0 30% 0); transform: translateX(-2px); }
+            80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); }
+            100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+        }
+
+        /* ================= МЕНЮ И КНОПКИ ================= */
         #main-menu {
             display: flex; flex-direction: column; gap: 25px;
             padding: 20px; width: 100%; max-width: 400px;
-            z-index: 10; opacity: 0; transition: opacity 1s ease;
+            z-index: 10; opacity: 0; transition: opacity 1s ease, transform 1s ease;
+            transform: translateY(20px);
         }
 
         #main-menu.visible {
-            opacity: 1;
+            opacity: 1; transform: translateY(0);
         }
 
-        /* ====== КНОПКИ-КРИСТАЛЛЫ ====== */
+        /* Контейнер кнопки */
         .gem-btn {
             position: relative;
-            display: block;
+            display: flex;
             width: 100%;
-            height: 70px;
+            height: 68px;
             text-decoration: none;
             cursor: pointer;
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8));
-            transition: transform 0.2s ease, filter 0.2s ease;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.9));
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
         }
 
         .gem-btn:active {
-            transform: scale(0.96);
-            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.9));
+            transform: scale(0.94);
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,1));
         }
 
-        /* Внешняя металлическая рамка (зажимы) */
-        .gem-btn-bg {
+        /* Металлические зажимы */
+        .gem-clasps {
             position: absolute; inset: 0;
-            background: linear-gradient(180deg, #333 0%, #000 50%, #333 100%);
-            clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%);
-            border: 2px solid #555;
-            border-radius: 4px;
+            display: flex; justify-content: space-between;
+            z-index: 1;
         }
 
-        /* Внутренний кристалл */
-        .gem-btn-crystal {
-            position: absolute; inset: 4px;
-            clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%);
-            background: linear-gradient(135deg, #222 0%, #555 25%, #fff 50%, #555 75%, #111 100%);
+        .clasp {
+            width: 45px; height: 100%;
+            background: linear-gradient(135deg, #222 0%, #555 40%, #111 80%, #000 100%);
+            border: 1px solid #444;
+            box-shadow: inset 0 0 15px #000;
+        }
+        
+        .clasp.left { clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 80%); }
+        .clasp.right { clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%); }
+
+        /* Сам камень */
+        .gem-crystal {
+            position: absolute;
+            left: 25px; right: 25px;
+            top: 6px; bottom: 6px;
+            background: linear-gradient(180deg, #333 0%, #111 40%, #050505 60%, #222 100%);
+            clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+            z-index: 2;
             overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.15);
             display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
             transition: background 0.3s ease;
         }
 
-        /* Блик на кристалле */
-        .gem-btn-crystal::after {
+        /* Детализация граней (Блики) */
+        .gem-crystal::before {
             content: '';
-            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 60%);
-            transform: rotate(30deg);
-            opacity: 0.3;
-            transition: transform 0.5s ease, opacity 0.3s ease;
+            position: absolute; inset: 0;
+            background: 
+                linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 40%),
+                linear-gradient(-135deg, transparent 60%, rgba(255,255,255,0.15) 100%),
+                linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.2) 50%, transparent 52%);
+            z-index: 3;
+            pointer-events: none;
         }
 
-        /* Текст кнопки */
-        .gem-btn-text {
+        /* Бегущий блик */
+        .gem-shine {
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg) translateX(-100%);
+            z-index: 4;
+            transition: transform 0.7s ease;
+        }
+
+        .gem-btn:hover .gem-shine {
+            transform: rotate(30deg) translateX(100%);
+        }
+
+        .gem-btn:hover .gem-crystal {
+            background: linear-gradient(180deg, #555 0%, #222 40%, #111 60%, #444 100%);
+        }
+
+        /* Текст */
+        .gem-text {
             position: relative;
             z-index: 5;
             font-family: 'Montserrat', sans-serif;
@@ -188,38 +243,25 @@
             font-size: 16px;
             color: #fff;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.5);
-            transition: color 0.3s ease;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 5px #000, 0 0 10px rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
         }
 
-        /* Эффекты при наведении (для ПК) и нажатии */
-        .gem-btn:hover .gem-btn-crystal::after {
-            transform: rotate(30deg) translate(20%, 20%);
-            opacity: 0.8;
-        }
-        .gem-btn:hover .gem-btn-text {
-            color: #000;
-            text-shadow: 0 0 10px rgba(255,255,255,0.8);
-        }
-        .gem-btn:hover .gem-btn-crystal {
-            background: linear-gradient(135deg, #aaa 0%, #fff 50%, #aaa 100%);
+        .gem-btn:hover .gem-text {
+            color: #fff;
+            text-shadow: 0 0 15px #fff, 0 0 30px #aaa;
+            transform: scale(1.05);
         }
 
-        /* Уникальные стили для каждой кнопки при наведении (чтобы отличались) */
-        .btn-tg:hover .gem-btn-crystal { background: linear-gradient(135deg, #555 0%, #eee 50%, #555 100%); }
-        .btn-tiktok:hover .gem-btn-crystal { background: linear-gradient(135deg, #333 0%, #ddd 50%, #333 100%); }
-        .btn-huss:hover .gem-btn-crystal { background: linear-gradient(135deg, #444 0%, #fff 50%, #444 100%); }
-        .btn-twitch:hover .gem-btn-crystal { background: linear-gradient(135deg, #222 0%, #ccc 50%, #222 100%); }
-
-        /* Задержка появления кнопок */
+        /* Анимация появления */
         .gem-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
-        .gem-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.4s; }
-        .gem-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.6s; }
-        .gem-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.8s; }
+        .gem-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
+        .gem-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.5s; }
+        .gem-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
+            from { opacity: 0; transform: translateY(40px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -227,87 +269,107 @@
 </head>
 <body>
 
-    <!-- ФОН С АНИМЕ-ЩУПАЛЬЦАМИ -->
-    <div class="bg-tentacles">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <!-- Левая сторона -->
-            <path class="tentacle" d="M-10,20 C20,40 -10,60 20,80 C40,100 10,110 -10,130" />
-            <path class="tentacle" d="M-20,50 C30,70 10,90 40,110 C60,130 20,150 -10,170" />
-            <!-- Правая сторона -->
-            <path class="tentacle" d="M110,30 C80,50 110,70 70,90 C50,110 90,130 110,150" />
-            <path class="tentacle" d="M120,60 C70,80 90,100 60,120 C40,140 80,160 110,180" />
+    <!-- ФОН -->
+    <div class="bg-layer bg-gradient"></div>
+    <div class="bg-layer bg-kagune">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <path d="M-100,200 Q200,100 300,400 T-100,800" stroke="rgba(255,255,255,0.6)" stroke-width="6" fill="none" />
+            <path d="M-100,300 Q300,200 400,500 T-100,900" stroke="rgba(255,255,255,0.3)" stroke-width="12" fill="none" />
+            <path d="M1100,100 Q800,300 700,600 T1100,900" stroke="rgba(255,255,255,0.6)" stroke-width="8" fill="none" />
+            <path d="M1100,200 Q700,400 600,700 T1100,1000" stroke="rgba(255,255,255,0.2)" stroke-width="16" fill="none" />
+            <path d="M500,-100 Q400,300 600,500 T500,1100" stroke="rgba(255,255,255,0.15)" stroke-width="10" fill="none" />
         </svg>
     </div>
+    <div class="bg-layer bg-particles"></div>
+    <div class="bg-layer bg-vignette"></div>
 
     <!-- ЭКРАН ПРИВЕТСТВИЯ -->
     <div id="welcome-screen">
-        <div class="username">BORODA</div>
+        <div class="username-container">
+            <div class="username">BORODA</div>
+        </div>
     </div>
 
-    <!-- ОСНОВНОЕ МЕНЮ -->
+    <!-- МЕНЮ -->
     <div id="main-menu">
         
-        <!-- КНОПКА 1: TELEGRAM KANAL -->
-        <a href="https://t.me/твой_канал" target="_blank" class="gem-btn btn-tg">
-            <div class="gem-btn-bg"></div>
-            <div class="gem-btn-crystal">
-                <span class="gem-btn-text">TELEGRAM KANAL</span>
+        <!-- КНОПКА 1: TELEGRAM -->
+        <a href="https://t.me/borodacheb" target="_blank" class="gem-btn">
+            <div class="gem-clasps">
+                <div class="clasp left"></div>
+                <div class="clasp right"></div>
+            </div>
+            <div class="gem-crystal">
+                <div class="gem-shine"></div>
+                <span class="gem-text">TELEGRAM KANAL</span>
             </div>
         </a>
 
         <!-- КНОПКА 2: TIK TOK -->
-        <a href="https://tiktok.com/@твой_тикток" target="_blank" class="gem-btn btn-tiktok">
-            <div class="gem-btn-bg"></div>
-            <div class="gem-btn-crystal">
-                <span class="gem-btn-text">TIK TOK</span>
+        <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="gem-btn">
+            <div class="gem-clasps">
+                <div class="clasp left"></div>
+                <div class="clasp right"></div>
+            </div>
+            <div class="gem-crystal">
+                <div class="gem-shine"></div>
+                <span class="gem-text">TIK TOK</span>
             </div>
         </a>
 
-        <!-- КНОПКА 3: HUSS KANAL TG -->
-        <a href="https://t.me/твой_huss_канал" target="_blank" class="gem-btn btn-huss">
-            <div class="gem-btn-bg"></div>
-            <div class="gem-btn-crystal">
-                <span class="gem-btn-text">HUSS KANAL TG</span>
+        <!-- КНОПКА 3: HUSS KANAL TG (Пока ведет на твой основной ТГ, если нужна другая ссылка - замени) -->
+        <a href="https://t.me/borodacheb" target="_blank" class="gem-btn">
+            <div class="gem-clasps">
+                <div class="clasp left"></div>
+                <div class="clasp right"></div>
+            </div>
+            <div class="gem-crystal">
+                <div class="gem-shine"></div>
+                <span class="gem-text">HUSS KANAL TG</span>
             </div>
         </a>
 
-        <!-- КНОПКА 4: TWICH -->
-        <a href="https://twitch.tv/твой_твич" target="_blank" class="gem-btn btn-twitch">
-            <div class="gem-btn-bg"></div>
-            <div class="gem-btn-crystal">
-                <span class="gem-btn-text">TWICH</span>
+        <!-- КНОПКА 4: TWITCH -->
+        <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="gem-btn">
+            <div class="gem-clasps">
+                <div class="clasp left"></div>
+                <div class="clasp right"></div>
+            </div>
+            <div class="gem-crystal">
+                <div class="gem-shine"></div>
+                <span class="gem-text">TWITCH</span>
             </div>
         </a>
 
     </div>
 
     <script>
-        // Ждем загрузки страницы
         window.addEventListener('DOMContentLoaded', () => {
-            
-            // Через 2.5 секунды убираем экран приветствия и показываем меню
             setTimeout(() => {
                 document.getElementById('welcome-screen').classList.add('hidden');
                 document.getElementById('main-menu').classList.add('visible');
-            }, 2500); // 2500 мс = 2.5 секунды
+            }, 2200); 
 
-            // Добавляем тактильный отклик для кнопок (если открыто в Telegram WebApp)
+            // Тактильный отклик для Telegram
             const buttons = document.querySelectorAll('.gem-btn');
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (window.Telegram && window.Telegram.WebApp) {
-                        window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+                        window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy');
                     }
                 });
             });
         });
 
-        // Небольшой скрипт для интерактивности фона (движение щупалец за курсором/пальцем)
+        // Параллакс фона
         document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 20;
-            const y = (e.clientY / window.innerHeight - 0.5) * 20;
-            const svg = document.querySelector('.bg-tentacles svg');
-            if(svg) svg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+            const x = (e.clientX / window.innerWidth - 0.5) * 40;
+            const y = (e.clientY / window.innerHeight - 0.5) * 40;
+            
+            const kagune = document.querySelector('.bg-kagune svg');
+            if(kagune) {
+                kagune.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+            }
         });
     </script>
 </body>
