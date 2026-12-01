@@ -25,51 +25,31 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ================= ФОН (КАГУНЕ И ПЕПЕЛ) ================= */
+        /* ================= ФОН (ГЛУБОКИЙ ДЫМ) ================= */
         .bg-layer {
             position: fixed; inset: 0; pointer-events: none;
         }
 
+        /* Темный градиент */
         .bg-gradient {
-            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0a0a0a 50%, #000 100%);
-            z-index: -3;
+            background: radial-gradient(circle at 50% 50%, #151515 0%, #050505 60%, #000 100%);
+            z-index: -4;
         }
 
-        .bg-kagune {
-            z-index: -2;
-            opacity: 0.15;
-            filter: blur(3px) drop-shadow(0 0 15px rgba(255,255,255,0.4));
-        }
-        
-        .bg-kagune svg {
+        /* Канвас для дыма */
+        #smoke-canvas {
+            position: fixed; inset: 0;
             width: 100%; height: 100%;
-            animation: pulseKagune 10s infinite alternate ease-in-out;
+            z-index: -3;
+            pointer-events: none;
+            filter: blur(20px); /* Сильное размытие делает дым мягким и объемным */
+            opacity: 0.6;
         }
 
-        @keyframes pulseKagune {
-            0% { transform: scale(1) rotate(0deg); opacity: 0.1; }
-            100% { transform: scale(1.15) rotate(3deg); opacity: 0.25; }
-        }
-
-        .bg-particles {
-            z-index: -1;
-            background-image: 
-                radial-gradient(circle, #fff 1px, transparent 1px),
-                radial-gradient(circle, #fff 1px, transparent 1px);
-            background-size: 60px 60px, 120px 120px;
-            background-position: 0 0, 30px 30px;
-            opacity: 0.04;
-            animation: floatParticles 25s linear infinite;
-        }
-
-        @keyframes floatParticles {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-120px); }
-        }
-
+        /* Виньетка (затемнение по краям) */
         .bg-vignette {
             box-shadow: inset 0 0 200px 60px #000;
-            z-index: 0;
+            z-index: -1;
         }
 
         /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
@@ -271,16 +251,11 @@
 
     <!-- ФОН -->
     <div class="bg-layer bg-gradient"></div>
-    <div class="bg-layer bg-kagune">
-        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
-            <path d="M-100,200 Q200,100 300,400 T-100,800" stroke="rgba(255,255,255,0.6)" stroke-width="6" fill="none" />
-            <path d="M-100,300 Q300,200 400,500 T-100,900" stroke="rgba(255,255,255,0.3)" stroke-width="12" fill="none" />
-            <path d="M1100,100 Q800,300 700,600 T1100,900" stroke="rgba(255,255,255,0.6)" stroke-width="8" fill="none" />
-            <path d="M1100,200 Q700,400 600,700 T1100,1000" stroke="rgba(255,255,255,0.2)" stroke-width="16" fill="none" />
-            <path d="M500,-100 Q400,300 600,500 T500,1100" stroke="rgba(255,255,255,0.15)" stroke-width="10" fill="none" />
-        </svg>
-    </div>
-    <div class="bg-layer bg-particles"></div>
+    
+    <!-- КАНВАС ДЛЯ ДЫМА -->
+    <canvas id="smoke-canvas"></canvas>
+    
+    <!-- Виньетка для атмосферы -->
     <div class="bg-layer bg-vignette"></div>
 
     <!-- ЭКРАН ПРИВЕТСТВИЯ -->
@@ -317,7 +292,7 @@
             </div>
         </a>
 
-        <!-- КНОПКА 3: HUSS KANAL TG (Пока ведет на твой основной ТГ, если нужна другая ссылка - замени) -->
+        <!-- КНОПКА 3: HUSS KANAL TG -->
         <a href="https://t.me/borodacheb" target="_blank" class="gem-btn">
             <div class="gem-clasps">
                 <div class="clasp left"></div>
@@ -344,13 +319,13 @@
     </div>
 
     <script>
+        // === СКРИПТ ПРИВЕТСТВИЯ И КНОПОК ===
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 document.getElementById('welcome-screen').classList.add('hidden');
                 document.getElementById('main-menu').classList.add('visible');
             }, 2200); 
 
-            // Тактильный отклик для Telegram
             const buttons = document.querySelectorAll('.gem-btn');
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -361,16 +336,88 @@
             });
         });
 
-        // Параллакс фона
-        document.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 40;
-            const y = (e.clientY / window.innerHeight - 0.5) * 40;
-            
-            const kagune = document.querySelector('.bg-kagune svg');
-            if(kagune) {
-                kagune.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+        // === СКРИПТ ДЫМА (CANVAS) ===
+        const canvas = document.getElementById('smoke-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const particles = [];
+        const particleCount = 40; // Количество клубов дыма
+
+        class SmokeParticle {
+            constructor() {
+                this.reset();
+                // Случайно распределяем при старте, чтобы дым уже был на экране
+                this.y = Math.random() * height; 
             }
-        });
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + Math.random() * 200; // Рождается внизу
+                this.radius = Math.random() * 80 + 50; // Размер клуба
+                this.vx = (Math.random() - 0.5) * 0.8; // Скорость по горизонтали (колыхание)
+                this.vy = -(Math.random() * 1.5 + 0.5); // Скорость подъема вверх
+                this.opacity = 0;
+                this.targetOpacity = Math.random() * 0.3 + 0.1; // Прозрачность
+                this.growth = Math.random() * 0.4 + 0.1; // Расширение
+                this.life = 0;
+                this.maxLife = Math.random() * 300 + 200; // Время жизни
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.radius += this.growth;
+                this.life++;
+                
+                // Плавное появление и исчезновение
+                if (this.life < 50) {
+                    this.opacity = (this.life / 50) * this.targetOpacity;
+                } else if (this.life > this.maxLife - 50) {
+                    this.opacity = ((this.maxLife - this.life) / 50) * this.targetOpacity;
+                } else {
+                    this.opacity = this.targetOpacity;
+                }
+
+                if (this.life >= this.maxLife) {
+                    this.reset();
+                }
+            }
+
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(220, 220, 220, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Создаем частицы
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new SmokeParticle());
+        }
+
+        function animateSmoke() {
+            // Очищаем экран
+            ctx.clearRect(0, 0, width, height);
+            
+            // Обновляем и рисуем каждую частицу
+            particles.forEach(p => {
+                p.update();
+                p.draw(ctx);
+            });
+
+            requestAnimationFrame(animateSmoke);
+        }
+
+        animateSmoke();
     </script>
 </body>
 </html>
