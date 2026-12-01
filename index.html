@@ -1,741 +1,313 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>БУНКЕР | Компьютерный клуб</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BORODA | BIO</title>
     <!-- Шрифты -->
-    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --hazard-yellow: #f5c518;
-            --hazard-dark: #111;
-            --metal-dark: #0a0a0a;
-            --metal-mid: #1c1c1c;
-            --metal-light: #333;
-            --rust: #6b2e2e;
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --metal-dark: #111;
+            --metal-light: #444;
+            --crystal-white: #fff;
+            --crystal-gray: #888;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
-            font-family: 'Oswald', sans-serif;
-            background-color: #000;
-            color: #ddd;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0; padding: 0;
-            overflow-x: hidden; user-select: none;
+            overflow: hidden; /* Скрываем скролл для эффекта приложения */
+            user-select: none;
             min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ====== ФОН БУНКЕРА (ПСЕВДО-3D) ====== */
-        .bunker-bg {
-            position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            perspective: 1000px; overflow: hidden;
-            background: radial-gradient(circle at 50% 30%, #151515 0%, #000 100%);
-        }
-        .bunker-room {
-            position: absolute; top: 50%; left: 50%;
-            width: 200vw; height: 200vh;
-            transform: translate(-50%, -50%) rotateX(15deg);
-            transition: transform 0.1s ease-out;
-            background-image: 
-                repeating-linear-gradient(90deg, transparent 0, transparent 80px, rgba(245,197,24,0.02) 80px, rgba(245,197,24,0.02) 82px),
-                repeating-linear-gradient(0deg, transparent 0, transparent 80px, rgba(245,197,24,0.02) 80px, rgba(245,197,24,0.02) 82px),
-                linear-gradient(90deg, #050505 0%, transparent 30%, transparent 70%, #050505 100%);
-            background-size: 100% 100%, 100% 100%, 100% 100%;
+        /* ====== ФОН С ЩУПАЛЬЦАМИ (КАГУНЕ) ====== */
+        .bg-tentacles {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, #111 0%, #000 100%);
+            overflow: hidden;
         }
         
-        /* Имитация труб по бокам */
-        .pipe {
-            position: absolute; top: 0; bottom: 0; width: 20px;
-            background: linear-gradient(90deg, #000, #222, #000);
-            box-shadow: 5px 0 15px rgba(0,0,0,0.9);
-            opacity: 0.6;
-        }
-        .pipe.left { left: 15%; }
-        .pipe.right { right: 15%; }
-
-        /* Аварийные лампы */
-        .emergency-light {
-            position: absolute; top: 25%; left: 20%;
-            width: 10px; height: 40px; background: #ff0000; border-radius: 5px;
-            box-shadow: 0 0 40px 10px rgba(255,0,0,0.3);
-            animation: blink 4s infinite;
-        }
-        .emergency-light.right { left: auto; right: 20%; animation-delay: 2s; }
-        @keyframes blink { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.8; box-shadow: 0 0 60px 20px rgba(255,0,0,0.5); } }
-
-        /* ====== ЛЕВИТИРУЮЩИЙ ПРОТИВОГАЗ НА ФОНЕ ====== */
-        .gas-mask-container {
+        .bg-tentacles svg {
             position: absolute;
-            top: 45%; left: 50%;
-            width: 250px; height: 250px;
-            transform: translate(-50%, -50%);
-            z-index: 5;
-            opacity: 0.15;
-            filter: drop-shadow(0 0 20px rgba(0,0,0,0.9)) blur(1px);
-            animation: floatMask 8s ease-in-out infinite alternate;
-            pointer-events: none;
+            width: 100%; height: 100%;
+            opacity: 0.15; /* Полупрозрачные щупальца */
         }
-        @keyframes floatMask {
-            0% { transform: translate(-50%, -50%) translateX(-60px) rotate(-10deg); }
-            100% { transform: translate(-50%, -50%) translateX(60px) rotate(10deg); }
-        }
-        .gas-mask-container svg { width: 100%; height: 100%; }
 
-        /* ====== ЭКРАН ВХОДА (ОДИН ЛЮК) ====== */
+        .tentacle {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: writhe 12s infinite alternate ease-in-out;
+        }
+
+        @keyframes writhe {
+            0% { stroke-dashoffset: 1000; transform: scale(1) rotate(0deg); }
+            100% { stroke-dashoffset: 0; transform: scale(1.1) rotate(5deg); }
+        }
+
+        .tentacle:nth-child(2) { animation-duration: 15s; animation-delay: -5s; stroke-width: 1; }
+        .tentacle:nth-child(3) { animation-duration: 18s; animation-delay: -2s; stroke-width: 3; }
+        .tentacle:nth-child(4) { animation-duration: 10s; animation-delay: -8s; stroke-width: 1.5; }
+
+        /* ====== ЭКРАН ПРИВЕТСТВИЯ ====== */
         #welcome-screen {
-            height: 100vh; display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            position: relative; z-index: 10; overflow: hidden;
+            position: fixed; inset: 0; z-index: 100;
+            background: #000;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.8s ease;
         }
 
-        /* Вспышка */
-        .flash {
-            position: fixed; inset: 0; background: #fff; z-index: 999;
+        #welcome-screen.hidden {
             opacity: 0; pointer-events: none;
-            transition: opacity 0.15s ease;
         }
-        .flash.active { opacity: 1; }
 
-        /* Единая дверь-люк */
-        .vault-door {
-            position: absolute; inset: 0;
-            background-color: #0a0a0a;
-            background-image: 
-                radial-gradient(circle at 20px 20px, #222 3px, transparent 4px),
-                radial-gradient(ellipse at 30% 70%, rgba(107,46,46,0.3) 0%, transparent 40%),
-                radial-gradient(ellipse at 80% 20%, rgba(107,46,46,0.2) 0%, transparent 30%),
-                repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(255,255,255,0.02) 3px, transparent 4px),
-                linear-gradient(135deg, #151515 0%, #050505 100%);
-            background-size: 40px 40px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-            border: 12px solid #000;
-            box-shadow: inset 0 0 150px rgba(0,0,0,1), inset 0 0 50px rgba(0,0,0,0.8);
-            z-index: 50;
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 2s cubic-bezier(0.85, 0, 0.15, 1);
+        /* Эффект "Живого" ника BORODA */
+        .username {
+            font-family: 'Cinzel', serif;
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #fff;
+            position: relative;
+            text-transform: uppercase;
+            animation: breathe 3s infinite alternate;
+        }
+
+        .username::before, .username::after {
+            content: 'BORODA';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
             overflow: hidden;
         }
 
-        /* Детализированный замок (штурвал) */
-        .vault-lock {
-            width: 280px; height: 280px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #1a1a1a 0%, #0a0a0a 60%, #000 100%);
-            border: 12px solid #111;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.95), inset 0 0 30px rgba(0,0,0,1), inset 0 0 10px rgba(255,255,255,0.05);
-            position: relative; display: flex; align-items: center; justify-content: center;
-            z-index: 2;
-        }
-        .vault-lock::before, .vault-lock::after {
-            content: ''; position: absolute; width: 110%; height: 35px;
-            background: linear-gradient(180deg, #222, #111, #050505);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.1);
-            border: 2px solid #000; border-radius: 6px;
-        }
-        .vault-lock::after { transform: rotate(90deg); }
-        
-        .vault-lock-center {
-            width: 70px; height: 70px; background: radial-gradient(circle, #333, #000);
-            border-radius: 50%; z-index: 3;
-            box-shadow: inset 0 0 15px #000, 0 0 15px rgba(0,0,0,1);
-            border: 4px solid #1a1a1a; display: flex; align-items: center; justify-content: center;
-        }
-        .vault-lock-center::before {
-            content: ''; width: 15px; height: 15px; background: #000; border-radius: 50%;
-            box-shadow: inset 0 0 5px rgba(255,255,255,0.2);
+        .username::before {
+            left: 2px;
+            text-shadow: -2px 0 #333;
+            animation: glitch 2s infinite linear alternate-reverse;
+            clip: rect(24px, 550px, 90px, 0);
         }
 
-        .hazard-stripes {
-            position: absolute; bottom: 10%; left: 0; right: 0; height: 50px;
-            background: repeating-linear-gradient(-45deg, #f5c518 0, #f5c518 25px, #000 25px, #000 50px);
-            border-top: 4px solid #000; border-bottom: 4px solid #000;
-            opacity: 0.6; box-shadow: inset 0 0 30px rgba(0,0,0,0.9); filter: grayscale(0.3);
+        .username::after {
+            left: -2px;
+            text-shadow: 2px 0 #aaa;
+            animation: glitch 3s infinite linear alternate-reverse;
+            clip: rect(85px, 550px, 140px, 0);
         }
 
-        .vault-door.open { transform: translateX(-100%); }
-
-        /* Кнопка входа */
-        .enter-btn {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            z-index: 100; background: #0a0a0a; color: var(--hazard-yellow);
-            border: 4px solid var(--hazard-yellow); padding: 20px 60px; font-size: 24px;
-            font-family: 'Russo One', sans-serif; text-transform: uppercase; letter-spacing: 4px;
-            cursor: pointer; border-radius: 8px;
-            box-shadow: 0 0 30px rgba(245, 197, 24, 0.3), inset 0 0 20px rgba(245, 197, 24, 0.1);
-            transition: 0.2s;
-        }
-        .enter-btn:active { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 60px rgba(245, 197, 24, 0.6); }
-        .enter-btn.hidden { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-
-        .welcome-content {
-            text-align: center; z-index: 60; opacity: 0; transition: opacity 1s ease 1s;
-            transform: translateY(20px); transition: all 1s ease 1s;
-            display: flex; flex-direction: column; align-items: center;
-        }
-        .welcome-content.show { opacity: 1; transform: translateY(0); }
-
-        .logo {
-            font-family: 'Russo One', sans-serif; font-size: 52px; margin: 0; line-height: 1;
-            color: var(--hazard-yellow); text-shadow: 4px 4px 0 #000; letter-spacing: 5px;
-            display: inline-block; padding: 25px 40px; border: 5px solid var(--hazard-yellow);
-            background: #0a0a0a; transform: skew(-5deg); box-shadow: 10px 10px 0 rgba(0,0,0,0.8);
-        }
-        .logo span { display: block; font-size: 16px; color: #fff; letter-spacing: 8px; margin-top: 10px; }
-
-        /* ====== ОСНОВНОЕ ПРИЛОЖЕНИЕ ====== */
-        #main-app { display: none; padding-bottom: 50px; position: relative; z-index: 10; min-height: 100vh; }
-
-        header {
-            display: flex; align-items: center; padding: 15px 20px;
-            position: sticky; top: 0; background: rgba(10, 10, 10, 0.95);
-            border-bottom: 2px solid var(--hazard-yellow); z-index: 100;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        header.header-hidden { transform: translateY(-100%); }
-
-        .menu-icon { 
-            width: 35px; height: 25px; display: flex; flex-direction: column; 
-            justify-content: space-between; cursor: pointer; padding: 5px;
-            border: 1px solid #333; background: #111;
-        }
-        .menu-icon span { width: 100%; height: 3px; background: var(--hazard-yellow); }
-        .header-title {
-            margin-left: 20px; font-family: 'Russo One', sans-serif;
-            font-size: 20px; color: var(--hazard-yellow); letter-spacing: 2px;
+        @keyframes breathe {
+            0% { text-shadow: 0 0 10px #fff, 0 0 20px #555, 0 0 30px #000; }
+            100% { text-shadow: 0 0 20px #fff, 0 0 40px #999, 0 0 60px #555; }
         }
 
-        /* ====== SIDEBAR ====== */
-        #sidebar {
-            position: fixed; top: 0; left: -280px; width: 270px; height: 100vh;
-            background: #0a0a0a; border-right: 2px solid var(--hazard-yellow);
-            z-index: 200; transition: left 0.3s ease-in-out;
-            padding: 25px 20px; overflow-y: auto; box-shadow: 5px 0 30px rgba(0,0,0,0.9);
-        }
-        #sidebar.open { left: 0; }
-        .close-btn { font-size: 30px; color: var(--hazard-yellow); cursor: pointer; margin-bottom: 30px; }
-        .nav-link {
-            display: flex; align-items: center; color: #ccc; text-decoration: none;
-            font-size: 16px; font-weight: 700; padding: 15px 10px;
-            border-bottom: 1px dashed #222; cursor: pointer;
-            transition: 0.2s; font-family: 'Russo One', sans-serif;
-        }
-        .nav-link:active { color: var(--hazard-yellow); background: #151515; }
-        .nav-icon { width: 24px; height: 24px; margin-right: 15px; stroke: var(--hazard-yellow); stroke-width: 2; fill: none; }
-
-        /* ====== КОНТЕНТ ====== */
-        .content-section { display: none; padding: 20px; }
-        .content-section.active { display: block; animation: fadeIn 0.4s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .section-title {
-            font-family: 'Russo One', sans-serif; font-size: 20px; margin-bottom: 20px;
-            text-transform: uppercase; background: var(--hazard-yellow); color: #000;
-            padding: 8px 15px; display: inline-block;
-            clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); border-bottom: 3px solid #000;
+        @keyframes glitch {
+            0% { clip: rect(10px, 9999px, 50px, 0); }
+            20% { clip: rect(60px, 9999px, 90px, 0); }
+            40% { clip: rect(30px, 9999px, 70px, 0); }
+            60% { clip: rect(80px, 9999px, 100px, 0); }
+            80% { clip: rect(20px, 9999px, 60px, 0); }
+            100% { clip: rect(50px, 9999px, 80px, 0); }
         }
 
-        /* ====== КНОПКИ-ШЕСТЕРЕНКИ ====== */
-        .grid-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
-        
-        .gear-btn-wrapper { 
-            position: relative; display: flex; justify-content: center; align-items: center;
-            z-index: 1;
-        }
-        
-        /* ====== ТРУБЫ МЕЖДУ КНОПКАМИ ====== */
-        /* Горизонтальная труба (между 1-й и 2-й колонкой) */
-        .gear-btn-wrapper:nth-child(odd)::before {
-            content: ''; position: absolute;
-            top: 50%; right: -15px; width: 15px; height: 12px;
-            margin-top: -6px;
-            background: linear-gradient(180deg, #0a0a0a, #2a2a2a, #0a0a0a);
-            z-index: -1;
-            border-top: 1px solid #000; border-bottom: 1px solid #000;
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.05), inset 0 -2px 4px rgba(0,0,0,0.8);
+        /* ====== ОСНОВНОЙ ЭКРАН ====== */
+        #main-menu {
+            display: flex; flex-direction: column; gap: 25px;
+            padding: 20px; width: 100%; max-width: 400px;
+            z-index: 10; opacity: 0; transition: opacity 1s ease;
         }
 
-        /* Вертикальная труба (между рядами) */
-        .gear-btn-wrapper:nth-child(1)::after,
-        .gear-btn-wrapper:nth-child(2)::after,
-        .gear-btn-wrapper:nth-child(3)::after,
-        .gear-btn-wrapper:nth-child(4)::after {
-            content: ''; position: absolute;
-            left: 50%; bottom: -15px; width: 12px; height: 15px;
-            margin-left: -6px;
-            background: linear-gradient(90deg, #0a0a0a, #2a2a2a, #0a0a0a);
-            z-index: -1;
-            border-left: 1px solid #000; border-right: 1px solid #000;
-            box-shadow: inset 2px 0 4px rgba(255,255,255,0.05), inset -2px 0 4px rgba(0,0,0,0.8);
+        #main-menu.visible {
+            opacity: 1;
         }
 
-        /* Сами кнопки */
-        .gear-bg {
-            position: absolute; width: 120%; height: 120%;
-            background: repeating-conic-gradient(#333 0deg 15deg, transparent 15deg 30deg);
-            border-radius: 50%; z-index: 0; opacity: 0.2;
-            transition: transform 0.5s ease-out, opacity 0.3s;
+        /* ====== КНОПКИ-КРИСТАЛЛЫ ====== */
+        .gem-btn {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 70px;
+            text-decoration: none;
+            cursor: pointer;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8));
+            transition: transform 0.2s ease, filter 0.2s ease;
         }
-        .neon-btn {
-            position: relative; z-index: 1;
-            background: #151515; color: #aaa;
-            border: 2px solid #333; padding: 15px 10px; border-radius: 6px;
-            font-size: 14px; font-weight: 700; font-family: 'Oswald', sans-serif;
-            cursor: pointer; text-align: center; transition: all 0.2s;
-            min-height: 60px; display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.9); text-transform: uppercase;
+
+        .gem-btn:active {
+            transform: scale(0.96);
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.9));
         }
-        
-        .neon-btn.selected {
-            border-color: var(--hazard-yellow); color: #000; background: var(--hazard-yellow);
-            box-shadow: 0 0 20px rgba(245, 197, 24, 0.3), inset 0 0 10px rgba(255,255,255,0.3);
+
+        /* Внешняя металлическая рамка (зажимы) */
+        .gem-btn-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, #333 0%, #000 50%, #333 100%);
+            clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%);
+            border: 2px solid #555;
+            border-radius: 4px;
+        }
+
+        /* Внутренний кристалл */
+        .gem-btn-crystal {
+            position: absolute; inset: 4px;
+            clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%);
+            background: linear-gradient(135deg, #222 0%, #555 25%, #fff 50%, #555 75%, #111 100%);
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+            transition: background 0.3s ease;
+        }
+
+        /* Блик на кристалле */
+        .gem-btn-crystal::after {
+            content: '';
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg);
+            opacity: 0.3;
+            transition: transform 0.5s ease, opacity 0.3s ease;
+        }
+
+        /* Текст кнопки */
+        .gem-btn-text {
+            position: relative;
+            z-index: 5;
+            font-family: 'Montserrat', sans-serif;
             font-weight: 900;
+            font-size: 16px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.5);
+            transition: color 0.3s ease;
         }
-        .neon-btn.selected + .gear-bg { opacity: 0.8; transform: rotate(45deg); }
-        .full-width { grid-column: 1 / -1; }
 
-        /* ====== ИНПУТЫ ====== */
-        .form-input {
-            width: 100%; padding: 15px; margin-bottom: 15px;
-            background: #0a0a0a; border: 2px solid #222;
-            border-radius: 4px; color: var(--hazard-yellow); font-size: 16px;
-            font-family: 'Oswald', sans-serif;
+        /* Эффекты при наведении (для ПК) и нажатии */
+        .gem-btn:hover .gem-btn-crystal::after {
+            transform: rotate(30deg) translate(20%, 20%);
+            opacity: 0.8;
         }
-        .form-input:focus { outline: none; border-color: var(--hazard-yellow); box-shadow: 0 0 15px rgba(245, 197, 24, 0.1); }
-
-        .submit-btn {
-            width: 100%; padding: 18px; background: var(--hazard-yellow); color: #000;
-            border: none; border-radius: 4px; font-size: 18px; font-weight: 900;
-            font-family: 'Russo One', sans-serif; text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 0 20px rgba(245, 197, 24, 0.2); cursor: pointer;
-            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        .gem-btn:hover .gem-btn-text {
+            color: #000;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
         }
-        .submit-btn:active { transform: scale(0.98); }
-
-        /* ====== ОБОРУДОВАНИЕ ====== */
-        .equip-block { margin-bottom: 30px; }
-        .equip-header {
-            background: #1a1a1a; color: var(--hazard-yellow);
-            text-align: center; font-weight: 900; padding: 10px; font-size: 16px;
-            text-transform: uppercase; letter-spacing: 2px; border-radius: 4px; margin-bottom: 10px;
-            border-left: 5px solid var(--hazard-yellow);
+        .gem-btn:hover .gem-btn-crystal {
+            background: linear-gradient(135deg, #aaa 0%, #fff 50%, #aaa 100%);
         }
-        .spec-row { display: flex; border: 1px solid #222; margin-bottom: 6px; background: #0a0a0a; }
-        .spec-label { width: 40%; padding: 12px 10px; border-right: 1px solid #222; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #666; }
-        .spec-value { width: 60%; padding: 12px 10px; text-align: right; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; color: #ddd; }
-        .spec-value .red-text { color: var(--hazard-yellow); margin-left: 5px; }
 
-        /* ====== ПАРТНЕРЫ ====== */
-        .partners-block { margin-top: 40px; border: 2px solid #222; border-radius: 8px; padding: 20px; text-align: center; background: #0a0a0a; }
-        .partners-title { color: #555; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
-        .partners-list { display: flex; justify-content: center; gap: 30px; align-items: center; }
-        .partner-logo { color: var(--hazard-yellow); font-family: 'Russo One', sans-serif; font-size: 22px; text-transform: uppercase; }
+        /* Уникальные стили для каждой кнопки при наведении (чтобы отличались) */
+        .btn-tg:hover .gem-btn-crystal { background: linear-gradient(135deg, #555 0%, #eee 50%, #555 100%); }
+        .btn-tiktok:hover .gem-btn-crystal { background: linear-gradient(135deg, #333 0%, #ddd 50%, #333 100%); }
+        .btn-huss:hover .gem-btn-crystal { background: linear-gradient(135deg, #444 0%, #fff 50%, #444 100%); }
+        .btn-twitch:hover .gem-btn-crystal { background: linear-gradient(135deg, #222 0%, #ccc 50%, #222 100%); }
 
-        /* ====== АДМИНКА ====== */
-        .admin-box { background: #0a0a0a; border: 1px solid #222; border-radius: 8px; padding: 20px; margin-top: 20px; }
-        .admin-stat { display: flex; justify-content: space-between; border-bottom: 1px dashed #222; padding: 10px 0; font-size: 14px; }
-        .price-group { margin-bottom: 20px; }
-        .price-group h4 { color: var(--hazard-yellow); margin: 10px 0; text-transform: uppercase; font-family: 'Russo One'; font-size: 14px; }
-        .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .price-row span { font-size: 13px; color: #888; }
-        .price-input { width: 80px; padding: 8px; background: #000; color: var(--hazard-yellow); border: 1px solid #333; border-radius: 4px; text-align: right; font-family: 'Oswald'; font-weight: 700; }
+        /* Задержка появления кнопок */
+        .gem-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
+        .gem-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.4s; }
+        .gem-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.6s; }
+        .gem-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.8s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
     </style>
 </head>
 <body>
 
-    <div class="flash" id="flash"></div>
-
-    <div class="bunker-bg">
-        <div class="bunker-room" id="bunker-room"></div>
-        <div class="pipe left"></div>
-        <div class="pipe right"></div>
-        <div class="emergency-light"></div>
-        <div class="emergency-light right"></div>
-    </div>
-
-    <div class="gas-mask-container">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <radialGradient id="lens" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#334" />
-                    <stop offset="80%" stop-color="#111" />
-                    <stop offset="100%" stop-color="#000" />
-                </radialGradient>
-                <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#555" />
-                    <stop offset="50%" stop-color="#222" />
-                    <stop offset="100%" stop-color="#050505" />
-                </linearGradient>
-            </defs>
-            <path d="M20,40 C20,15 80,15 80,40 C85,60 75,85 50,95 C25,85 15,60 20,40 Z" fill="#111" stroke="#222" stroke-width="2"/>
-            <circle cx="35" cy="40" r="14" fill="url(#lens)" stroke="#333" stroke-width="3"/>
-            <path d="M28,35 Q35,30 42,35" stroke="rgba(255,255,255,0.2)" stroke-width="2" fill="none"/>
-            <circle cx="65" cy="40" r="14" fill="url(#lens)" stroke="#333" stroke-width="3"/>
-            <path d="M58,35 Q65,30 72,35" stroke="rgba(255,255,255,0.2)" stroke-width="2" fill="none"/>
-            <path d="M35,65 C35,80 65,80 65,65 Z" fill="url(#metal)" stroke="#000" stroke-width="2"/>
-            <line x1="40" y1="68" x2="60" y2="68" stroke="#000" stroke-width="2"/>
-            <line x1="42" y1="73" x2="58" y2="73" stroke="#000" stroke-width="2"/>
-            <line x1="44" y1="78" x2="56" y2="78" stroke="#000" stroke-width="2"/>
-            <path d="M50,80 Q50,100 30,110" stroke="#222" stroke-width="8" fill="none" stroke-linecap="round"/>
-            <circle cx="30" cy="110" r="10" fill="#1a1a1a" stroke="#000" stroke-width="2"/>
-            <path d="M15,40 Q5,45 10,60" stroke="#1a1a1a" stroke-width="5" fill="none"/>
-            <path d="M85,40 Q95,45 90,60" stroke="#1a1a1a" stroke-width="5" fill="none"/>
+    <!-- ФОН С АНИМЕ-ЩУПАЛЬЦАМИ -->
+    <div class="bg-tentacles">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <!-- Левая сторона -->
+            <path class="tentacle" d="M-10,20 C20,40 -10,60 20,80 C40,100 10,110 -10,130" />
+            <path class="tentacle" d="M-20,50 C30,70 10,90 40,110 C60,130 20,150 -10,170" />
+            <!-- Правая сторона -->
+            <path class="tentacle" d="M110,30 C80,50 110,70 70,90 C50,110 90,130 110,150" />
+            <path class="tentacle" d="M120,60 C70,80 90,100 60,120 C40,140 80,160 110,180" />
         </svg>
     </div>
 
+    <!-- ЭКРАН ПРИВЕТСТВИЯ -->
     <div id="welcome-screen">
-        <button class="enter-btn" id="enter-btn" onclick="openDoors()">Войти</button>
-        <div class="vault-door" id="vault-door">
-            <div class="vault-lock">
-                <div class="vault-lock-center"></div>
-            </div>
-            <div class="hazard-stripes"></div>
-        </div>
-        <div class="welcome-content" id="welcome-content">
-            <h1 class="logo">БУНКЕР<span>КОМПЬЮТЕРНЫЙ КЛУБ</span></h1>
-        </div>
+        <div class="username">BORODA</div>
     </div>
 
-    <div id="main-app">
-        <header id="main-header">
-            <div class="menu-icon" onclick="toggleMenu()"><span></span><span></span><span></span></div>
-            <div class="header-title">БУНКЕР</div>
-        </header>
-
-        <div id="sidebar">
-            <div class="close-btn" onclick="toggleMenu()">×</div>
-            <div class="nav-link" onclick="showSection('booking')"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" ry="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>Бронь ПК</div>
-            <div class="nav-link" onclick="showSection('equipment')"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>Оборудование</div>
-            <div class="nav-link" onclick="showSection('tournaments')"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>Турниры</div>
-            <div class="nav-link" onclick="showSection('contacts')"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Контакты</div>
-            <div class="nav-link" onclick="showSection('admin')" style="margin-top: 20px; border-top: 1px dashed #222; padding-top: 20px;"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Админ-панель</div>
-        </div>
-
-        <div id="booking" class="content-section active">
-            <div class="section-title">Выбери зону</div>
-            <div class="grid-buttons" id="tariff-buttons">
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn selected" onclick="selectTariff('STANDART', this)">STANDART</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" onclick="selectTariff('VIP ROOM', this)">VIP ROOM</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" onclick="selectTariff('PS5 ZONE', this)">PS5 ZONE</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" onclick="selectTariff('BOOT CAMP', this)">BOOT CAMP</div></div>
+    <!-- ОСНОВНОЕ МЕНЮ -->
+    <div id="main-menu">
+        
+        <!-- КНОПКА 1: TELEGRAM KANAL -->
+        <a href="https://t.me/твой_канал" target="_blank" class="gem-btn btn-tg">
+            <div class="gem-btn-bg"></div>
+            <div class="gem-btn-crystal">
+                <span class="gem-btn-text">TELEGRAM KANAL</span>
             </div>
+        </a>
 
-            <div class="section-title">Время игры</div>
-            <div class="grid-buttons" id="time-buttons">
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" data-time="1 час" onclick="selectTime(this, '1 час')">1 час</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" data-time="3 часа" onclick="selectTime(this, '3 часа')">3 часа</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" data-time="5 часов" onclick="selectTime(this, '5 часов')">5 часов</div></div>
-                <div class="gear-btn-wrapper"><div class="gear-bg"></div><div class="neon-btn" data-time="Всю ночь" onclick="selectTime(this, 'Всю ночь')">Всю ночь</div></div>
-                <div class="gear-btn-wrapper full-width"><div class="gear-bg"></div><div class="neon-btn" data-time="Весь день" onclick="selectTime(this, 'Весь день')">Весь день</div></div>
+        <!-- КНОПКА 2: TIK TOK -->
+        <a href="https://tiktok.com/@твой_тикток" target="_blank" class="gem-btn btn-tiktok">
+            <div class="gem-btn-bg"></div>
+            <div class="gem-btn-crystal">
+                <span class="gem-btn-text">TIK TOK</span>
             </div>
+        </a>
 
-            <div class="section-title">Твои данные</div>
-            <input type="text" class="form-input" id="client-name" placeholder="Имя или Никнейм">
-            <input type="tel" class="form-input" id="client-phone" placeholder="Телефон">
-            <input type="text" class="form-input" id="client-comment" placeholder="Комментарий">
-            <button class="submit-btn" onclick="submitBooking()">Забронировать</button>
-        </div>
+        <!-- КНОПКА 3: HUSS KANAL TG -->
+        <a href="https://t.me/твой_huss_канал" target="_blank" class="gem-btn btn-huss">
+            <div class="gem-btn-bg"></div>
+            <div class="gem-btn-crystal">
+                <span class="gem-btn-text">HUSS KANAL TG</span>
+            </div>
+        </a>
 
-        <div id="equipment" class="content-section">
-            <div class="section-title">Наше железо</div>
-            <div class="equip-block">
-                <div class="equip-header">Основной зал</div>
-                <div class="spec-row"><div class="spec-label">Видеокарта</div><div class="spec-value">NVIDIA GEFORCE <span class="red-text">RTX 2060</span></div></div>
-                <div class="spec-row"><div class="spec-label">Процессор</div><div class="spec-value">INTEL CORE <span class="red-text">i5-8500</span></div></div>
-                <div class="spec-row"><div class="spec-label">Оперативная память</div><div class="spec-value">HYPERX <span class="red-text">16GB</span></div></div>
-                <div class="spec-row"><div class="spec-label">Мониторы</div><div class="spec-value">LG 34UC79G <span class="red-text">144Hz</span></div></div>
+        <!-- КНОПКА 4: TWICH -->
+        <a href="https://twitch.tv/твой_твич" target="_blank" class="gem-btn btn-twitch">
+            <div class="gem-btn-bg"></div>
+            <div class="gem-btn-crystal">
+                <span class="gem-btn-text">TWICH</span>
             </div>
-            <div class="equip-block">
-                <div class="equip-header">VIP зал</div>
-                <div class="spec-row"><div class="spec-label">Видеокарта</div><div class="spec-value">NVIDIA GEFORCE <span class="red-text">RTX 2070</span></div></div>
-                <div class="spec-row"><div class="spec-label">Процессор</div><div class="spec-value">INTEL CORE <span class="red-text">i5-8500</span></div></div>
-                <div class="spec-row"><div class="spec-label">Оперативная память</div><div class="spec-value">HYPERX <span class="red-text">16GB</span></div></div>
-                <div class="spec-row"><div class="spec-label">Мониторы</div><div class="spec-value">AOC C27G1 <span class="red-text">144Hz</span></div></div>
-            </div>
-        </div>
+        </a>
 
-        <div id="tournaments" class="content-section">
-            <div class="section-title">Турниры</div>
-            <p style="color: #888;">Скоро здесь появятся афиши турниров по CS2 и Dota 2.</p>
-        </div>
-
-        <div id="contacts" class="content-section">
-            <div class="section-title">Как нас найти</div>
-            <p style="color: #888; line-height: 1.6;">📍 г. Чебоксары, ул. Юрия Гагарина, 47к4<br><br>🕒 Работаем 24/7<br><br>📞 8 937 374 81 25</p>
-            <div class="partners-block">
-                <div class="partners-title">Наши партнеры</div>
-                <div class="partners-list"><span class="partner-logo">WIZARU</span><span class="partner-logo">WTF</span></div>
-            </div>
-        </div>
-
-        <div id="admin" class="content-section">
-            <div class="section-title">Панель управления</div>
-            <div id="admin-login-form">
-                <input type="text" class="form-input" id="admin-login" placeholder="Логин">
-                <input type="password" class="form-input" id="admin-pass" placeholder="Пароль">
-                <button class="submit-btn" onclick="loginAdmin()">Войти</button>
-            </div>
-            <div id="admin-dashboard" style="display: none;">
-                <div class="admin-box">
-                    <h3 style="color: var(--hazard-yellow); margin-top: 0; text-align: center;">Статистика</h3>
-                    <div class="admin-stat"><span>Выполненных броней:</span><span id="stat-orders" style="color: var(--hazard-yellow); font-weight: bold;">0</span></div>
-                    <div class="admin-stat"><span>Общая выручка:</span><span id="stat-revenue" style="color: var(--hazard-yellow); font-weight: bold;">0 ₽</span></div>
-                </div>
-                <div class="admin-box">
-                    <h3 style="color: var(--hazard-yellow); margin-top: 0; text-align: center;">Настройка цен</h3>
-                    <div id="price-editor"></div>
-                </div>
-                <button class="submit-btn" style="background: transparent; border: 1px solid var(--hazard-yellow); color: var(--hazard-yellow); margin-top: 15px;" onclick="logoutAdmin()">Выйти</button>
-            </div>
-        </div>
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://npnlilxgqyajqzvephm.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_U7swAGN1I2faMCB1BTmxDQ_2kL2pNCp';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        const tg = window.Telegram.WebApp;
-        if (tg) { tg.ready(); tg.expand(); }
-
-        const BOT_TOKEN = "9070589832:AAG-rxtW7h2Z87cOCbv6TsgdMWrFsJZnfY4";
-        const MY_CHAT_ID = "7948923802";
-
-        const defaultPrices = {
-            'STANDART':  { '1 час': 100, '3 часа': 250, '5 часов': 400, 'Всю ночь': 420, 'Весь день': 600 },
-            'VIP ROOM':  { '1 час': 120, '3 часа': 360, '5 часов': 600, 'Всю ночь': 500, 'Весь день': 720 },
-            'PS5 ZONE':  { '1 час': 300, '3 часа': 800, '5 часов': 1100, 'Всю ночь': 1300, 'Весь день': 1500 },
-            'BOOT CAMP': { '1 час': 100, '3 часа': 250, '5 часов': 400, 'Всю ночь': 420, 'Весь день': 600 }
-        };
-
-        let priceList = defaultPrices;
-        let clubStats = { orders: 0, revenue: 0 };
-        let selectedTariff = 'STANDART';
-        let selectedTime = null;
-        let selectedPrice = null;
-
-        function openDoors() {
-            if (tg) tg.HapticFeedback.impactOccurred('heavy');
+        // Ждем загрузки страницы
+        window.addEventListener('DOMContentLoaded', () => {
             
-            const btn = document.getElementById('enter-btn');
-            const flash = document.getElementById('flash');
-            const vaultDoor = document.getElementById('vault-door');
-            const content = document.getElementById('welcome-content');
-            const welcomeScreen = document.getElementById('welcome-screen');
-            const mainApp = document.getElementById('main-app');
-
-            btn.classList.add('hidden');
-            flash.classList.add('active');
-            
+            // Через 2.5 секунды убираем экран приветствия и показываем меню
             setTimeout(() => {
-                flash.classList.remove('active');
-                vaultDoor.classList.add('open');
-                content.classList.add('show');
-                if (tg) tg.HapticFeedback.impactOccurred('medium');
-            }, 150);
+                document.getElementById('welcome-screen').classList.add('hidden');
+                document.getElementById('main-menu').classList.add('visible');
+            }, 2500); // 2500 мс = 2.5 секунды
 
-            setTimeout(() => {
-                welcomeScreen.style.display = 'none';
-                mainApp.style.display = 'block';
-                if (tg) tg.HapticFeedback.impactOccurred('light');
-            }, 2500);
-        }
-
-        async function loadDataFromDB() {
-            try {
-                const { data: pricesData } = await supabaseClient.from('huss_settings').select('value').eq('key', 'prices').single();
-                if (pricesData && pricesData.value) priceList = pricesData.value;
-                else await savePricesToDB(defaultPrices);
-
-                const { data: statsData } = await supabaseClient.from('huss_settings').select('value').eq('key', 'stats').single();
-                if (statsData && statsData.value) clubStats = statsData.value;
-                else await saveStatsToDB({ orders: 0, revenue: 0 });
-            } catch (e) { console.error(e); }
-        }
-
-        async function savePricesToDB(prices) {
-            try { await supabaseClient.from('huss_settings').upsert({ key: 'prices', value: prices }); }
-            catch (e) { console.error(e); }
-        }
-        async function saveStatsToDB(stats) {
-            try { await supabaseClient.from('huss_settings').upsert({ key: 'stats', value: stats }); }
-            catch (e) { console.error(e); }
-        }
-
-        function toggleMenu() { document.getElementById('sidebar').classList.toggle('open'); }
-        
-        function showSection(sectionId) {
-            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
-            document.getElementById(sectionId).classList.add('active');
-            toggleMenu();
-        }
-
-        function selectTariff(name, element) {
-            document.querySelectorAll('#tariff-buttons .neon-btn').forEach(btn => btn.classList.remove('selected'));
-            element.classList.add('selected');
-            selectedTariff = name;
-            
-            if (selectedTime) {
-                const newPrice = priceList[selectedTariff][selectedTime];
-                selectedPrice = newPrice;
-                document.querySelectorAll('#time-buttons .neon-btn').forEach(btn => {
-                    if (btn.getAttribute('data-time') === selectedTime) btn.innerText = newPrice + ' ₽';
-                });
-            }
-            if (tg) tg.HapticFeedback.impactOccurred('light');
-        }
-
-        function selectTime(element, timeText) {
-            document.querySelectorAll('#time-buttons .neon-btn').forEach(btn => {
-                btn.classList.remove('selected');
-                btn.innerText = btn.getAttribute('data-time'); 
-            });
-            element.classList.add('selected');
-            const price = priceList[selectedTariff][timeText];
-            element.innerText = price + ' ₽'; 
-            
-            selectedTime = timeText;
-            selectedPrice = price;
-            if (tg) tg.HapticFeedback.impactOccurred('light');
-        }
-
-        async function submitBooking() {
-            const name = document.getElementById('client-name').value.trim();
-            const phone = document.getElementById('client-phone').value.trim();
-            const comment = document.getElementById('client-comment').value.trim();
-
-            if (!selectedTariff || !selectedTime) {
-                if (tg) tg.showAlert('Выбери зону и время!'); else alert('Выбери зону и время!');
-                return;
-            }
-            if (!name || !phone) {
-                if (tg) tg.showAlert('Введи имя и телефон!'); else alert('Введи имя и телефон!');
-                return;
-            }
-
-            clubStats.orders += 1;
-            clubStats.revenue += selectedPrice;
-            await saveStatsToDB(clubStats);
-
-            const commentText = comment ? comment : "Нет";
-            const orderText = `🔥 НОВАЯ БРОНЬ БУНКЕР!\n\n💻 Зона: ${selectedTariff}\n⏰ Время: ${selectedTime}\n💰 К оплате: ${selectedPrice} ₽\n👤 Имя: ${name}\n📞 Тел: ${phone}\n💬 Комментарий: ${commentText}`;
-            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${MY_CHAT_ID}&text=${encodeURIComponent(orderText)}`;
-
-            if (tg) tg.showAlert('Отправляем бронь...');
-
-            fetch(url)
-                .then(response => {
-                    if (response.ok) {
-                        if (tg) tg.showAlert('Бронь создана! Ждем тебя в бункере.');
-                        if (tg) tg.HapticFeedback.notificationOccurred('success');
-                        
-                        document.getElementById('client-name').value = '';
-                        document.getElementById('client-phone').value = '';
-                        document.getElementById('client-comment').value = '';
-                        document.querySelectorAll('#time-buttons .neon-btn').forEach(btn => {
-                            btn.classList.remove('selected');
-                            btn.innerText = btn.getAttribute('data-time');
-                        });
-                        document.querySelectorAll('#tariff-buttons .neon-btn').forEach(btn => {
-                            btn.classList.remove('selected');
-                            if (btn.innerText === 'STANDART') btn.classList.add('selected');
-                        });
-                        selectedTariff = 'STANDART'; selectedTime = null; selectedPrice = null;
-                    } else {
-                        if (tg) tg.showAlert('Ошибка. Попробуй позже.');
+            // Добавляем тактильный отклик для кнопок (если открыто в Telegram WebApp)
+            const buttons = document.querySelectorAll('.gem-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (window.Telegram && window.Telegram.WebApp) {
+                        window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
                     }
-                })
-                .catch(error => { if (tg) tg.showAlert('Ошибка сети.'); });
-        }
-
-        function loginAdmin() {
-            const login = document.getElementById('admin-login').value;
-            const pass = document.getElementById('admin-pass').value;
-            if (login === 'admin' && pass === 'huss2024') {
-                document.getElementById('admin-login-form').style.display = 'none';
-                document.getElementById('admin-dashboard').style.display = 'block';
-                updateAdminStatsUI();
-                buildPriceEditor();
-                if (tg) tg.HapticFeedback.notificationOccurred('success');
-            } else {
-                if (tg) tg.showAlert('Неверный логин или пароль!'); else alert('Неверный логин или пароль!');
-            }
-        }
-
-        function logoutAdmin() {
-            document.getElementById('admin-login').value = '';
-            document.getElementById('admin-pass').value = '';
-            document.getElementById('admin-dashboard').style.display = 'none';
-            document.getElementById('admin-login-form').style.display = 'block';
-        }
-
-        function updateAdminStatsUI() {
-            document.getElementById('stat-orders').innerText = clubStats.orders;
-            document.getElementById('stat-revenue').innerText = clubStats.revenue + ' ₽';
-        }
-
-        function buildPriceEditor() {
-            const container = document.getElementById('price-editor');
-            container.innerHTML = '';
-            for (const tariff in priceList) {
-                const group = document.createElement('div');
-                group.className = 'price-group';
-                group.innerHTML = `<h4>${tariff}</h4>`;
-                for (const time in priceList[tariff]) {
-                    const row = document.createElement('div');
-                    row.className = 'price-row';
-                    row.innerHTML = `
-                        <span>${time}</span>
-                        <input type="number" class="price-input" value="${priceList[tariff][time]}" 
-                               onchange="updatePrice('${tariff}', '${time}', this.value)">
-                    `;
-                    group.appendChild(row);
-                }
-                container.appendChild(group);
-            }
-        }
-
-        async function updatePrice(tariff, time, newPrice) {
-            priceList[tariff][time] = parseInt(newPrice);
-            await savePricesToDB(priceList);
-            if (selectedTariff === tariff && selectedTime === time) {
-                selectedPrice = parseInt(newPrice);
-                document.querySelectorAll('#time-buttons .neon-btn').forEach(btn => {
-                    if (btn.getAttribute('data-time') === selectedTime) btn.innerText = newPrice + ' ₽';
                 });
-            }
-        }
-
-        let lastScrollY = window.scrollY;
-        const header = document.getElementById('main-header');
-
-        window.addEventListener('scroll', () => {
-            const currentScrollY = window.scrollY;
-
-            const room = document.getElementById('bunker-room');
-            if (room) {
-                room.style.transform = `translate(-50%, -50%) rotateX(15deg) translateY(${currentScrollY * 0.2}px) rotateZ(${currentScrollY * 0.05}deg)`;
-            }
-
-            if (header) {
-                if (currentScrollY > lastScrollY && currentScrollY > 50) {
-                    header.classList.add('header-hidden');
-                } else if (currentScrollY < lastScrollY) {
-                    header.classList.remove('header-hidden');
-                }
-            }
-            
-            lastScrollY = currentScrollY;
+            });
         });
 
-        loadDataFromDB().then(() => {
-            if (document.getElementById('admin-dashboard').style.display === 'block') {
-                updateAdminStatsUI();
-                buildPriceEditor();
-            }
+        // Небольшой скрипт для интерактивности фона (движение щупалец за курсором/пальцем)
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            const svg = document.querySelector('.bg-tentacles svg');
+            if(svg) svg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
         });
     </script>
 </body>
