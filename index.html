@@ -135,17 +135,17 @@
         /* САМА АВАТАРКА (БАЛАКЛАВА) */
         .avatar-img {
             width: 100%; height: 100%; border-radius: 50%;
-            background: #0a0a0a; /* Темный фон аватарки */
+            background: #0a0a0a;
             border: 2px solid #333;
             position: relative; overflow: hidden;
             box-shadow: 0 0 25px rgba(0,0,0,0.9);
             display: flex; justify-content: center; align-items: center;
         }
 
-        /* Сама балаклава (SVG) */
+        /* Балаклава (SVG) */
         .avatar-img svg {
             width: 85%; height: 85%;
-            filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
         }
         
         .avatar-img::after {
@@ -345,7 +345,7 @@
             </div>
         </div>
 
-        <!-- КНОПКИ -->
+        <!-- ВАЖНО: target="_blank" заставляет iPhone открывать ссылку в новой вкладке, не блокируя её -->
         <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
             <span class="neon-text" data-text="TELEGRAM KANAL">TELEGRAM KANAL</span>
         </a>
@@ -385,40 +385,28 @@
                 document.getElementById('main-menu').classList.add('visible');
             }, 2800); 
 
-            // === 2. СКАНЕР И ПЕРЕХОД ПО ССЫЛКЕ ===
+            // === 2. СКАНЕР ===
+            // Мы НЕ отменяем клик по ссылке. Мы просто запускаем анимацию сканера.
+            // Браузер сам откроет ссылку (в новой вкладке или в Telegram), а сканер красиво проиграется.
             const buttons = document.querySelectorAll('.neon-btn');
             const scanner = document.getElementById('scanner-overlay');
 
             buttons.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault(); // Останавливаем стандартный переход
-                    const targetUrl = btn.getAttribute('href');
-
-                    // Вибрация (если в ТГ)
-                    if (tg) tg.HapticFeedback.impactOccurred('heavy');
-
-                    // Показываем сканер
+                btn.addEventListener('click', () => {
+                    // Запускаем сканер
                     scanner.classList.add('active');
                     const scanText = scanner.querySelector('.scanner-text');
                     scanText.style.animation = 'none'; 
                     void scanText.offsetWidth; 
                     scanText.style.animation = 'flashText 1s forwards';
 
-                    // Ждем 1 секунду (эффект сканирования) и переходим
+                    // Вибрация (если в ТГ)
+                    if (tg) tg.HapticFeedback.impactOccurred('heavy');
+
+                    // Убираем сканер через 1.5 секунды (пользователь уже будет на новом сайте)
                     setTimeout(() => {
-                        // Внутри Telegram используем нативный метод (обходит блокировщики)
-                        if (tg && tg.openLink) {
-                            tg.openLink(targetUrl);
-                        } else {
-                            // Для обычного браузера — принудительный переход
-                            window.location.href = targetUrl;
-                        }
-                        
-                        // Убираем сканер через пол-секунды
-                        setTimeout(() => {
-                            scanner.classList.remove('active');
-                        }, 500);
-                    }, 1000); 
+                        scanner.classList.remove('active');
+                    }, 1500); 
                 });
             });
         });
