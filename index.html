@@ -1,4 +1,4 @@
-э<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -30,14 +30,28 @@
         .bg-layer { position: fixed; inset: 0; pointer-events: none; }
         .bg-gradient { background: radial-gradient(circle at 50% 50%, #0a0a0a 0%, #000 100%); z-index: -4; }
         
-        /* Канвас для цифр */
         #matrix-canvas {
             position: fixed; inset: 0; width: 100%; height: 100%;
             z-index: -3; pointer-events: none;
-            opacity: 0.4; /* Делаем цифры чуть приглушенными, чтобы не перебивали кнопки */
+            opacity: 0.4;
         }
         
         .bg-vignette { box-shadow: inset 0 0 200px 80px #000; z-index: -1; }
+
+        /* ================= HUD (УГЛЫ ЭКРАНА) ================= */
+        .hud {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50;
+            font-family: 'Courier New', monospace; font-size: 10px;
+            color: rgba(255, 255, 255, 0.4); text-transform: uppercase;
+            padding: 15px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .hud-row { display: flex; justify-content: space-between; width: 100%; }
+        
+        .hud-item { letter-spacing: 1px; }
+        .hud-blink { animation: hudBlink 2s infinite alternate; }
+        
+        @keyframes hudBlink { 0% { opacity: 0.2; } 100% { opacity: 0.8; } }
 
         /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
         #welcome-screen {
@@ -118,6 +132,7 @@
         .avatar-container {
             position: relative; width: 100px; height: 100px;
             display: flex; justify-content: center; align-items: center;
+            cursor: pointer; /* Указываем, что можно нажать */
         }
 
         .avatar-ring {
@@ -128,6 +143,7 @@
             border-bottom-color: rgba(255,255,255,0.3);
             animation: spinRing 4s linear infinite;
             box-shadow: 0 0 15px rgba(255,255,255,0.2);
+            transition: all 0.2s;
         }
 
         @keyframes spinRing { 100% { transform: rotate(360deg); } }
@@ -138,11 +154,13 @@
             position: relative; overflow: hidden;
             box-shadow: 0 0 25px rgba(0,0,0,0.9);
             display: flex; justify-content: center; align-items: center;
+            transition: all 0.2s;
         }
 
         .avatar-img svg {
             width: 85%; height: 85%;
             filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
+            transition: all 0.2s;
         }
         
         .avatar-img::after {
@@ -151,6 +169,40 @@
             animation: scan 3s infinite linear;
         }
 
+        /* === ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ НА АВАТАРКУ === */
+        .avatar-container.glitch-active .avatar-img {
+            animation: avatarShake 0.3s ease-in-out infinite;
+            border-color: #fff;
+            box-shadow: 0 0 30px rgba(255,255,255,0.8);
+        }
+        
+        .avatar-container.glitch-active .avatar-ring {
+            border-color: #fff;
+            box-shadow: 0 0 20px #fff;
+            animation: spinRing 1s linear infinite; /* Ускоряем кольцо */
+        }
+
+        /* Вспышка глаз */
+        .avatar-container.glitch-active .eye {
+            fill: #fff !important;
+            filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px #fff);
+            animation: eyeFlash 0.2s infinite alternate;
+        }
+
+        @keyframes avatarShake {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-3px, 2px) scale(1.02); }
+            50% { transform: translate(3px, -2px) scale(1.02); }
+            75% { transform: translate(-2px, -2px) scale(1.02); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        @keyframes eyeFlash {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Статус системы */
         .status {
             margin-top: 15px; font-size: 11px; letter-spacing: 3px;
             color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px;
@@ -277,6 +329,18 @@
 </head>
 <body>
 
+    <!-- HUD (Системные данные по углам) -->
+    <div class="hud">
+        <div class="hud-row">
+            <div class="hud-item hud-blink">[SYS: ONLINE]</div>
+            <div class="hud-item">[ENCRYPT: AES-256]</div>
+        </div>
+        <div class="hud-row">
+            <div class="hud-item">[PING: <span id="hud-ping">14</span>ms]</div>
+            <div class="hud-item">[BATT: <span id="hud-batt">100</span>%]</div>
+        </div>
+    </div>
+
     <!-- ФОН -->
     <div class="bg-layer bg-gradient"></div>
     <canvas id="matrix-canvas"></canvas>
@@ -295,15 +359,18 @@
         
         <!-- БЛОК ПРОФИЛЯ -->
         <div class="profile-block">
-            <div class="avatar-container">
+            <div class="avatar-container" id="interactive-avatar">
                 <div class="avatar-ring"></div>
                 <div class="avatar-img">
                     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20,20 C20,0 80,0 80,20 L85,70 C85,90 15,90 15,70 Z" fill="#111" stroke="#444" stroke-width="2"/>
                         <path d="M25,85 L75,85 L80,110 L20,110 Z" fill="#111" stroke="#444" stroke-width="2"/>
                         <path d="M28,42 Q50,35 72,42 Q50,55 28,42 Z" fill="#000" stroke="#222" stroke-width="1"/>
-                        <polygon points="35,44 45,43 42,48 38,48" fill="#fff" opacity="0.9" />
-                        <polygon points="55,43 65,44 62,48 58,48" fill="#fff" opacity="0.9" />
+                        
+                        <!-- Глазам добавили класс eye для управления глитчем -->
+                        <polygon class="eye" points="35,44 45,43 42,48 38,48" fill="#fff" opacity="0.9" />
+                        <polygon class="eye" points="55,43 65,44 62,48 58,48" fill="#fff" opacity="0.9" />
+                        
                         <path d="M25,60 Q50,65 75,60" fill="none" stroke="#333" stroke-width="2"/>
                         <path d="M30,75 Q50,80 70,75" fill="none" stroke="#333" stroke-width="2"/>
                         <path d="M40,90 L40,110" fill="none" stroke="#333" stroke-width="2"/>
@@ -370,6 +437,42 @@
                     if (tg) tg.HapticFeedback.impactOccurred('heavy');
                 });
             });
+
+            // === HUD ЛОГИКА (Пинг и Батарея) ===
+            // Рандомный пинг
+            setInterval(() => {
+                const ping = Math.floor(Math.random() * 15) + 5; // от 5 до 20
+                document.getElementById('hud-ping').innerText = ping;
+            }, 3000);
+
+            // Заряд батареи (если браузер поддерживает)
+            if (navigator.getBattery) {
+                navigator.getBattery().then(battery => {
+                    function updateBattery() {
+                        const level = Math.round(battery.level * 100);
+                        document.getElementById('hud-batt').innerText = level;
+                    }
+                    updateBattery();
+                    battery.addEventListener('levelchange', updateBattery);
+                });
+            } else {
+                // Если браузер не поддерживает (например, Safari), ставим рандом
+                document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80;
+            }
+
+            // === АВАТАРКА: ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ ===
+            const avatar = document.getElementById('interactive-avatar');
+            avatar.addEventListener('click', () => {
+                if (tg) tg.HapticFeedback.impactOccurred('soft');
+                
+                // Включаем глитч
+                avatar.classList.add('glitch-active');
+                
+                // Выключаем через 600 миллисекунд
+                setTimeout(() => {
+                    avatar.classList.remove('glitch-active');
+                }, 600);
+            });
         });
 
         // === МАТРИЦА (ЦИФРОВОЙ ДОЖДЬ) ===
@@ -384,13 +487,11 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // Набор символов (цифры и немного букв для красоты)
         const matrixChars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const fontSize = 16;
         let columns = width / fontSize;
         let drops = [];
 
-        // Инициализация капель (в начале все наверху)
         function initDrops() {
             columns = width / fontSize;
             drops = [];
@@ -399,40 +500,29 @@
             }
         }
         initDrops();
-
-        // Пересоздаем капли при ресайзе
         window.addEventListener('resize', initDrops);
 
         function drawMatrix() {
-            // Фон с прозрачностью для эффекта затухания (шлейфа)
             ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
             ctx.fillRect(0, 0, width, height);
 
-            // Цвет текста (белый/светло-серый)
             ctx.fillStyle = '#fff';
             ctx.font = fontSize + 'px monospace';
 
             for (let i = 0; i < drops.length; i++) {
-                // Случайный символ
                 const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
-                
-                // Рисуем символ
                 ctx.fillText(text, i * fontSize, drops[i] * fontSize);
 
-                // Если капля упала за экран и рандом разрешает, возвращаем её наверх
                 if (drops[i] * fontSize > height && Math.random() > 0.975) {
                     drops[i] = 0;
                 }
-                
-                // Двигаем каплю вниз
                 drops[i]++;
             }
         }
 
-        // Запускаем анимацию с определенным интервалом (чтобы не жрало батарею)
         let lastTime = 0;
         function animate(time) {
-            if (time - lastTime > 50) { // Скорость падения цифр
+            if (time - lastTime > 50) { 
                 drawMatrix();
                 lastTime = time;
             }
