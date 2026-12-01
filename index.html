@@ -22,7 +22,8 @@
             margin: 0; padding: 0;
             overflow: hidden;
             user-select: none;
-            height: 100vh;
+            /* 100dvh решает проблему с перекрытием нижней панелью в Safari на iPhone */
+            height: 100dvh; 
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
@@ -132,7 +133,7 @@
         .avatar-container {
             position: relative; width: 100px; height: 100px;
             display: flex; justify-content: center; align-items: center;
-            cursor: pointer; /* Указываем, что можно нажать */
+            cursor: pointer;
         }
 
         .avatar-ring {
@@ -169,7 +170,7 @@
             animation: scan 3s infinite linear;
         }
 
-        /* === ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ НА АВАТАРКУ === */
+        /* ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ НА АВАТАРКУ */
         .avatar-container.glitch-active .avatar-img {
             animation: avatarShake 0.3s ease-in-out infinite;
             border-color: #fff;
@@ -179,10 +180,9 @@
         .avatar-container.glitch-active .avatar-ring {
             border-color: #fff;
             box-shadow: 0 0 20px #fff;
-            animation: spinRing 1s linear infinite; /* Ускоряем кольцо */
+            animation: spinRing 1s linear infinite;
         }
 
-        /* Вспышка глаз */
         .avatar-container.glitch-active .eye {
             fill: #fff !important;
             filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px #fff);
@@ -367,7 +367,6 @@
                         <path d="M25,85 L75,85 L80,110 L20,110 Z" fill="#111" stroke="#444" stroke-width="2"/>
                         <path d="M28,42 Q50,35 72,42 Q50,55 28,42 Z" fill="#000" stroke="#222" stroke-width="1"/>
                         
-                        <!-- Глазам добавили класс eye для управления глитчем -->
                         <polygon class="eye" points="35,44 45,43 42,48 38,48" fill="#fff" opacity="0.9" />
                         <polygon class="eye" points="55,43 65,44 62,48 58,48" fill="#fff" opacity="0.9" />
                         
@@ -418,6 +417,26 @@
             tg.ready();
             tg.expand();
             
+            // === НОВЫЕ ТЕХНИЧЕСКИЕ ФИЧИ ===
+            // 1. Красим шапку и фон Телеграма в черный
+            tg.setHeaderColor('#000000');
+            tg.setBackgroundColor('#000000');
+            
+            // 2. Запрещаем свайп вниз для закрытия (чтобы не вылетали случайно)
+            if (tg.disableVerticalSwipes) {
+                tg.disableVerticalSwipes();
+            }
+            
+            // 3. Запрашиваем полноэкранный режим (доступно в новых клиентах ТГ)
+            if (tg.requestFullscreen) {
+                try {
+                    tg.requestFullscreen();
+                } catch(e) {
+                    console.log("Fullscreen not supported or blocked");
+                }
+            }
+
+            // Приветствие по имени
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
                 const user = tg.initDataUnsafe.user;
                 const name = user.first_name || user.username || 'GUEST';
@@ -439,13 +458,11 @@
             });
 
             // === HUD ЛОГИКА (Пинг и Батарея) ===
-            // Рандомный пинг
             setInterval(() => {
-                const ping = Math.floor(Math.random() * 15) + 5; // от 5 до 20
+                const ping = Math.floor(Math.random() * 15) + 5;
                 document.getElementById('hud-ping').innerText = ping;
             }, 3000);
 
-            // Заряд батареи (если браузер поддерживает)
             if (navigator.getBattery) {
                 navigator.getBattery().then(battery => {
                     function updateBattery() {
@@ -456,7 +473,6 @@
                     battery.addEventListener('levelchange', updateBattery);
                 });
             } else {
-                // Если браузер не поддерживает (например, Safari), ставим рандом
                 document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80;
             }
 
@@ -465,10 +481,8 @@
             avatar.addEventListener('click', () => {
                 if (tg) tg.HapticFeedback.impactOccurred('soft');
                 
-                // Включаем глитч
                 avatar.classList.add('glitch-active');
                 
-                // Выключаем через 600 миллисекунд
                 setTimeout(() => {
                     avatar.classList.remove('glitch-active');
                 }, 600);
