@@ -30,7 +30,6 @@
             position: fixed; inset: 0; pointer-events: none;
         }
 
-        /* Темный градиент */
         .bg-gradient {
             background: radial-gradient(circle at 50% 50%, #151515 0%, #050505 60%, #000 100%);
             z-index: -4;
@@ -42,7 +41,7 @@
             width: 100%; height: 100%;
             z-index: -3;
             pointer-events: none;
-            filter: blur(20px); /* Сильное размытие делает дым мягким и объемным */
+            filter: blur(20px);
             opacity: 0.6;
         }
 
@@ -124,7 +123,7 @@
             100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
 
-        /* ================= МЕНЮ И КНОПКИ ================= */
+        /* ================= МЕНЮ И НЕОНОВЫЕ КНОПКИ ================= */
         #main-menu {
             display: flex; flex-direction: column; gap: 25px;
             padding: 20px; width: 100%; max-width: 400px;
@@ -136,109 +135,119 @@
             opacity: 1; transform: translateY(0);
         }
 
-        /* Контейнер кнопки */
-        .gem-btn {
+        /* Кнопка */
+        .neon-btn {
             position: relative;
             display: flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
-            height: 68px;
+            height: 70px;
+            background: #000;
+            border: 2px solid #fff;
+            border-radius: 8px;
             text-decoration: none;
             cursor: pointer;
-            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.9));
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+            overflow: hidden;
+            /* Пульсирующее неоновое свечение */
+            box-shadow: 0 0 15px rgba(255,255,255,0.3), inset 0 0 20px rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            animation: btnNeonPulse 2s infinite alternate;
         }
 
-        .gem-btn:active {
-            transform: scale(0.94);
-            filter: drop-shadow(0 5px 10px rgba(0,0,0,1));
+        @keyframes btnNeonPulse {
+            0% { box-shadow: 0 0 10px rgba(255,255,255,0.2), inset 0 0 15px rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.7); }
+            100% { box-shadow: 0 0 25px rgba(255,255,255,0.6), inset 0 0 25px rgba(255,255,255,0.2); border-color: #fff; }
         }
 
-        /* Металлические зажимы */
-        .gem-clasps {
-            position: absolute; inset: 0;
-            display: flex; justify-content: space-between;
+        /* Сканирующая линия внутри кнопки */
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: scan 3s infinite linear;
             z-index: 1;
         }
 
-        .clasp {
-            width: 45px; height: 100%;
-            background: linear-gradient(135deg, #222 0%, #555 40%, #111 80%, #000 100%);
-            border: 1px solid #444;
-            box-shadow: inset 0 0 15px #000;
-        }
-        
-        .clasp.left { clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 80%); }
-        .clasp.right { clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%); }
-
-        /* Сам камень */
-        .gem-crystal {
-            position: absolute;
-            left: 25px; right: 25px;
-            top: 6px; bottom: 6px;
-            background: linear-gradient(180deg, #333 0%, #111 40%, #050505 60%, #222 100%);
-            clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
-            z-index: 2;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.15);
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.3s ease;
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
         }
 
-        /* Детализация граней (Блики) */
-        .gem-crystal::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: 
-                linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 40%),
-                linear-gradient(-135deg, transparent 60%, rgba(255,255,255,0.15) 100%),
-                linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.2) 50%, transparent 52%);
-            z-index: 3;
-            pointer-events: none;
+        /* Эффект при нажатии */
+        .neon-btn:hover, .neon-btn:active {
+            box-shadow: 0 0 40px rgba(255,255,255,0.9), inset 0 0 35px rgba(255,255,255,0.5);
+            transform: scale(0.96);
+            background: #0a0a0a;
         }
 
-        /* Бегущий блик */
-        .gem-shine {
-            position: absolute;
-            top: -50%; left: -50%; width: 200%; height: 200%;
-            background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 60%);
-            transform: rotate(30deg) translateX(-100%);
-            z-index: 4;
-            transition: transform 0.7s ease;
-        }
-
-        .gem-btn:hover .gem-shine {
-            transform: rotate(30deg) translateX(100%);
-        }
-
-        .gem-btn:hover .gem-crystal {
-            background: linear-gradient(180deg, #555 0%, #222 40%, #111 60%, #444 100%);
-        }
-
-        /* Текст */
-        .gem-text {
-            position: relative;
-            z-index: 5;
+        /* ================= ГЛИТЧ-ТЕКСТ ВНУТРИ КНОПОК ================= */
+        .neon-text {
             font-family: 'Montserrat', sans-serif;
             font-weight: 900;
             font-size: 16px;
             color: #fff;
             text-transform: uppercase;
-            letter-spacing: 3px;
-            text-shadow: 0 2px 5px #000, 0 0 10px rgba(255,255,255,0.4);
-            transition: all 0.3s ease;
+            letter-spacing: 4px;
+            position: relative;
+            display: inline-block; /* Важно для позиционирования глитча */
+            z-index: 10;
+            /* Пульсация белого неона */
+            animation: textPulseBtn 2s infinite alternate;
         }
 
-        .gem-btn:hover .gem-text {
+        @keyframes textPulseBtn {
+            0% { text-shadow: 0 0 5px #fff, 0 0 10px #fff; }
+            100% { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff; }
+        }
+
+        /* Слои для глитча */
+        .neon-text::before, .neon-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
             color: #fff;
-            text-shadow: 0 0 15px #fff, 0 0 30px #aaa;
-            transform: scale(1.05);
         }
 
-        /* Анимация появления */
-        .gem-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
-        .gem-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
-        .gem-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.5s; }
-        .gem-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
+        .neon-text::before {
+            left: 2px;
+            text-shadow: -2px 0 rgba(255,255,255,0.7);
+            animation: glitchText1 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 20%, 100% 20%, 100% 50%, 0 50%);
+        }
+
+        .neon-text::after {
+            left: -2px;
+            text-shadow: 2px 0 rgba(255,255,255,0.9);
+            animation: glitchText2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitchText1 {
+            0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
+            20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
+            40% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translateX(2px); }
+            80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+            100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
+        }
+
+        @keyframes glitchText2 {
+            0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); }
+            20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
+            40% { clip-path: inset(10% 0 80% 0); transform: translateX(2px); }
+            60% { clip-path: inset(50% 0 30% 0); transform: translateX(-2px); }
+            80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); }
+            100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+        }
+
+        /* Анимация появления кнопок */
+        .neon-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
+        .neon-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
+        .neon-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.5s; }
+        .neon-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
 
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(40px); }
@@ -255,7 +264,7 @@
     <!-- КАНВАС ДЛЯ ДЫМА -->
     <canvas id="smoke-canvas"></canvas>
     
-    <!-- Виньетка для атмосферы -->
+    <!-- Виньетка -->
     <div class="bg-layer bg-vignette"></div>
 
     <!-- ЭКРАН ПРИВЕТСТВИЯ -->
@@ -269,51 +278,23 @@
     <div id="main-menu">
         
         <!-- КНОПКА 1: TELEGRAM -->
-        <a href="https://t.me/borodacheb" target="_blank" class="gem-btn">
-            <div class="gem-clasps">
-                <div class="clasp left"></div>
-                <div class="clasp right"></div>
-            </div>
-            <div class="gem-crystal">
-                <div class="gem-shine"></div>
-                <span class="gem-text">TELEGRAM KANAL</span>
-            </div>
+        <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
+            <span class="neon-text" data-text="TELEGRAM KANAL">TELEGRAM KANAL</span>
         </a>
 
         <!-- КНОПКА 2: TIK TOK -->
-        <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="gem-btn">
-            <div class="gem-clasps">
-                <div class="clasp left"></div>
-                <div class="clasp right"></div>
-            </div>
-            <div class="gem-crystal">
-                <div class="gem-shine"></div>
-                <span class="gem-text">TIK TOK</span>
-            </div>
+        <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="neon-btn">
+            <span class="neon-text" data-text="TIK TOK">TIK TOK</span>
         </a>
 
         <!-- КНОПКА 3: HUSS KANAL TG -->
-        <a href="https://t.me/borodacheb" target="_blank" class="gem-btn">
-            <div class="gem-clasps">
-                <div class="clasp left"></div>
-                <div class="clasp right"></div>
-            </div>
-            <div class="gem-crystal">
-                <div class="gem-shine"></div>
-                <span class="gem-text">HUSS KANAL TG</span>
-            </div>
+        <a href="https://t.me/borodacheb" target="_blank" class="neon-btn">
+            <span class="neon-text" data-text="HUSS KANAL TG">HUSS KANAL TG</span>
         </a>
 
         <!-- КНОПКА 4: TWITCH -->
-        <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="gem-btn">
-            <div class="gem-clasps">
-                <div class="clasp left"></div>
-                <div class="clasp right"></div>
-            </div>
-            <div class="gem-crystal">
-                <div class="gem-shine"></div>
-                <span class="gem-text">TWITCH</span>
-            </div>
+        <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="neon-btn">
+            <span class="neon-text" data-text="TWITCH">TWITCH</span>
         </a>
 
     </div>
@@ -326,7 +307,7 @@
                 document.getElementById('main-menu').classList.add('visible');
             }, 2200); 
 
-            const buttons = document.querySelectorAll('.gem-btn');
+            const buttons = document.querySelectorAll('.neon-btn');
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (window.Telegram && window.Telegram.WebApp) {
@@ -349,26 +330,25 @@
         resize();
 
         const particles = [];
-        const particleCount = 40; // Количество клубов дыма
+        const particleCount = 40; 
 
         class SmokeParticle {
             constructor() {
                 this.reset();
-                // Случайно распределяем при старте, чтобы дым уже был на экране
                 this.y = Math.random() * height; 
             }
 
             reset() {
                 this.x = Math.random() * width;
-                this.y = height + Math.random() * 200; // Рождается внизу
-                this.radius = Math.random() * 80 + 50; // Размер клуба
-                this.vx = (Math.random() - 0.5) * 0.8; // Скорость по горизонтали (колыхание)
-                this.vy = -(Math.random() * 1.5 + 0.5); // Скорость подъема вверх
+                this.y = height + Math.random() * 200;
+                this.radius = Math.random() * 80 + 50;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = -(Math.random() * 1.5 + 0.5);
                 this.opacity = 0;
-                this.targetOpacity = Math.random() * 0.3 + 0.1; // Прозрачность
-                this.growth = Math.random() * 0.4 + 0.1; // Расширение
+                this.targetOpacity = Math.random() * 0.3 + 0.1;
+                this.growth = Math.random() * 0.4 + 0.1;
                 this.life = 0;
-                this.maxLife = Math.random() * 300 + 200; // Время жизни
+                this.maxLife = Math.random() * 300 + 200;
             }
 
             update() {
@@ -377,7 +357,6 @@
                 this.radius += this.growth;
                 this.life++;
                 
-                // Плавное появление и исчезновение
                 if (this.life < 50) {
                     this.opacity = (this.life / 50) * this.targetOpacity;
                 } else if (this.life > this.maxLife - 50) {
@@ -399,16 +378,13 @@
             }
         }
 
-        // Создаем частицы
         for (let i = 0; i < particleCount; i++) {
             particles.push(new SmokeParticle());
         }
 
         function animateSmoke() {
-            // Очищаем экран
             ctx.clearRect(0, 0, width, height);
             
-            // Обновляем и рисуем каждую частицу
             particles.forEach(p => {
                 p.update();
                 p.draw(ctx);
