@@ -74,17 +74,12 @@
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
         .profile-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
-        .avatar-container { position: relative; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .avatar-container { position: relative; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; }
         .avatar-ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: #fff; border-bottom-color: rgba(255,255,255,0.3); animation: spinRing 4s linear infinite; box-shadow: 0 0 15px rgba(255,255,255,0.2); transition: all 0.2s; }
         @keyframes spinRing { 100% { transform: rotate(360deg); } }
         .avatar-img { width: 100%; height: 100%; border-radius: 50%; background: #0a0a0a; border: 2px solid #333; position: relative; overflow: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; transition: all 0.2s; }
         .avatar-img svg { width: 85%; height: 85%; filter: drop-shadow(0 0 8px rgba(255,255,255,0.3)); transition: all 0.2s; }
         .avatar-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); animation: scan 3s infinite linear; }
-        .avatar-container.glitch-active .avatar-img { animation: avatarShake 0.3s ease-in-out infinite; border-color: #fff; box-shadow: 0 0 30px rgba(255,255,255,0.8); }
-        .avatar-container.glitch-active .avatar-ring { border-color: #fff; box-shadow: 0 0 20px #fff; animation: spinRing 1s linear infinite; }
-        .avatar-container.glitch-active .eye { fill: #fff !important; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px #fff); animation: eyeFlash 0.2s infinite alternate; }
-        @keyframes avatarShake { 0% { transform: translate(0, 0) scale(1); } 25% { transform: translate(-3px, 2px) scale(1.02); } 50% { transform: translate(3px, -2px) scale(1.02); } 75% { transform: translate(-2px, -2px) scale(1.02); } 100% { transform: translate(0, 0) scale(1); } }
-        @keyframes eyeFlash { 0% { opacity: 0.5; } 100% { opacity: 1; } }
         .status { margin-top: 15px; font-size: 11px; letter-spacing: 3px; color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
         .status-dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px #fff; animation: blink 1.5s infinite alternate; }
         @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; } }
@@ -168,73 +163,37 @@
         .final-score { color: #aaa; font-family: 'Courier New'; margin-bottom: 30px; font-size: 20px;}
         .restart-btn { padding: 15px 30px; background: transparent; color: #fff; border: 2px solid #fff; font-family: 'Courier New'; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 0 15px rgba(255,255,255,0.3); margin-bottom: 15px; }
 
-        /* ================= МИНИ ОНЛАЙН-СЧЁТЧИК (на экране игры) ================= */
         .online-mini {
-            position: fixed;
-            bottom: 16px;
-            left: 16px;
-            width: 122px;
-            height: 64px;
-            background: #000;
-            border: 1.5px solid #fff;
-            border-radius: 6px;
+            position: fixed; bottom: 16px; left: 16px;
+            width: 122px; height: 64px;
+            background: #000; border: 1.5px solid #fff; border-radius: 6px;
             overflow: hidden;
             box-shadow: 0 0 15px rgba(255,255,255,0.45), inset 0 0 15px rgba(255,255,255,0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            z-index: 305;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none; z-index: 305;
         }
-        #online-matrix {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0.55;
-        }
+        #online-matrix { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
         .online-mini-content {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
             background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.4) 100%);
-            padding: 4px 10px;
-            border-radius: 4px;
+            padding: 4px 10px; border-radius: 4px;
         }
         .online-mini-label {
-            font-family: 'Courier New', monospace;
-            font-size: 8px;
-            letter-spacing: 2px;
-            color: rgba(255,255,255,0.7);
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            font-family: 'Courier New', monospace; font-size: 8px; letter-spacing: 2px;
+            color: rgba(255,255,255,0.7); text-transform: uppercase;
+            display: flex; align-items: center; gap: 5px;
             text-shadow: 0 0 6px rgba(255,255,255,0.7);
         }
         .online-mini-dot {
-            width: 5px;
-            height: 5px;
-            background: #fff;
-            border-radius: 50%;
+            width: 5px; height: 5px; background: #fff; border-radius: 50%;
             box-shadow: 0 0 8px #fff, 0 0 15px #fff;
             animation: liveBlink 1s infinite alternate;
         }
-        @keyframes liveBlink {
-            0% { opacity: 0.35; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1.1); }
-        }
+        @keyframes liveBlink { 0% { opacity: 0.35; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.1); } }
         .online-mini-number {
-            font-family: 'Cinzel', serif;
-            font-size: 26px;
-            font-weight: 900;
-            line-height: 1;
-            color: #fff;
-            letter-spacing: 1px;
+            font-family: 'Cinzel', serif; font-size: 26px; font-weight: 900; line-height: 1;
+            color: #fff; letter-spacing: 1px;
             text-shadow: 0 0 8px #fff, 0 0 18px #fff, 0 0 30px rgba(255,255,255,0.6);
             font-variant-numeric: tabular-nums;
         }
@@ -359,7 +318,6 @@
             <button class="restart-btn" onclick="showLeaderboard()" style="border-color: #888; color: #888;">LEADERBOARD</button>
         </div>
 
-        <!-- МИНИ ОНЛАЙН-СЧЁТЧИК -->
         <div class="online-mini">
             <canvas id="online-matrix"></canvas>
             <div class="online-mini-content">
@@ -421,9 +379,6 @@
         let currentUser = localStorage.getItem('bb_current_user') || null;
         let currentUserData = null;
 
-        // ==========================================
-        // === ОНЛАЙН-СЧЁТЧИК (Supabase Presence) ===
-        // ==========================================
         let onlineChannel = null;
         let onlineCount = 0;
         let onlineKey = null;
@@ -433,7 +388,6 @@
                 try { await supabaseClient.removeChannel(onlineChannel); } catch(e) {}
                 onlineChannel = null;
             }
-
             onlineKey = currentUser
                 ? `user_${currentUser}`
                 : `guest_${Math.random().toString(36).slice(2, 10)}`;
@@ -465,20 +419,16 @@
             if (el) el.innerText = onlineCount;
         }
 
-        // === МИНИ-МАТРИЦА ВНУТРИ ОНЛАЙН-СЧЁТЧИКА ===
         function startOnlineMatrix() {
             const c = document.getElementById('online-matrix');
             if (!c) return;
             const mctx = c.getContext('2d');
-            const rect = c.getBoundingClientRect();
             c.width = 122;
             c.height = 64;
-
             const fontSize = 9;
             const cols = Math.floor(c.width / fontSize);
             const drops = [];
             for (let i = 0; i < cols; i++) drops[i] = Math.random() * -30;
-
             const chars = '0123456789';
 
             setInterval(() => {
@@ -531,11 +481,7 @@
                 });
             } else { document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80; }
 
-            document.getElementById('interactive-avatar').addEventListener('click', function() {
-                if (tg) tg.HapticFeedback.impactOccurred('soft');
-                this.classList.add('glitch-active');
-                setTimeout(() => this.classList.remove('glitch-active'), 600);
-            });
+            // Аватар больше не трясётся по клику
             document.querySelectorAll('.neon-btn').forEach(btn => {
                 btn.addEventListener('click', () => { if (tg) tg.HapticFeedback.impactOccurred('heavy'); });
             });
@@ -682,7 +628,8 @@
         let cellElements = [];
         let lastTargetRow = -1;
         let lastTargetCol = -1;
-        let dragRaf = null;
+        // Кеш позиции призрака (для быстрого расчёта таргета)
+        let ghostPos = { x: 0, y: 0 };
 
         async function startGame() {
             document.getElementById('auth-screen').classList.remove('active');
@@ -856,6 +803,9 @@
             });
         }
 
+        // ==========================================
+        // === БЫСТРЫЙ DRAG (без elementFromPoint) ===
+        // ==========================================
         function startDrag(e, index, pieceEl, shape) {
             if (isAnimating) return;
             e.preventDefault();
@@ -863,7 +813,37 @@
             lastTargetRow = -1;
             lastTargetCol = -1;
             const rect = pieceEl.getBoundingClientRect();
-            draggedPieceInfo = { index, shape, el: pieceEl, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
+            
+            // Первый блок фигуры
+            let fbr = -1, fbc = -1;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) { fbr = r; fbc = c; break; }
+                }
+                if (fbr !== -1) break;
+            }
+            
+            // Кешируем математику сетки (не будет пересчитываться на каждом move)
+            const grid = document.getElementById('grid');
+            const gridRect = grid.getBoundingClientRect();
+            const border = 2;
+            const padding = 4;
+            const gap = 2;
+            const contentWidth = gridRect.width - (border + padding) * 2;
+            const cellWidth = (contentWidth - gap * (boardSize - 1)) / boardSize;
+            
+            draggedPieceInfo = {
+                index, shape, el: pieceEl,
+                offsetX: e.clientX - rect.left,
+                offsetY: e.clientY - rect.top,
+                firstBlockRow: fbr,
+                firstBlockCol: fbc,
+                gridRect: gridRect,
+                cellWidth: cellWidth,
+                step: cellWidth + gap,
+                contentWidth: contentWidth
+            };
+            
             dragGhostEl = document.createElement('div');
             dragGhostEl.className = 'dragging-piece';
             dragGhostEl.style.gridTemplateColumns = `repeat(${shape[0].length}, 1fr)`;
@@ -886,53 +866,63 @@
             if (!dragGhostEl) return;
             const ghostX = x - draggedPieceInfo.offsetX;
             const ghostY = y - draggedPieceInfo.offsetY - 60; 
+            ghostPos.x = ghostX;
+            ghostPos.y = ghostY;
             dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
         }
 
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
             updateGhostPosition(e.clientX, e.clientY);
-            if (!dragRaf) {
-                dragRaf = requestAnimationFrame(() => {
-                    highlightPlacement();
-                    dragRaf = null;
-                });
-            }
+            highlightPlacement();
         }
 
+        // Математический расчёт целевой клетки — быстро, без reflow
         function getTargetCell() {
-            if (!dragGhostEl) return null;
-            const firstBlock = dragGhostEl.querySelector('.block');
-            if (!firstBlock) return null;
-            const rect = firstBlock.getBoundingClientRect();
-            const el = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-            if (el && el.classList.contains('cell')) return { row: parseInt(el.dataset.row), col: parseInt(el.dataset.col) };
-            return null;
+            if (!draggedPieceInfo) return null;
+            const info = draggedPieceInfo;
+            const blockSize = 32;
+            const dragGap = 3;
+            
+            // Центр первого блока фигуры в координатах экрана
+            const cx = ghostPos.x + info.firstBlockCol * (blockSize + dragGap) + blockSize / 2;
+            const cy = ghostPos.y + info.firstBlockRow * (blockSize + dragGap) + blockSize / 2;
+            
+            // Относительно контента сетки (за бордером и паддингом)
+            const rx = cx - info.gridRect.left - 6;
+            const ry = cy - info.gridRect.top - 6;
+            
+            if (rx < 0 || ry < 0 || rx >= info.contentWidth || ry >= info.contentWidth) return null;
+            
+            const col = Math.floor(rx / info.step);
+            const row = Math.floor(ry / info.step);
+            if (row < 0 || row >= boardSize || col < 0 || col >= boardSize) return null;
+            return { row, col };
         }
 
         function highlightPlacement() {
             if (!draggedPieceInfo) return;
             const target = getTargetCell();
             if (!target) {
-                if (lastTargetRow !== -1) { clearHighlights(); lastTargetRow = -1; lastTargetCol = -1; }
+                if (lastTargetRow !== -1) {
+                    clearHighlights();
+                    lastTargetRow = -1;
+                    lastTargetCol = -1;
+                }
                 return;
             }
             if (target.row === lastTargetRow && target.col === lastTargetCol) return;
             lastTargetRow = target.row;
             lastTargetCol = target.col;
+
             clearHighlights();
             const shape = draggedPieceInfo.shape;
-            let firstBlockRow = -1, firstBlockCol = -1;
-            for (let r = 0; r < shape.length; r++) {
-                for (let c = 0; c < shape[0].length; c++) {
-                    if (shape[r][c] === 1) { firstBlockRow = r; firstBlockCol = c; break; }
-                }
-                if (firstBlockRow !== -1) break;
-            }
-            const startRow = target.row - firstBlockRow;
-            const startCol = target.col - firstBlockCol;
+            const startRow = target.row - draggedPieceInfo.firstBlockRow;
+            const startCol = target.col - draggedPieceInfo.firstBlockCol;
             if (startRow < 0 || startCol < 0 || startRow + shape.length > boardSize || startCol + shape[0].length > boardSize) return;
+            
             const canPlace = canPlacePieceOnBoard(shape, startRow, startCol, board);
+            
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (shape[r][c] === 1) {
@@ -950,20 +940,12 @@
 
         function onDragEnd(e) {
             if (!draggedPieceInfo) return;
-            if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = null; }
             const target = getTargetCell();
             let placed = false;
             if (target) {
                 const shape = draggedPieceInfo.shape;
-                let firstBlockRow = -1, firstBlockCol = -1;
-                for (let r = 0; r < shape.length; r++) {
-                    for (let c = 0; c < shape[0].length; c++) {
-                        if (shape[r][c] === 1) { firstBlockRow = r; firstBlockCol = c; break; }
-                    }
-                    if (firstBlockRow !== -1) break;
-                }
-                const startRow = target.row - firstBlockRow;
-                const startCol = target.col - firstBlockCol;
+                const startRow = target.row - draggedPieceInfo.firstBlockRow;
+                const startCol = target.col - draggedPieceInfo.firstBlockCol;
                 if (startRow >= 0 && startCol >= 0 && startRow + shape.length <= boardSize && startCol + shape[0].length <= boardSize) {
                     if (canPlacePieceOnBoard(shape, startRow, startCol, board)) {
                         placePiece(shape, startRow, startCol);
