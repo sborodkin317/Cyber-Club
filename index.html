@@ -316,7 +316,7 @@
 
     <script>
         // ==========================================
-        // === НАСТРОЙКА SUPABASE (ТВОИ ДАННЫЕ) =====
+        // === НАСТРОЙКА SUPABASE ===================
         // ==========================================
         const SUPABASE_URL = 'https://lhcyouhcskndufrihoyc.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_5PjM_5OZNdWBBILjyksWqw_m50bnm8G';
@@ -579,11 +579,12 @@
         const boardSize = 8;
         let board = [];
         let score = 0;
-        let perfectClearCombo = 0;
+        let perfectClearCombo = 0;  // множитель за чистые поля подряд (PERFECT CLEAR)
+        let lineCombo = 0;          // COMBO за разбитые линии
         let availablePieces = [];
         let isAnimating = false;
         
-        // === ОБНОВЛЕННЫЙ НАБОР ФИГУР (ДОБАВЛЕНЫ 1x4 И 1x5) ===
+        // === НАБОР ФИГУР ===
         const shapes = [
             [[1]], // 1x1
             [[1, 1]], [[1], [1]], [[1, 1], [1, 1]],
@@ -613,6 +614,7 @@
             
             score = 0;
             perfectClearCombo = 0;
+            lineCombo = 0;
             isAnimating = false;
             updateScoreUI();
 
@@ -641,9 +643,8 @@
             saveGameStats(); 
         }
 
-        // === ИЗМЕНЕНИЕ: МЕНЬШЕ МУСОРА В НАЧАЛЕ ===
         function generateInitialBoard() {
-            let piecesToPlace = 3 + Math.floor(Math.random() * 3); // Всего 3-5 фигур
+            let piecesToPlace = 3 + Math.floor(Math.random() * 3);
             for (let i = 0; i < piecesToPlace; i++) {
                 let placed = false, attempts = 0;
                 while (!placed && attempts < 100) { 
@@ -663,7 +664,6 @@
             }
         }
 
-        // === ИЗМЕНЕНИЕ: УМНАЯ ГЕНЕРАЦИЯ В ЗАВИСИМОСТИ ОТ ЗАПОЛНЕНИЯ ПОЛЯ ===
         function generatePieces() {
             let filledCount = 0;
             for (let r = 0; r < boardSize; r++) {
@@ -675,17 +675,13 @@
 
             let pool = [];
             if (fillRatio < 0.5) {
-                // Поле свободно, даем любые кубики
                 pool = [...shapes];
             } else if (fillRatio < 0.75) {
-                // Поле заполняется, убираем самые большие
                 pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
             } else {
-                // Поле почти забито, даем маленькие кубики, чтобы дать шанс спастись
                 pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2); 
             }
 
-            // Пытаемся найти комбинацию из 3 фигур, которую МОЖНО ПОСТАВИТЬ ЦЕЛИКОМ
             for (let attempt = 0; attempt < 200; attempt++) {
                 let currentPool = [...pool];
                 for (let i = currentPool.length - 1; i > 0; i--) {
@@ -709,7 +705,6 @@
                 }
             }
 
-            // Спасательный круг, если вообще нет места
             availablePieces = [
                 { shape: [[1]], placed: false },
                 { shape: [[1]], placed: false },
@@ -979,26 +974,45 @@
             if (linesCleared > 0) {
                 isAnimating = true;
                 let totalPoints = (linesCleared * 10) * (linesCleared > 1 ? linesCleared : 1);
-                score += totalPoints; showFloatingScore(totalPoints, linesCleared); updateScoreUI();
+                score += totalPoints;
                 if (tg) tg.HapticFeedback.notificationOccurred('success');
                 cellsToClear.forEach(pos => { const idx = pos.r * boardSize + pos.c; if(cellEls[idx]) cellEls[idx].classList.add('clearing'); });
                 setTimeout(async () => {
                     cellsToClear.forEach(pos => { board[pos.r][pos.c] = 0; });
                     renderBoard(); 
+
+                    // === COMBO за разбитые линии ===
+                    lineCombo += linesCleared;
+                    showComboText(lineCombo, linesCleared);
+                    updateScoreUI();
+
+                    // Бонус за combo (чем выше комбо — тем больше множитель)
+                    const comboBonus = totalPoints * lineCombo;
+                    score += comboBonus;
+
+                    // === PERFECT CLEAR (очистка поля) ===
                     if (isBoardEmpty()) {
                         perfectClearCombo++;
                         let perfectBonus = 500 * perfectClearCombo;
-                        score += perfectBonus; showPerfectClear(perfectBonus, perfectClearCombo); updateScoreUI();
+                        score += perfectBonus; 
+                        showPerfectClear(perfectBonus, perfectClearCombo); 
+                        updateScoreUI();
                         if (currentUser && currentUserData) {
                             const newWins = (currentUserData.wins || 0) + 1;
-                            const newMaxCombo = Math.max(currentUserData.max_combo || 0, perfectClearCombo);
+                            const newMaxCombo = Math.max(currentUserData.max_combo || 0, lineCombo);
                             await supabaseClient.from('bb_users').update({ wins: newWins, max_combo: newMaxCombo }).eq('username', currentUser);
                             currentUserData.wins = newWins; currentUserData.max_combo = newMaxCombo;
                         }
-                    } else { perfectClearCombo = 0; updateScoreUI(); }
+                    }
                     isAnimating = false; renderTray(); checkGameState();
                 }, 400);
-            } else { renderTray(); checkGameState(); }
+            } else { 
+                // Ход без линий — сбрасываем COMBO
+                lineCombo = 0;
+                updateScoreUI();
+                renderTray(); 
+                checkGameState(); 
+            }
         }
 
         function isBoardEmpty() { for (let r = 0; r < boardSize; r++) for (let c = 0; c < boardSize; c++) if (board[r][c] === 1) return false; return true; }
@@ -1009,6 +1023,19 @@
             scoreEl.innerText = `+${points}` + (lines > 1 ? ` (${lines}x)` : '');
             document.getElementById('game-screen').appendChild(scoreEl);
             setTimeout(() => { if (scoreEl.parentNode) scoreEl.parentNode.removeChild(scoreEl); }, 1000);
+        }
+
+        function showComboText(comboLevel, linesJustCleared) {
+            const comboEl = document.createElement('div');
+            comboEl.className = 'floating-score';
+            comboEl.style.left = '50%';
+            comboEl.style.top = '25%';
+            comboEl.style.fontSize = '26px';
+            comboEl.style.color = '#fff';
+            comboEl.style.textShadow = '0 0 20px #fff, 0 0 40px #fff, 0 0 60px #fff';
+            comboEl.innerText = `COMBO ${comboLevel}` + (linesJustCleared > 1 ? ` (+${linesJustCleared})` : '');
+            document.getElementById('game-screen').appendChild(comboEl);
+            setTimeout(() => { if (comboEl.parentNode) comboEl.parentNode.removeChild(comboEl); }, 1200);
         }
 
         function showPerfectClear(bonus, comboLevel) {
@@ -1022,9 +1049,14 @@
 
         function updateScoreUI() {
             document.getElementById('score').innerText = score;
-            document.getElementById('combo').innerText = `x${perfectClearCombo}`;
-            if (perfectClearCombo > 0) { document.getElementById('combo').style.color = '#fff'; document.getElementById('combo').style.textShadow = '0 0 15px #fff, 0 0 30px #fff'; }
-            else { document.getElementById('combo').style.color = '#555'; document.getElementById('combo').style.textShadow = 'none'; }
+            document.getElementById('combo').innerText = `x${lineCombo}`;
+            if (lineCombo > 0) { 
+                document.getElementById('combo').style.color = '#fff'; 
+                document.getElementById('combo').style.textShadow = '0 0 15px #fff, 0 0 30px #fff'; 
+            } else { 
+                document.getElementById('combo').style.color = '#555'; 
+                document.getElementById('combo').style.textShadow = 'none'; 
+            }
         }
 
         function checkGameState() {
@@ -1131,7 +1163,6 @@
         let lastTime = 0;
         function animate(time) { if (time - lastTime > 50) { drawMatrix(); lastTime = time; } requestAnimationFrame(animate); }
         requestAnimationFrame(animate);
-
     </script>
 </body>
 </html>
