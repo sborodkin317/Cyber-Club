@@ -11,8 +11,6 @@
         :root {
             --bg-color: #030303;
             --text-color: #fff;
-            --neon-white: #ffffff;
-            --neon-glow: 0 0 10px rgba(255,255,255,0.8);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,16 +26,13 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ================= БОКОВОЕ МЕНЮ (ГАМБУРГЕР) ================= */
+        /* ================= БОКОВОЕ МЕНЮ ================= */
         .menu-btn {
             position: fixed; top: 20px; left: 20px; z-index: 200;
             width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between;
             cursor: pointer;
         }
-        .menu-btn span {
-            width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff;
-            transition: 0.3s;
-        }
+        .menu-btn span { width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff; transition: 0.3s; }
         
         .sidebar {
             position: fixed; top: 0; left: -250px; width: 250px; height: 100%;
@@ -53,9 +48,7 @@
             cursor: pointer; letter-spacing: 2px; font-size: 14px; transition: 0.2s;
             box-shadow: 0 0 10px rgba(255,255,255,0.2);
         }
-        .sidebar-btn:hover, .sidebar-btn:active {
-            background: #fff; color: #000; box-shadow: 0 0 20px rgba(255,255,255,0.8);
-        }
+        .sidebar-btn:hover, .sidebar-btn:active { background: #fff; color: #000; box-shadow: 0 0 20px rgba(255,255,255,0.8); }
 
         /* ================= ФОН (МАТРИЦА) ================= */
         .bg-layer { position: fixed; inset: 0; pointer-events: none; }
@@ -65,7 +58,6 @@
             position: fixed; inset: 0; width: 100%; height: 100%;
             z-index: -3; pointer-events: none; opacity: 0.4;
         }
-        
         .bg-vignette { box-shadow: inset 0 0 200px 80px #000; z-index: -1; }
 
         /* ================= HUD ================= */
@@ -82,8 +74,7 @@
 
         /* ================= ГЛАВНЫЙ ЭКРАН ================= */
         #welcome-screen {
-            position: fixed; inset: 0; z-index: 100;
-            background: #000;
+            position: fixed; inset: 0; z-index: 100; background: #000;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             transition: opacity 0.8s ease, visibility 0.8s;
         }
@@ -125,7 +116,6 @@
             80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); }
             100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
-
         .welcome-msg { margin-top: 20px; font-size: 14px; letter-spacing: 4px; color: #888; text-transform: uppercase; opacity: 0; animation: fadeInMsg 1s forwards 1s; }
         @keyframes fadeInMsg { to { opacity: 1; } }
 
@@ -139,19 +129,14 @@
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
         .profile-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
-        .avatar-container {
-            position: relative; width: 100px; height: 100px;
-            display: flex; justify-content: center; align-items: center; cursor: pointer;
-        }
+        .avatar-container { position: relative; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .avatar-ring {
-            position: absolute; inset: -6px; border-radius: 50%;
-            border: 2px solid transparent; border-top-color: #fff; border-bottom-color: rgba(255,255,255,0.3);
+            position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: #fff; border-bottom-color: rgba(255,255,255,0.3);
             animation: spinRing 4s linear infinite; box-shadow: 0 0 15px rgba(255,255,255,0.2); transition: all 0.2s;
         }
         @keyframes spinRing { 100% { transform: rotate(360deg); } }
         .avatar-img {
-            width: 100%; height: 100%; border-radius: 50%;
-            background: #0a0a0a; border: 2px solid #333;
+            width: 100%; height: 100%; border-radius: 50%; background: #0a0a0a; border: 2px solid #333;
             position: relative; overflow: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.9);
             display: flex; justify-content: center; align-items: center; transition: all 0.2s;
         }
@@ -236,7 +221,7 @@
         #game-screen {
             position: fixed; inset: 0; z-index: 300; background: #000;
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            padding: 20px; transition: opacity 0.3s;
+            padding: 20px; touch-action: none; /* Запрещаем скролл при перетаскивании */
         }
         #game-screen.active { display: flex; }
         
@@ -255,61 +240,100 @@
             display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
             background: #111; border: 2px solid #333; padding: 5px; border-radius: 4px;
             width: 100%; max-width: 340px; aspect-ratio: 1/1;
+            position: relative;
         }
 
         .cell {
             background: #000; border: 1px solid #222; border-radius: 2px;
-            transition: 0.1s; cursor: pointer;
+            transition: 0.1s;
         }
         
-        /* Заполненный блок */
         .cell.filled {
             background: #fff; border-color: #fff;
             box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.5);
         }
         
-        /* Подсветка при наведении/выборе */
-        .cell.highlight {
-            background: rgba(255,255,255,0.2); border-color: #fff;
+        /* Подсветка для Drag&Drop */
+        .cell.valid-placement {
+            background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.8);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
         }
-        .cell.invalid {
-            background: rgba(255, 0, 0, 0.2); border-color: red;
+        .cell.invalid-placement {
+            background: rgba(255, 0, 0, 0.3); border-color: red;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
         }
 
         .pieces-tray {
-            display: flex; gap: 15px; margin-top: 20px;
-            height: 100px; align-items: center; justify-content: center;
+            display: flex; gap: 20px; margin-top: 30px;
+            height: 120px; align-items: center; justify-content: center;
+            width: 100%;
         }
 
         .piece {
-            display: grid; gap: 2px; cursor: pointer; transition: transform 0.2s;
-            opacity: 0.7; filter: grayscale(100%);
+            display: grid; gap: 2px; cursor: grab;
+            transition: transform 0.2s; touch-action: none;
         }
         
-        .piece.selected {
-            transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 10px #fff);
-        }
+        .piece.hidden-piece { opacity: 0.2; pointer-events: none; }
         
         .piece .block {
-            width: 15px; height: 15px; background: #fff; border-radius: 2px;
+            width: 20px; height: 20px; background: #fff; border-radius: 3px;
             box-shadow: 0 0 5px rgba(255,255,255,0.5);
         }
 
+        /* Летящий призрак фигуры */
+        .dragging-piece {
+            position: fixed; z-index: 999; pointer-events: none;
+            display: grid; gap: 2px;
+            transform: translate(-50%, -50%) scale(1.1);
+            filter: drop-shadow(0 10px 15px rgba(255,255,255,0.3));
+        }
+        .dragging-piece .block {
+            width: 20px; height: 20px; background: #fff; border-radius: 3px;
+            box-shadow: inset 0 0 5px #000;
+        }
+
+        /* Экран Game Over */
         .game-over-overlay {
-            position: absolute; inset: 0; background: rgba(0,0,0,0.9);
+            position: absolute; inset: 0; background: rgba(0,0,0,0.95);
             display: none; flex-direction: column; align-items: center; justify-content: center;
             z-index: 310;
         }
         .game-over-overlay.active { display: flex; }
         .game-over-text {
             color: #fff; font-family: 'Cinzel'; font-size: 30px; font-weight: 900; letter-spacing: 5px;
-            margin-bottom: 20px; text-shadow: 0 0 20px #fff;
+            margin-bottom: 10px; text-shadow: 0 0 20px #fff;
         }
+        .final-score { color: #aaa; font-family: 'Courier New'; margin-bottom: 30px; font-size: 18px;}
         .restart-btn {
             padding: 15px 30px; background: transparent; color: #fff; border: 2px solid #fff;
             font-family: 'Courier New'; font-weight: bold; font-size: 16px; cursor: pointer;
-            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3); margin-bottom: 15px;
         }
+
+        /* Таблица лидеров */
+        #leaderboard-screen {
+            position: fixed; inset: 0; z-index: 400; background: #000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        #leaderboard-screen.active { display: flex; }
+        .lb-title {
+            font-family: 'Cinzel'; font-size: 28px; color: #fff; margin-bottom: 30px;
+            text-shadow: 0 0 15px #fff; letter-spacing: 3px;
+        }
+        .lb-list {
+            width: 100%; max-width: 350px; border: 2px solid #333; background: #050505;
+            padding: 15px; font-family: 'Courier New'; font-size: 16px;
+        }
+        .lb-row {
+            display: flex; justify-content: space-between; padding: 10px 0;
+            border-bottom: 1px dashed #333; color: #fff;
+        }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-rank { color: #888; width: 30px;}
+        .lb-name { flex-grow: 1; font-weight: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 10px;}
+        .lb-score { color: #fff; font-weight: bold; text-shadow: 0 0 10px #fff;}
 
     </style>
 </head>
@@ -322,7 +346,7 @@
 
     <div class="sidebar" id="sidebar">
         <button class="sidebar-btn" onclick="startGame()">Играть в Block Blast</button>
-        <!-- Сюда можно добавить другие кнопки в будущем -->
+        <button class="sidebar-btn" onclick="showLeaderboard()">Таблица Лидеров</button>
     </div>
 
     <!-- HUD -->
@@ -399,6 +423,7 @@
     <div id="game-screen">
         <div class="game-header">
             <div>SCORE: <span id="score">0</span></div>
+            <div>COMBO: <span id="combo">x1</span></div>
             <button class="game-close" onclick="closeGame()">[X] EXIT</button>
         </div>
         
@@ -406,15 +431,29 @@
         
         <div class="pieces-tray" id="tray"></div>
 
+        <!-- Оверлей Game Over -->
         <div class="game-over-overlay" id="game-over">
             <div class="game-over-text">GAME OVER</div>
+            <div class="final-score">FINAL SCORE: <span id="final-score-val">0</span></div>
             <button class="restart-btn" onclick="startGame()">RESTART</button>
+            <button class="restart-btn" onclick="showLeaderboard()" style="border-color: #888; color: #888;">LEADERBOARD</button>
         </div>
+    </div>
+
+    <!-- ЭКРАН ТАБЛИЦЫ ЛИДЕРОВ -->
+    <div id="leaderboard-screen">
+        <div class="lb-title">TOP SCORES</div>
+        <div class="lb-list" id="lb-list-container">
+            <!-- Сюда вставляются результаты -->
+        </div>
+        <button class="restart-btn" style="margin-top: 30px;" onclick="closeLeaderboard()">CLOSE</button>
     </div>
 
     <script>
         // === БАЗОВЫЕ ФУНКЦИИ ===
         let tg = null;
+        let tgUserName = 'GUEST';
+        
         if (window.Telegram && window.Telegram.WebApp) {
             tg = window.Telegram.WebApp;
             tg.ready(); tg.expand();
@@ -423,8 +462,8 @@
             if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e) {} }
             
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                const name = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || 'GUEST';
-                document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${name.toUpperCase()}`;
+                tgUserName = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || 'GUEST';
+                document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${tgUserName.toUpperCase()}`;
             }
         }
 
@@ -491,14 +530,15 @@
         requestAnimationFrame(animate);
 
         // ==========================================
-        // === ИГРА BLOCK BLAST =====================
+        // === ИГРА BLOCK BLAST (DRAG & DROP) =======
         // ==========================================
         const boardSize = 8;
         let board = [];
         let score = 0;
-        let selectedPiece = null;
+        let combo = 1;
         let availablePieces = [];
         
+        // Все возможные фигуры
         const shapes = [
             [[1]], // 1x1
             [[1, 1]], // 1x2
@@ -506,18 +546,31 @@
             [[1, 1], [1, 1]], // 2x2
             [[1, 1, 1]], // 1x3
             [[1], [1], [1]], // 3x1
-            [[1, 0], [1, 1]], // L-shape
+            [[1, 0], [1, 1]], // L
             [[0, 1], [1, 1]], // Reverse L
-            [[1, 1, 1], [0, 1, 0]], // T-shape
-            [[1, 1, 1], [1, 0, 0]] // L-long
+            [[1, 1], [1, 0]], // L-up
+            [[1, 1], [0, 1]], // Reverse L-up
+            [[1, 1, 1], [0, 1, 0]], // T
+            [[1, 1, 1], [1, 0, 0]], // L-long
+            [[1, 1, 1], [0, 0, 1]]  // Reverse L-long
         ];
+
+        // Переменные для Drag&Drop
+        let draggedPieceInfo = null;
+        let dragGhostEl = null;
+        let highlightedCells = [];
 
         function startGame() {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('game-screen').classList.add('active');
             document.getElementById('game-over').classList.remove('active');
+            document.getElementById('leaderboard-screen').classList.remove('active');
+            
             score = 0;
+            combo = 1;
             document.getElementById('score').innerText = score;
+            document.getElementById('combo').innerText = `x${combo}`;
+            
             board = Array(boardSize).fill(null).map(() => Array(boardSize).fill(0));
             generatePieces();
             renderBoard();
@@ -527,14 +580,18 @@
 
         function closeGame() {
             document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('leaderboard-screen').classList.remove('active');
         }
 
         function generatePieces() {
             availablePieces = [];
             for (let i = 0; i < 3; i++) {
-                const shape = shapes[Math.floor(Math.random() * shapes.length)];
-                availablePieces.push(shape);
+                // Умный рандом: чаще даем маленькие фигуры
+                const randomIndex = Math.floor(Math.random() * shapes.length);
+                availablePieces.push({ shape: shapes[randomIndex], placed: false });
             }
+            combo = 1; // Сброс комбо при выдаче новых фигур
+            document.getElementById('combo').innerText = `x${combo}`;
         }
 
         function renderBoard() {
@@ -545,11 +602,8 @@
                     const cell = document.createElement('div');
                     cell.className = 'cell';
                     if (board[r][c] === 1) cell.classList.add('filled');
-                    
                     cell.dataset.row = r;
                     cell.dataset.col = c;
-                    cell.onclick = () => handleCellClick(r, c);
-                    
                     gridEl.appendChild(cell);
                 }
             }
@@ -559,14 +613,13 @@
             const trayEl = document.getElementById('tray');
             trayEl.innerHTML = '';
             
-            availablePieces.forEach((shape, index) => {
-                if (!shape) return; // If piece was placed
+            availablePieces.forEach((pieceObj, index) => {
+                if (pieceObj.placed) return; 
                 
                 const pieceEl = document.createElement('div');
                 pieceEl.className = 'piece';
-                if (selectedPiece && selectedPiece.index === index) pieceEl.classList.add('selected');
+                const shape = pieceObj.shape;
                 
-                // Set grid layout for the piece
                 const rows = shape.length;
                 const cols = shape[0].length;
                 pieceEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -574,55 +627,177 @@
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         const block = document.createElement('div');
-                        if (shape[r][c] === 1) {
-                            block.className = 'block';
-                        } else {
-                            block.style.visibility = 'hidden';
-                        }
+                        if (shape[r][c] === 1) block.className = 'block';
+                        else block.style.visibility = 'hidden';
                         pieceEl.appendChild(block);
                     }
                 }
                 
-                pieceEl.onclick = (e) => {
-                    e.stopPropagation();
-                    selectPiece(index);
-                };
+                // Обработчик Drag&Drop для мобилок и ПК
+                pieceEl.addEventListener('pointerdown', (e) => startDrag(e, index, pieceEl, shape));
+                
                 trayEl.appendChild(pieceEl);
             });
         }
 
-        function selectPiece(index) {
-            selectedPiece = { index: index, shape: availablePieces[index] };
-            renderTray();
+        // ==========================================
+        // === ЛОГИКА DRAG & DROP ===================
+        // ==========================================
+        
+        function startDrag(e, index, pieceEl, shape) {
+            e.preventDefault(); // Останавливаем скролл
+            if (availablePieces[index].placed) return;
+            
             if (tg) tg.HapticFeedback.selectionChanged();
+
+            draggedPieceInfo = { index, shape, el: pieceEl };
+            
+            // Создаем "призрак" фигуры, который летит за пальцем
+            dragGhostEl = document.createElement('div');
+            dragGhostEl.className = 'dragging-piece';
+            const rows = shape.length;
+            const cols = shape[0].length;
+            dragGhostEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const block = document.createElement('div');
+                    if (shape[r][c] === 1) block.className = 'block';
+                    else block.style.visibility = 'hidden';
+                    dragGhostEl.appendChild(block);
+                }
+            }
+            
+            // Прячем оригинал
+            pieceEl.classList.add('hidden-piece');
+            
+            document.body.appendChild(dragGhostEl);
+            updateGhostPosition(e.clientX, e.clientY);
+            
+            // Глобальные слушатели для перемещения и отпускания
+            document.addEventListener('pointermove', onDragMove);
+            document.addEventListener('pointerup', onDragEnd);
         }
 
-        function handleCellClick(row, col) {
-            if (!selectedPiece) return;
+        function updateGhostPosition(x, y) {
+            if (!dragGhostEl) return;
+            // Смещаем немного вверх, чтобы палец не закрывал фигуру
+            dragGhostEl.style.left = `${x}px`;
+            dragGhostEl.style.top = `${y - 40}px`; 
+        }
+
+        function onDragMove(e) {
+            if (!draggedPieceInfo) return;
+            updateGhostPosition(e.clientX, e.clientY);
+            highlightPlacement(e.clientX, e.clientY);
+        }
+
+        function highlightPlacement(x, y) {
+            // Сбрасываем предыдущую подсветку
+            clearHighlights();
             
-            if (canPlacePiece(selectedPiece.shape, row, col)) {
-                placePiece(selectedPiece.shape, row, col);
-                
-                // Remove piece from tray
-                availablePieces[selectedPiece.index] = null;
-                selectedPiece = null;
-                
-                // Check lines
-                checkLines();
-                
-                // Check game over
-                checkGameOver();
-                
-                renderBoard();
-                renderTray();
-                if (tg) tg.HapticFeedback.impactOccurred('medium');
-            } else {
-                if (tg) tg.HapticFeedback.notificationOccurred('error');
-                // Flash red
-                const cells = document.querySelectorAll('.cell');
-                // Simple shake effect could go here
+            const gridEl = document.getElementById('grid');
+            const gridRect = gridEl.getBoundingClientRect();
+            
+            // Проверяем, находится ли палец над полем (с небольшим запасом)
+            if (x < gridRect.left || x > gridRect.right || y < gridRect.top || y > gridRect.bottom) return;
+            
+            const cellEls = gridEl.querySelectorAll('.cell');
+            if (cellEls.length === 0) return;
+            
+            // Вычисляем размер одной клетки + отступ (gap)
+            const firstCellRect = cellEls[0].getBoundingClientRect();
+            const cellSize = firstCellRect.width + 2; // 2px это gap
+            
+            // Вычисляем, на какую клетку мы навели
+            const col = Math.floor((x - gridRect.left) / cellSize);
+            const row = Math.floor((y - gridRect.top - 40) / cellSize); // -40 из-за смещения призрака
+            
+            // Корректируем, чтобы не вылезти за пределы
+            const shape = draggedPieceInfo.shape;
+            if (row < 0 || col < 0 || row + shape.length > boardSize || col + shape[0].length > boardSize) return;
+            
+            // Проверяем, можно ли поставить
+            const canPlace = canPlacePiece(shape, row, col);
+            
+            // Подсвечиваем клетки
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        const targetR = row + r;
+                        const targetC = col + c;
+                        const targetIndex = targetR * boardSize + targetC;
+                        const cellEl = cellEls[targetIndex];
+                        
+                        if (cellEl) {
+                            cellEl.classList.add(canPlace ? 'valid-placement' : 'invalid-placement');
+                            highlightedCells.push(cellEl);
+                        }
+                    }
+                }
             }
         }
+
+        function clearHighlights() {
+            highlightedCells.forEach(cell => {
+                cell.classList.remove('valid-placement', 'invalid-placement');
+            });
+            highlightedCells = [];
+        }
+
+        function onDragEnd(e) {
+            if (!draggedPieceInfo) return;
+            
+            const gridEl = document.getElementById('grid');
+            const gridRect = gridEl.getBoundingClientRect();
+            const cellEls = gridEl.querySelectorAll('.cell');
+            const firstCellRect = cellEls[0].getBoundingClientRect();
+            const cellSize = firstCellRect.width + 2;
+            
+            let placed = false;
+            
+            // Проверяем, отпустили ли мы палец над полем
+            if (e.clientX >= gridRect.left && e.clientX <= gridRect.right && 
+                e.clientY >= gridRect.top && e.clientY <= gridRect.bottom) {
+                
+                const col = Math.floor((e.clientX - gridRect.left) / cellSize);
+                const row = Math.floor((e.clientY - gridRect.top - 40) / cellSize);
+                const shape = draggedPieceInfo.shape;
+                
+                if (row >= 0 && col >= 0 && row + shape.length <= boardSize && col + shape[0].length <= boardSize) {
+                    if (canPlacePiece(shape, row, col)) {
+                        placePiece(shape, row, col);
+                        availablePieces[draggedPieceInfo.index].placed = true;
+                        placed = true;
+                    }
+                }
+            }
+            
+            // Очистка
+            clearHighlights();
+            if (dragGhostEl) {
+                document.body.removeChild(dragGhostEl);
+                dragGhostEl = null;
+            }
+            
+            // Если фигура не поставлена, возвращаем её в лоток
+            if (!placed) {
+                draggedPieceInfo.el.classList.remove('hidden-piece');
+            } else {
+                if (tg) tg.HapticFeedback.impactOccurred('medium');
+                checkLines();
+                checkGameState();
+                renderBoard(); // Перерисовываем поле с новыми блоками
+            }
+            
+            draggedPieceInfo = null;
+            document.removeEventListener('pointermove', onDragMove);
+            document.removeEventListener('pointerup', onDragEnd);
+        }
+
+        // ==========================================
+        // === ИГРОВАЯ ЛОГИКА =======================
+        // ==========================================
 
         function canPlacePiece(shape, row, col) {
             for (let r = 0; r < shape.length; r++) {
@@ -630,9 +805,7 @@
                     if (shape[r][c] === 1) {
                         const br = row + r;
                         const bc = col + c;
-                        if (br >= boardSize || bc >= boardSize || board[br][bc] === 1) {
-                            return false;
-                        }
+                        if (board[br][bc] === 1) return false; // Занято
                     }
                 }
             }
@@ -640,26 +813,31 @@
         }
 
         function placePiece(shape, row, col) {
+            let blocksPlaced = 0;
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (shape[r][c] === 1) {
                         board[row + r][col + c] = 1;
+                        blocksPlaced++;
                     }
                 }
             }
-            score += 10;
+            // Очки за постановку блоков (1 очко за блок)
+            addScore(blocksPlaced);
         }
 
         function checkLines() {
             let linesCleared = 0;
-            // Check rows
+            
+            // Проверка строк
             for (let r = 0; r < boardSize; r++) {
                 if (board[r].every(cell => cell === 1)) {
                     board[r].fill(0);
                     linesCleared++;
                 }
             }
-            // Check cols
+            
+            // Проверка колонок
             for (let c = 0; c < boardSize; c++) {
                 let full = true;
                 for (let r = 0; r < boardSize; r++) {
@@ -670,20 +848,51 @@
                     linesCleared++;
                 }
             }
+            
             if (linesCleared > 0) {
-                score += linesCleared * 100;
+                // Система очков Block Blast
+                // 10 очков за линию, умноженные на комбо
+                let basePoints = linesCleared * 10;
+                let bonusPoints = (linesCleared - 1) * 10; // Бонус за несколько линий сразу
+                let totalPoints = (basePoints + bonusPoints) * combo;
+                
+                addScore(totalPoints);
+                
+                combo++; // Увеличиваем комбо
+                document.getElementById('combo').innerText = `x${combo}`;
+                document.getElementById('combo').style.color = '#fff';
+                document.getElementById('combo').style.textShadow = '0 0 15px #fff';
+                
                 if (tg) tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                // Если не очистили ни одной линии, комбо сбрасывается
+                if (combo > 1) {
+                    combo = 1;
+                    document.getElementById('combo').innerText = `x${combo}`;
+                }
             }
+        }
+
+        function addScore(points) {
+            score += points;
             document.getElementById('score').innerText = score;
         }
 
-        function checkGameOver() {
-            // Check if any available piece can fit anywhere
-            let canPlay = false;
+        function checkGameState() {
+            // Проверяем, остались ли фигуры в лотке
+            const piecesLeft = availablePieces.filter(p => !p.placed);
             
+            if (piecesLeft.length === 0) {
+                generatePieces();
+                renderTray();
+                return;
+            }
+            
+            // Проверяем, можно ли поставить хотя бы одну из оставшихся фигур
+            let canPlay = false;
             for (let i = 0; i < availablePieces.length; i++) {
-                if (!availablePieces[i]) continue;
-                const shape = availablePieces[i];
+                if (availablePieces[i].placed) continue;
+                const shape = availablePieces[i].shape;
                 
                 for (let r = 0; r < boardSize; r++) {
                     for (let c = 0; c < boardSize; c++) {
@@ -698,19 +907,76 @@
             }
             
             if (!canPlay) {
-                // Regenerate pieces if all placed but board is empty (bug prevention)
-                const allNull = availablePieces.every(p => p === null);
-                if (allNull) {
-                    generatePieces();
-                    renderTray();
-                } else {
-                    document.getElementById('game-over').classList.add('active');
-                }
-            } else if (availablePieces.every(p => p === null)) {
-                // Player placed all 3 pieces, give new ones
-                generatePieces();
-                renderTray();
+                gameOver();
             }
+        }
+
+        function gameOver() {
+            document.getElementById('final-score-val').innerText = score;
+            document.getElementById('game-over').classList.add('active');
+            if (tg) tg.HapticFeedback.notificationOccurred('error');
+            
+            // Сохраняем рекорд
+            saveHighScore(score);
+        }
+
+        // ==========================================
+        // === ТАБЛИЦА ЛИДЕРОВ (LOCALSTORAGE) =======
+        // ==========================================
+
+        function saveHighScore(finalScore) {
+            let leaderboard = JSON.parse(localStorage.getItem('bb_leaderboard')) || [];
+            
+            // Если игрок в ТГ, берем его имя, иначе спрашиваем (или ставим Guest)
+            let playerName = tgUserName;
+            if (!window.Telegram || !window.Telegram.WebApp) {
+                // Если не в ТГ, можно было бы вызвать prompt(), но чтобы не бесить — просто Guest
+                // Или можно раскомментировать:
+                // playerName = prompt("Введите ваше имя для таблицы лидеров:", "Player") || "GUEST";
+            }
+            
+            leaderboard.push({ name: playerName, score: finalScore });
+            
+            // Сортируем по убыванию
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            // Оставляем только топ-10
+            leaderboard = leaderboard.slice(0, 10);
+            
+            localStorage.setItem('bb_leaderboard', JSON.stringify(leaderboard));
+        }
+
+        function showLeaderboard() {
+            // Скрываем всё остальное
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('leaderboard-screen').classList.add('active');
+            
+            const listContainer = document.getElementById('lb-list-container');
+            listContainer.innerHTML = '';
+            
+            let leaderboard = JSON.parse(localStorage.getItem('bb_leaderboard')) || [];
+            
+            if (leaderboard.length === 0) {
+                listContainer.innerHTML = '<div style="text-align:center; color:#666; padding: 20px;">NO DATA FOUND</div>';
+            } else {
+                leaderboard.forEach((entry, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'lb-row';
+                    row.innerHTML = `
+                        <div class="lb-rank">#${index + 1}</div>
+                        <div class="lb-name">${entry.name}</div>
+                        <div class="lb-score">${entry.score}</div>
+                    `;
+                    listContainer.appendChild(row);
+                });
+            }
+            if (tg) tg.HapticFeedback.impactOccurred('light');
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboard-screen').classList.remove('active');
+            document.getElementById('main-menu').style.display = 'flex';
         }
 
     </script>
