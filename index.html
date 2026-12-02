@@ -132,7 +132,12 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .online-mini-number{font-family:'Cinzel',serif;font-size:26px;font-weight:900;line-height:1;color:#fff;letter-spacing:1px;text-shadow:0 0 8px #fff,0 0 18px #fff,0 0 30px rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
 #leaderboard-screen{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 #leaderboard-screen.active{display:flex}
-.lb-title{font-family:'Cinzel',serif;font-size:32px;color:#fff;margin-bottom:30px;text-shadow:0 0 10px #fff,0 0 20px #fff,0 0 40px #fff;letter-spacing:4px;text-transform:uppercase}
+.lb-title{font-family:'Cinzel',serif;font-size:32px;color:#fff;margin-bottom:20px;text-shadow:0 0 10px #fff,0 0 20px #fff,0 0 40px #fff;letter-spacing:4px;text-transform:uppercase}
+.lb-tabs{display:flex;gap:10px;margin-bottom:15px;width:100%;max-width:380px}
+.lb-tab{flex:1;padding:12px;text-align:center;font-family:'Courier New',monospace;font-size:13px;letter-spacing:2px;font-weight:bold;color:#666;background:#050505;border:2px solid #333;border-radius:8px;cursor:pointer;transition:.2s;text-transform:uppercase}
+.lb-tab.active{color:#fff;border-color:#fff;box-shadow:0 0 15px rgba(255,255,255,.5);text-shadow:0 0 10px #fff}
+.lb-subtitle{font-family:'Courier New',monospace;font-size:11px;color:#888;letter-spacing:2px;text-align:center;margin-bottom:15px;text-transform:uppercase}
+.lb-empty{text-align:center;color:#666;padding:30px 20px;font-family:'Courier New',monospace;font-size:13px;letter-spacing:1px}
 .lb-list{width:100%;max-width:380px;background:rgba(5,5,5,.8);border:2px solid #fff;padding:20px;border-radius:12px;box-shadow:0 0 20px rgba(255,255,255,.2),inset 0 0 20px rgba(255,255,255,.1);position:relative;overflow:hidden;max-height:60vh;overflow-y:auto}
 .lb-list::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:neonScan 3s linear infinite}
 @keyframes neonScan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
@@ -143,6 +148,7 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .rank-1{color:#ffd700;text-shadow:0 0 10px #ffd700,0 0 20px #ffd700}
 .rank-2{color:#c0c0c0;text-shadow:0 0 10px #c0c0c0,0 0 20px #c0c0c0}
 .rank-3{color:#cd7f32;text-shadow:0 0 10px #cd7f32,0 0 20px #cd7f32}
+.lb-row.winner-1 .lb-rank{font-size:22px}
 .lb-name-container{flex-grow:1;display:flex;flex-direction:column;justify-content:center;padding-right:10px;overflow:hidden}
 .lb-name{font-weight:bold;font-size:16px;color:#eee;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .lb-age{font-size:11px;color:#fff;opacity:.8;font-family:'Courier New',monospace;margin-top:2px;display:block}
@@ -183,7 +189,6 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .wheel-label{position:absolute;top:50%;left:50%;font-size:20px;font-weight:900;color:#fff;text-shadow:0 0 10px #fff;pointer-events:none;line-height:1;display:flex;justify-content:center;align-items:center}
 .roulette-result{font-family:'Cinzel',serif;font-size:24px;color:#fff;min-height:40px;text-shadow:0 0 20px #fff;margin-bottom:15px;letter-spacing:2px;text-align:center}
 .roulette-timer{font-family:'Courier New',monospace;font-size:13px;color:#888;margin-top:12px;text-align:center;min-height:16px}
-/* КВЕСТЫ */
 .quests-container{width:100%;max-width:420px;background:linear-gradient(180deg,#0a0a0a,#030303);border:2px solid #fff;border-radius:16px;padding:25px 20px;box-shadow:0 0 40px rgba(255,255,255,.3);max-height:90vh;overflow-y:auto}
 .quests-title{font-family:'Cinzel',serif;font-size:26px;color:#fff;letter-spacing:5px;text-align:center;margin-bottom:22px;text-shadow:0 0 15px #fff,0 0 30px #fff}
 .quest-card{background:#050505;border:2px solid #333;border-radius:12px;padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden;transition:.3s}
@@ -392,6 +397,11 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 
 <div id="leaderboard-screen">
 <div class="lb-title">TOP SCORES</div>
+<div class="lb-tabs">
+<div class="lb-tab active" id="lb-tab-today" onclick="switchLeaderboardTab('today')">СЕГОДНЯ</div>
+<div class="lb-tab" id="lb-tab-yesterday" onclick="switchLeaderboardTab('yesterday')">ВЧЕРА</div>
+</div>
+<div class="lb-subtitle" id="lb-subtitle">ОБНУЛЕНИЕ В 00:00</div>
 <div class="lb-list" id="lb-list-container">
 <div class="loading-text">FETCHING DATA...</div>
 </div>
@@ -492,10 +502,37 @@ function updateSidebarUser(){
 async function loadUserData(){
   if(!currentUser){updateSidebarUser();return;}
   const{data,error}=await supabaseClient.from('bb_users').select('*').eq('username',currentUser).maybeSingle();
-  if(data&&!error){currentUserData=data;}
-  else{currentUser=null;localStorage.removeItem('bb_current_user');}
+  if(data&&!error){
+    await checkDailyReset(data);
+    currentUserData=data;
+  }else{
+    currentUser=null;localStorage.removeItem('bb_current_user');
+  }
   updateSidebarUser();
 }
+
+async function checkDailyReset(userData){
+  const today=new Date().toISOString().slice(0,10);
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(userData.daily_date===today)return false;
+  const updates={daily_date:today,daily_score:0};
+  if(userData.daily_date===yesterday){
+    updates.yesterday_score=userData.daily_score||0;
+    updates.yesterday_date=yesterday;
+    userData.yesterday_score=userData.daily_score||0;
+    userData.yesterday_date=yesterday;
+  }else{
+    updates.yesterday_score=0;
+    updates.yesterday_date=null;
+    userData.yesterday_score=0;
+    userData.yesterday_date=null;
+  }
+  userData.daily_score=0;
+  userData.daily_date=today;
+  await supabaseClient.from('bb_users').update(updates).eq('username',currentUser);
+  return true;
+}
+
 loadUserData();
 
 window.addEventListener('DOMContentLoaded',()=>{
@@ -550,6 +587,7 @@ async function handleLogin(){
   if(data.password===pass){
     currentUser=user;currentUserData=data;
     localStorage.setItem('bb_current_user',currentUser);
+    await checkDailyReset(currentUserData);
     updateSidebarUser();initOnlineCounter();closeAuth();startGame();
   }else{showAuthError("INVALID PASSWORD");}
 }
@@ -563,13 +601,15 @@ async function handleRegister(){
   document.querySelector('#form-register .auth-btn').innerText="CREATING...";
   const{data:existing}=await supabaseClient.from('bb_users').select('username').eq('username',user).maybeSingle();
   if(existing){document.querySelector('#form-register .auth-btn').innerText="CREATE ACCOUNT";showAuthError("USER ALREADY EXISTS");return;}
+  const today=new Date().toISOString().slice(0,10);
   const{error}=await supabaseClient.from('bb_users').insert([{
-    username:user,password:pass1,max_score:0,max_combo:0,wins:0,games:0,shards:0,stars:0,has_crown:false,created_at:new Date().toISOString(),claimed_quests:'[]'
+    username:user,password:pass1,max_score:0,max_combo:0,wins:0,games:0,shards:0,stars:0,has_crown:false,created_at:new Date().toISOString(),claimed_quests:'[]',
+    daily_score:0,daily_date:today,yesterday_score:0,yesterday_date:null
   }]);
   document.querySelector('#form-register .auth-btn').innerText="CREATE ACCOUNT";
   if(error){console.error("REGISTER ERROR:",error);showAuthError("FAILED: "+error.message);return;}
   currentUser=user;
-  currentUserData={max_score:0,max_combo:0,wins:0,games:0,shards:0,stars:0,has_crown:false,created_at:new Date().toISOString(),claimed_quests:'[]'};
+  currentUserData={max_score:0,max_combo:0,wins:0,games:0,shards:0,stars:0,has_crown:false,created_at:new Date().toISOString(),claimed_quests:'[]',daily_score:0,daily_date:today,yesterday_score:0,yesterday_date:null};
   localStorage.setItem('bb_current_user',currentUser);
   updateSidebarUser();initOnlineCounter();closeAuth();startGame();
 }
@@ -631,9 +671,6 @@ async function showProfile(){
 }
 function closeProfile(){document.getElementById('profile-screen').classList.remove('active');document.getElementById('main-menu').style.display='flex';}
 
-/* ==========================================
-   СИСТЕМА КВЕСТОВ
-   ========================================== */
 const QUESTS=[
   {id:'score_30000',name:'НАБРАТЬ 30,000 ОЧКОВ',target:30000,reward:10,neon:true,getProgress:d=>d.max_score||0},
   {id:'games_10',name:'СЫГРАТЬ 10 ИГР',target:10,reward:5,neon:false,getProgress:d=>d.games||0},
@@ -712,9 +749,6 @@ async function claimQuest(id){
   if(tg)tg.HapticFeedback.notificationOccurred('success');
 }
 
-/* ==========================================
-   ИГРА
-   ========================================== */
 const boardSize=8;
 let board=[];
 let score=0;
@@ -750,6 +784,7 @@ async function startGame(){
     if(data)currentUserData=data;
   }
   if(currentUser&&currentUserData){
+    await checkDailyReset(currentUserData);
     const newGames=(currentUserData.games||0)+1;
     await supabaseClient.from('bb_users').update({games:newGames}).eq('username',currentUser);
     currentUserData.games=newGames;
@@ -1102,11 +1137,42 @@ function gameOver(){
 
 async function saveGameStats(){
   if(!currentUser||!currentUserData)return;
+  const today=new Date().toISOString().slice(0,10);
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  const updates={};
+
+  if(currentUserData.daily_date!==today){
+    updates.daily_date=today;
+    updates.daily_score=score;
+    if(currentUserData.daily_date===yesterday){
+      updates.yesterday_score=currentUserData.daily_score||0;
+      updates.yesterday_date=yesterday;
+      currentUserData.yesterday_score=currentUserData.daily_score||0;
+      currentUserData.yesterday_date=yesterday;
+    }else{
+      updates.yesterday_score=0;
+      updates.yesterday_date=null;
+      currentUserData.yesterday_score=0;
+      currentUserData.yesterday_date=null;
+    }
+    currentUserData.daily_date=today;
+    currentUserData.daily_score=score;
+  }else if(score>(currentUserData.daily_score||0)){
+    updates.daily_score=score;
+    currentUserData.daily_score=score;
+  }
+
   if(score>(currentUserData.max_score||0)){
-    await supabaseClient.from('bb_users').update({max_score:score}).eq('username',currentUser);
+    updates.max_score=score;
     currentUserData.max_score=score;
   }
+
+  if(Object.keys(updates).length>0){
+    await supabaseClient.from('bb_users').update(updates).eq('username',currentUser);
+  }
 }
+
+let currentLeaderboardTab='today';
 
 async function showLeaderboard(){
   document.getElementById('sidebar').classList.remove('open');
@@ -1117,41 +1183,94 @@ async function showLeaderboard(){
   document.getElementById('quests-screen').classList.remove('active');
   document.getElementById('leaderboard-screen').classList.add('active');
   stopGameMatrix();
-  const listContainer=document.getElementById('lb-list-container');
-  listContainer.innerHTML='<div class="loading-text">FETCHING DATA...</div>';
-  let data=null,error=null;
-  try{
-    const res=await supabaseClient.from('bb_users').select('username, max_score, created_at').order('max_score',{ascending:false}).limit(10);
-    data=res.data;error=res.error;
-    if(error&&error.message.includes('created_at')){
-      const fallbackRes=await supabaseClient.from('bb_users').select('username, max_score').order('max_score',{ascending:false}).limit(10);
-      data=fallbackRes.data;error=fallbackRes.error;
-    }
-  }catch(e){error=e;}
-  listContainer.innerHTML='';
-  if(error||!data||data.length===0){
-    listContainer.innerHTML=`<div style="text-align:center;color:#666;padding:20px;">ДАННЫЕ НЕ НАЙДЕНЫ<br><small>${error?error.message:''}</small></div>`;
-  }else{
-    data.forEach((entry,index)=>{
-      const row=document.createElement('div');row.className='lb-row';
-      let rankClass='';
-      if(index===0)rankClass='rank-1';
-      else if(index===1)rankClass='rank-2';
-      else if(index===2)rankClass='rank-3';
-      const ageStr=entry.created_at?getAccountAge(entry.created_at):'';
-      row.innerHTML=`
-        <div class="lb-rank ${rankClass}">#${index+1}</div>
-        <div class="lb-name-container">
-          <div class="lb-name">${entry.username}</div>
-          ${ageStr?`<div class="lb-age">${ageStr}</div>`:''}
-        </div>
-        <div class="lb-score">${entry.max_score}</div>
-      `;
-      if(entry.username===currentUser)row.classList.add('current-user');
-      listContainer.appendChild(row);
-    });
-  }
+  currentLeaderboardTab='today';
+  document.getElementById('lb-tab-today').classList.add('active');
+  document.getElementById('lb-tab-yesterday').classList.remove('active');
+  await loadLeaderboardData('today');
   if(tg)tg.HapticFeedback.impactOccurred('light');
+}
+
+function switchLeaderboardTab(tab){
+  if(currentLeaderboardTab===tab)return;
+  currentLeaderboardTab=tab;
+  document.getElementById('lb-tab-today').classList.toggle('active',tab==='today');
+  document.getElementById('lb-tab-yesterday').classList.toggle('active',tab==='yesterday');
+  loadLeaderboardData(tab);
+  if(tg)tg.HapticFeedback.impactOccurred('light');
+}
+
+async function loadLeaderboardData(tab){
+  const listContainer=document.getElementById('lb-list-container');
+  const subtitle=document.getElementById('lb-subtitle');
+  listContainer.innerHTML='<div class="loading-text">FETCHING DATA...</div>';
+
+  const today=new Date().toISOString().slice(0,10);
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+
+  if(tab==='today'){
+    subtitle.innerText='ОБНУЛЕНИЕ В 00:00';
+    const{data,error}=await supabaseClient
+      .from('bb_users')
+      .select('username, daily_score, created_at')
+      .eq('daily_date',today)
+      .gt('daily_score',0)
+      .order('daily_score',{ascending:false})
+      .limit(10);
+    renderLeaderboardRows(listContainer,data,error,'daily_score',today);
+  }else{
+    subtitle.innerText=`ПОБЕДИТЕЛИ ${yesterday}`;
+    const[res1,res2]=await Promise.all([
+      supabaseClient.from('bb_users')
+        .select('username, yesterday_score')
+        .eq('yesterday_date',yesterday)
+        .gt('yesterday_score',0),
+      supabaseClient.from('bb_users')
+        .select('username, daily_score')
+        .eq('daily_date',yesterday)
+        .gt('daily_score',0)
+    ]);
+    const map=new Map();
+    (res1.data||[]).forEach(u=>map.set(u.username,u.yesterday_score));
+    (res2.data||[]).forEach(u=>{
+      if(!map.has(u.username)&&u.daily_score>0)map.set(u.username,u.daily_score);
+    });
+    const merged=Array.from(map.entries())
+      .map(([username,score])=>({username,score}))
+      .sort((a,b)=>b.score-a.score)
+      .slice(0,3);
+    renderLeaderboardRows(listContainer,merged,null,'score',yesterday);
+  }
+}
+
+function renderLeaderboardRows(container,data,error,scoreField,dateStr){
+  container.innerHTML='';
+  if(error||!data||data.length===0){
+    container.innerHTML=`<div class="lb-empty">ПОКА НИКОГО<br><small style="opacity:0.6;font-size:11px;">${dateStr}</small></div>`;
+    return;
+  }
+  data.forEach((entry,index)=>{
+    const row=document.createElement('div');
+    row.className='lb-row';
+    if(index===0)row.classList.add('winner-1');
+    let rankClass='';
+    if(index===0)rankClass='rank-1';
+    else if(index===1)rankClass='rank-2';
+    else if(index===2)rankClass='rank-3';
+
+    const scoreVal=entry[scoreField]||entry.score||0;
+    const ageStr=entry.created_at?getAccountAge(entry.created_at):'';
+
+    row.innerHTML=`
+      <div class="lb-rank ${rankClass}">#${index+1}</div>
+      <div class="lb-name-container">
+        <div class="lb-name">${entry.username}</div>
+        ${ageStr?`<div class="lb-age">${ageStr}</div>`:''}
+      </div>
+      <div class="lb-score">${scoreVal}</div>
+    `;
+    if(entry.username===currentUser)row.classList.add('current-user');
+    container.appendChild(row);
+  });
 }
 
 function closeLeaderboard(){
@@ -1183,7 +1302,6 @@ let lastTime=0;
 function animate(time){if(time-lastTime>50){drawMatrix();lastTime=time;}requestAnimationFrame(animate);}
 requestAnimationFrame(animate);
 
-/* РУЛЕТКА */
 let rouletteTimerInterval=null,currentRotation=0,isSpinning=false;
 
 async function playRoulette(){
