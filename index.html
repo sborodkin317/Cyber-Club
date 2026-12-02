@@ -24,7 +24,6 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
-        /* ================= БОКОВОЕ МЕНЮ ================= */
         .menu-btn { position: fixed; top: 80px; left: 20px; z-index: 200; width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
         .menu-btn span { width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff; transition: 0.3s; }
         
@@ -45,7 +44,6 @@
         .sidebar-btn:hover, .sidebar-btn:active { background: #fff; color: #000; box-shadow: 0 0 20px rgba(255,255,255,0.8); }
         .sidebar-user-info { color: #888; font-family: 'Courier New'; font-size: 12px; text-align: center; margin-bottom: 10px;}
 
-        /* ================= ФОН / HUD ================= */
         .bg-layer { position: fixed; inset: 0; pointer-events: none; }
         .bg-gradient { background: radial-gradient(circle at 50% 50%, #0a0a0a 0%, #000 100%); z-index: -4; }
         #matrix-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; opacity: 0.6; }
@@ -60,7 +58,6 @@
         .hud-blink { animation: hudBlink 2s infinite alternate; }
         @keyframes hudBlink { 0% { opacity: 0.2; } 100% { opacity: 0.8; } }
 
-        /* ================= ПРИВЕТСТВИЕ ================= */
         #welcome-screen { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s ease, visibility 0.8s; }
         #welcome-screen.hidden { opacity: 0; visibility: hidden; }
         .username { font-family: 'Cinzel', serif; font-size: 58px; font-weight: 900; letter-spacing: 12px; color: #fff; text-transform: uppercase; position: relative; animation: textPulse 2s infinite alternate; }
@@ -73,7 +70,6 @@
         .welcome-msg { margin-top: 20px; font-size: 14px; letter-spacing: 4px; color: #888; text-transform: uppercase; opacity: 0; animation: fadeInMsg 1s forwards 1s; }
         @keyframes fadeInMsg { to { opacity: 1; } }
 
-        /* ================= ГЛАВНОЕ МЕНЮ ================= */
         #main-menu { display: flex; flex-direction: column; gap: 20px; padding: 20px; width: 100%; max-width: 400px; z-index: 10; opacity: 0; transition: opacity 1s ease, transform 1s ease; transform: translateY(20px); }
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
@@ -111,7 +107,6 @@
         @keyframes glitchText1 { 0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); } 20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); } 40% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); } 60% { clip-path: inset(80% 0 5% 0); transform: translateX(2px); } 80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); } 100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); } }
         @keyframes glitchText2 { 0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); } 20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); } 40% { clip-path: inset(10% 0 80% 0); transform: translateX(2px); } 60% { clip-path: inset(50% 0 30% 0); transform: translateX(-2px); } 80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); } 100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); } }
 
-        /* ================= АВТОРИЗАЦИЯ И ПРОФИЛЬ ================= */
         .full-screen-overlay { position: fixed; inset: 0; z-index: 350; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
         .full-screen-overlay.active { display: flex; }
         .auth-box { width: 100%; max-width: 350px; background: #050505; border: 2px solid #fff; padding: 30px 20px; box-shadow: 0 0 30px rgba(255,255,255,0.2); position: relative; }
@@ -132,7 +127,6 @@
         .stat-row:last-child { border-bottom: none; }
         .stat-val { color: #fff; font-weight: bold; text-shadow: 0 0 10px #fff; }
 
-        /* ================= ИГРА ================= */
         #game-screen { 
             position: fixed; inset: 0; z-index: 300; 
             background: rgba(0, 0, 0, 0.7); 
@@ -174,7 +168,6 @@
         .final-score { color: #aaa; font-family: 'Courier New'; margin-bottom: 30px; font-size: 20px;}
         .restart-btn { padding: 15px 30px; background: transparent; color: #fff; border: 2px solid #fff; font-family: 'Courier New'; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 0 15px rgba(255,255,255,0.3); margin-bottom: 15px; }
 
-        /* ================= ТАБЛИЦА ЛИДЕРОВ ================= */
         #leaderboard-screen { position: fixed; inset: 0; z-index: 400; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
         #leaderboard-screen.active { display: flex; }
         .lb-title { font-family: 'Cinzel'; font-size: 28px; color: #fff; margin-bottom: 30px; text-shadow: 0 0 15px #fff; letter-spacing: 3px; }
@@ -189,7 +182,6 @@
 </head>
 <body>
 
-    <!-- БОКОВОЕ МЕНЮ -->
     <div class="menu-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-user-info" id="sidebar-user">GUEST</div>
@@ -199,18 +191,15 @@
         <button class="sidebar-btn" onclick="logout()" id="logout-btn" style="margin-top: auto; border-color: #555; color: #888;">Выйти</button>
     </div>
 
-    <!-- HUD -->
     <div class="hud">
         <div class="hud-row"><div class="hud-item hud-blink">[SYS: ONLINE]</div><div class="hud-item">[ENCRYPT: AES-256]</div></div>
         <div class="hud-row"><div class="hud-item">[PING: <span id="hud-ping">14</span>ms]</div><div class="hud-item">[BATT: <span id="hud-batt">100</span>%]</div></div>
     </div>
 
-    <!-- ФОН -->
     <div class="bg-layer bg-gradient"></div>
     <canvas id="matrix-canvas"></canvas>
     <div class="bg-layer bg-vignette"></div>
 
-    <!-- ПРИВЕТСТВИЕ -->
     <div id="welcome-screen">
         <div class="username-container">
             <div class="username">BORODA</div>
@@ -218,7 +207,6 @@
         </div>
     </div>
 
-    <!-- МЕНЮ -->
     <div id="main-menu">
         <div class="profile-block">
             <div class="avatar-container" id="interactive-avatar">
@@ -251,7 +239,6 @@
         </div>
     </div>
 
-    <!-- АВТОРИЗАЦИЯ -->
     <div id="auth-screen" class="full-screen-overlay">
         <div class="auth-box">
             <div class="auth-close" onclick="closeAuth()">×</div>
@@ -261,7 +248,6 @@
                 <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">REGISTER</div>
             </div>
             <div id="auth-error" class="auth-error"></div>
-
             <div id="form-login">
                 <input type="text" class="auth-input" id="login-user" placeholder="Username" autocomplete="off">
                 <input type="password" class="auth-input" id="login-pass" placeholder="Password">
@@ -276,7 +262,6 @@
         </div>
     </div>
 
-    <!-- ПРОФИЛЬ -->
     <div id="profile-screen" class="full-screen-overlay">
         <div class="profile-card">
             <h2 id="profile-username">USER</h2>
@@ -288,7 +273,6 @@
         </div>
     </div>
 
-    <!-- ИГРА -->
     <div id="game-screen">
         <div class="game-header">
             <div>SCORE: <span id="score">0</span></div>
@@ -305,7 +289,6 @@
         </div>
     </div>
 
-    <!-- ТАБЛИЦА ЛИДЕРОВ -->
     <div id="leaderboard-screen">
         <div class="lb-title">TOP SCORES</div>
         <div class="lb-list" id="lb-list-container">
@@ -315,15 +298,10 @@
     </div>
 
     <script>
-        // ==========================================
-        // === НАСТРОЙКА SUPABASE ===================
-        // ==========================================
         const SUPABASE_URL = 'https://lhcyouhcskndufrihoyc.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_5PjM_5OZNdWBBILjyksWqw_m50bnm8G';
-
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // === ИНИЦИАЛИЗАЦИЯ ===
         let tg = null;
         let tgUserName = 'GUEST';
         
@@ -333,12 +311,9 @@
             tg.expand();
             tg.setHeaderColor('#000000'); 
             tg.setBackgroundColor('#000000');
-            
             if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
             if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
-            
             if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e) {} }
-            
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
                 tgUserName = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || 'GUEST';
                 document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${tgUserName.toUpperCase()}`;
@@ -346,7 +321,6 @@
             }
         }
 
-        // Блокировка горизонтальных свайпов
         let touchStartX = 0;
         let touchStartY = 0;
         document.addEventListener('touchstart', e => {
@@ -359,7 +333,6 @@
             const touchY = e.changedTouches[0].screenY;
             const diffX = Math.abs(touchX - touchStartX);
             const diffY = Math.abs(touchY - touchStartY);
-            
             if (diffX > diffY && !draggedPieceInfo) {
                 e.preventDefault(); 
             }
@@ -382,24 +355,15 @@
             }
         }
 
-        // === АВТО-ЗАГРУЗКА ПРИ СТАРТЕ ===
         async function loadUserData() {
-            if (!currentUser) {
-                updateSidebarUser();
-                return;
-            }
+            if (!currentUser) { updateSidebarUser(); return; }
             const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
-            if (data && !error) {
-                currentUserData = data;
-            } else {
-                currentUser = null;
-                localStorage.removeItem('bb_current_user');
-            }
+            if (data && !error) { currentUserData = data; }
+            else { currentUser = null; localStorage.removeItem('bb_current_user'); }
             updateSidebarUser();
         }
         loadUserData();
 
-        // === МАТРИЦА И UI ===
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 document.getElementById('welcome-screen').classList.add('hidden');
@@ -425,16 +389,12 @@
 
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); if (tg) tg.HapticFeedback.impactOccurred('light'); }
 
-        // ==========================================
-        // === АВТОРИЗАЦИЯ ЧЕРЕЗ SUPABASE ===========
-        // ==========================================
         function switchAuthTab(tab) {
             document.getElementById('tab-login').classList.remove('active');
             document.getElementById('tab-register').classList.remove('active');
             document.getElementById('form-login').style.display = 'none';
             document.getElementById('form-register').style.display = 'none';
             document.getElementById('auth-error').innerText = '';
-
             if (tab === 'login') {
                 document.getElementById('tab-login').classList.add('active');
                 document.getElementById('form-login').style.display = 'block';
@@ -458,66 +418,36 @@
         async function handleLogin() {
             const user = document.getElementById('login-user').value.trim();
             const pass = document.getElementById('login-pass').value;
-
             if (!user || !pass) { showAuthError("ENTER LOGIN AND PASSWORD"); return; }
-            
             document.querySelector('#form-login .auth-btn').innerText = "CHECKING...";
-            
             const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', user).maybeSingle();
-            
             document.querySelector('#form-login .auth-btn').innerText = "ENTER SYSTEM";
-
-            if (error) {
-                console.error("ОШИБКА БАЗЫ:", error);
-                showAuthError(error.message); 
-                return;
-            }
-            if (!data) {
-                showAuthError("USER NOT FOUND");
-                return;
-            }
+            if (error) { console.error("ОШИБКА БАЗЫ:", error); showAuthError(error.message); return; }
+            if (!data) { showAuthError("USER NOT FOUND"); return; }
             if (data.password === pass) {
-                currentUser = user;
-                currentUserData = data;
+                currentUser = user; currentUserData = data;
                 localStorage.setItem('bb_current_user', currentUser);
-                updateSidebarUser();
-                closeAuth();
-                startGame();
-            } else {
-                showAuthError("INVALID PASSWORD");
-            }
+                updateSidebarUser(); closeAuth(); startGame();
+            } else { showAuthError("INVALID PASSWORD"); }
         }
 
         async function handleRegister() {
             const user = document.getElementById('reg-user').value.trim();
             const pass1 = document.getElementById('reg-pass1').value;
             const pass2 = document.getElementById('reg-pass2').value;
-
             if (!user || !pass1) { showAuthError("FILL ALL FIELDS"); return; }
             if (pass1 !== pass2) { showAuthError("PASSWORDS DO NOT MATCH"); return; }
-
             document.querySelector('#form-register .auth-btn').innerText = "CREATING...";
-            
             const { data: existing } = await supabaseClient.from('bb_users').select('username').eq('username', user).maybeSingle();
-            
             if (existing) {
                 document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
-                showAuthError("USER ALREADY EXISTS");
-                return;
+                showAuthError("USER ALREADY EXISTS"); return;
             }
-
             const { error } = await supabaseClient.from('bb_users').insert([{ 
                 username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0 
             }]);
-            
             document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
-
-            if (error) { 
-                console.error("REGISTER ERROR:", error);
-                showAuthError("FAILED: " + error.message); 
-                return; 
-            }
-
+            if (error) { console.error("REGISTER ERROR:", error); showAuthError("FAILED: " + error.message); return; }
             currentUser = user;
             currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0 };
             localStorage.setItem('bb_current_user', currentUser);
@@ -540,27 +470,20 @@
             if (tg) tg.HapticFeedback.notificationOccurred('error');
         }
 
-        // ==========================================
-        // === ПРОФИЛЬ ==============================
-        // ==========================================
         async function showProfile() {
             document.getElementById('sidebar').classList.remove('open');
             if (!currentUser) { playBlockBlast(); return; }
-
             document.getElementById('profile-username').innerText = currentUser;
             document.getElementById('stat-score').innerText = '...';
             document.getElementById('stat-combo').innerText = '...';
             document.getElementById('stat-wins').innerText = '...';
             document.getElementById('stat-games').innerText = '...';
-            
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('profile-screen').classList.add('active');
-
             if (!currentUserData) {
                 const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
                 if (!error && data) currentUserData = data;
             }
-            
             const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0 };
             document.getElementById('stat-score').innerText = d.max_score;
             document.getElementById('stat-combo').innerText = 'x' + d.max_combo;
@@ -573,35 +496,31 @@
             document.getElementById('main-menu').style.display = 'flex';
         }
 
-        // ==========================================
-        // === ЛОГИКА ИГРЫ ==========================
-        // ==========================================
         const boardSize = 8;
         let board = [];
         let score = 0;
-        let perfectClearCombo = 0;  // множитель за чистые поля подряд (PERFECT CLEAR)
-        let lineCombo = 0;          // COMBO за разбитые линии
+        let perfectClearCombo = 0;
+        let lineCombo = 0;
+        let missedMoves = 0;
         let availablePieces = [];
         let isAnimating = false;
         
-        // === НАБОР ФИГУР ===
         const shapes = [
-            [[1]], // 1x1
+            [[1]],
             [[1, 1]], [[1], [1]], [[1, 1], [1, 1]],
             [[1, 1, 1]], [[1], [1], [1]],
-            [[1, 1, 1, 1]], [[1], [1], [1], [1]], // 1x4
-            [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]], // 1x5
+            [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+            [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]],
             [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
             [[1, 1, 1], [0, 1, 0]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
-            [[1, 1, 1], [1, 1, 1], [1, 1, 1]], // 3x3
-            [[1, 1], [1, 1], [1, 1]],           // 3x2
-            [[1, 1, 1], [1, 1, 1]]              // 2x3
+            [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+            [[1, 1], [1, 1], [1, 1]],
+            [[1, 1, 1], [1, 1, 1]]
         ];
 
         let draggedPieceInfo = null;
         let dragGhostEl = null;
         let highlightedCells = [];
-        
         let cellElements = [];
         let lastTargetRow = -1;
         let lastTargetCol = -1;
@@ -611,10 +530,10 @@
             document.getElementById('auth-screen').classList.remove('active');
             document.getElementById('game-screen').classList.add('active');
             document.getElementById('game-over').classList.remove('active');
-            
             score = 0;
             perfectClearCombo = 0;
             lineCombo = 0;
+            missedMoves = 0;
             isAnimating = false;
             updateScoreUI();
 
@@ -622,13 +541,11 @@
                 const { data } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
                 if (data) currentUserData = data;
             }
-
             if (currentUser && currentUserData) {
                 const newGames = (currentUserData.games || 0) + 1;
                 await supabaseClient.from('bb_users').update({ games: newGames }).eq('username', currentUser);
                 currentUserData.games = newGames;
             }
-
             board = Array(boardSize).fill(null).map(() => Array(boardSize).fill(0));
             generateInitialBoard();
             generatePieces();
@@ -672,15 +589,10 @@
                 }
             }
             let fillRatio = filledCount / (boardSize * boardSize);
-
             let pool = [];
-            if (fillRatio < 0.5) {
-                pool = [...shapes];
-            } else if (fillRatio < 0.75) {
-                pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
-            } else {
-                pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2); 
-            }
+            if (fillRatio < 0.5) pool = [...shapes];
+            else if (fillRatio < 0.75) pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
+            else pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2); 
 
             for (let attempt = 0; attempt < 200; attempt++) {
                 let currentPool = [...pool];
@@ -688,23 +600,17 @@
                     const j = Math.floor(Math.random() * (i + 1));
                     [currentPool[i], currentPool[j]] = [currentPool[j], currentPool[i]];
                 }
-                
                 let selected = [];
                 for (let i = 0; i < currentPool.length && selected.length < 3; i++) {
                     const shapeStr = JSON.stringify(currentPool[i]);
-                    if (!selected.some(s => JSON.stringify(s) === shapeStr)) {
-                        selected.push(currentPool[i]);
-                    }
+                    if (!selected.some(s => JSON.stringify(s) === shapeStr)) selected.push(currentPool[i]);
                 }
-
                 if (selected.length < 3) continue;
-
                 if (canPlaceAllSequentially(selected, board)) {
                     availablePieces = selected.map(shape => ({ shape, placed: false }));
                     return;
                 }
             }
-
             availablePieces = [
                 { shape: [[1]], placed: false },
                 { shape: [[1]], placed: false },
@@ -714,31 +620,23 @@
 
         function canPlaceAllSequentially(pieces, startBoard) {
             let simBoard = startBoard.map(row => [...row]);
-            
             function backtrack(pieceIndex) {
                 if (pieceIndex === pieces.length) return true; 
                 let shape = pieces[pieceIndex];
-                
                 let validMoves = [];
                 for (let r = 0; r < boardSize; r++) {
                     for (let c = 0; c < boardSize; c++) {
-                        if (canPlacePieceOnBoard(shape, r, c, simBoard)) {
-                            validMoves.push({r, c});
-                        }
+                        if (canPlacePieceOnBoard(shape, r, c, simBoard)) validMoves.push({r, c});
                     }
                 }
-                
                 validMoves.sort(() => Math.random() - 0.5);
-                
                 for (let move of validMoves) {
                     for (let sr = 0; sr < shape.length; sr++) {
                         for (let sc = 0; sc < shape[0].length; sc++) {
                             if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 1;
                         }
                     }
-                    
                     if (backtrack(pieceIndex + 1)) return true; 
-                    
                     for (let sr = 0; sr < shape.length; sr++) {
                         for (let sc = 0; sc < shape[0].length; sc++) {
                             if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 0;
@@ -747,7 +645,6 @@
                 }
                 return false;
             }
-            
             return backtrack(0);
         }
 
@@ -805,13 +702,10 @@
             if (isAnimating) return;
             e.preventDefault();
             if (tg) tg.HapticFeedback.selectionChanged();
-            
             lastTargetRow = -1;
             lastTargetCol = -1;
-            
             const rect = pieceEl.getBoundingClientRect();
             draggedPieceInfo = { index, shape, el: pieceEl, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
-            
             dragGhostEl = document.createElement('div');
             dragGhostEl.className = 'dragging-piece';
             dragGhostEl.style.gridTemplateColumns = `repeat(${shape[0].length}, 1fr)`;
@@ -825,9 +719,7 @@
             }
             pieceEl.classList.add('hidden-piece');
             document.body.appendChild(dragGhostEl);
-            
             updateGhostPosition(e.clientX, e.clientY);
-            
             document.addEventListener('pointermove', onDragMove);
             document.addEventListener('pointerup', onDragEnd);
         }
@@ -841,9 +733,7 @@
 
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
-            
             updateGhostPosition(e.clientX, e.clientY);
-            
             if (!dragRaf) {
                 dragRaf = requestAnimationFrame(() => {
                     highlightPlacement();
@@ -864,25 +754,15 @@
 
         function highlightPlacement() {
             if (!draggedPieceInfo) return;
-            
             const target = getTargetCell();
-            
             if (!target) {
-                if (lastTargetRow !== -1) {
-                    clearHighlights();
-                    lastTargetRow = -1;
-                    lastTargetCol = -1;
-                }
+                if (lastTargetRow !== -1) { clearHighlights(); lastTargetRow = -1; lastTargetCol = -1; }
                 return;
             }
-            
             if (target.row === lastTargetRow && target.col === lastTargetCol) return;
-            
             lastTargetRow = target.row;
             lastTargetCol = target.col;
-
             clearHighlights();
-            
             const shape = draggedPieceInfo.shape;
             let firstBlockRow = -1, firstBlockCol = -1;
             for (let r = 0; r < shape.length; r++) {
@@ -894,9 +774,7 @@
             const startRow = target.row - firstBlockRow;
             const startCol = target.col - firstBlockCol;
             if (startRow < 0 || startCol < 0 || startRow + shape.length > boardSize || startCol + shape[0].length > boardSize) return;
-            
             const canPlace = canPlacePieceOnBoard(shape, startRow, startCol, board);
-            
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (shape[r][c] === 1) {
@@ -914,12 +792,7 @@
 
         function onDragEnd(e) {
             if (!draggedPieceInfo) return;
-            
-            if (dragRaf) {
-                cancelAnimationFrame(dragRaf);
-                dragRaf = null;
-            }
-            
+            if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = null; }
             const target = getTargetCell();
             let placed = false;
             if (target) {
@@ -981,16 +854,14 @@
                     cellsToClear.forEach(pos => { board[pos.r][pos.c] = 0; });
                     renderBoard(); 
 
-                    // === COMBO за разбитые линии ===
                     lineCombo += linesCleared;
+                    missedMoves = 0;
                     showComboText(lineCombo, linesCleared);
                     updateScoreUI();
 
-                    // Бонус за combo (чем выше комбо — тем больше множитель)
                     const comboBonus = totalPoints * lineCombo;
                     score += comboBonus;
 
-                    // === PERFECT CLEAR (очистка поля) ===
                     if (isBoardEmpty()) {
                         perfectClearCombo++;
                         let perfectBonus = 500 * perfectClearCombo;
@@ -1007,15 +878,22 @@
                     isAnimating = false; renderTray(); checkGameState();
                 }, 400);
             } else { 
-                // Ход без линий — сбрасываем COMBO
-                lineCombo = 0;
+                missedMoves++;
+                if (missedMoves >= 3) {
+                    lineCombo = 0;
+                    missedMoves = 0;
+                    showComboLost();
+                }
                 updateScoreUI();
                 renderTray(); 
                 checkGameState(); 
             }
         }
 
-        function isBoardEmpty() { for (let r = 0; r < boardSize; r++) for (let c = 0; c < boardSize; c++) if (board[r][c] === 1) return false; return true; }
+        function isBoardEmpty() {
+            for (let r = 0; r < boardSize; r++) for (let c = 0; c < boardSize; c++) if (board[r][c] === 1) return false;
+            return true;
+        }
 
         function showFloatingScore(points, lines) {
             const scoreEl = document.createElement('div'); scoreEl.className = 'floating-score';
@@ -1038,6 +916,19 @@
             setTimeout(() => { if (comboEl.parentNode) comboEl.parentNode.removeChild(comboEl); }, 1200);
         }
 
+        function showComboLost() {
+            const el = document.createElement('div');
+            el.className = 'floating-score';
+            el.style.left = '50%';
+            el.style.top = '25%';
+            el.style.fontSize = '24px';
+            el.style.color = '#ff3333';
+            el.style.textShadow = '0 0 20px #ff3333, 0 0 40px #ff3333';
+            el.innerText = `COMBO LOST`;
+            document.getElementById('game-screen').appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1200);
+        }
+
         function showPerfectClear(bonus, comboLevel) {
             const scoreEl = document.createElement('div'); scoreEl.className = 'floating-score';
             scoreEl.style.left = '50%'; scoreEl.style.top = '30%'; scoreEl.style.fontSize = '28px';
@@ -1049,13 +940,15 @@
 
         function updateScoreUI() {
             document.getElementById('score').innerText = score;
-            document.getElementById('combo').innerText = `x${lineCombo}`;
-            if (lineCombo > 0) { 
-                document.getElementById('combo').style.color = '#fff'; 
-                document.getElementById('combo').style.textShadow = '0 0 15px #fff, 0 0 30px #fff'; 
-            } else { 
-                document.getElementById('combo').style.color = '#555'; 
-                document.getElementById('combo').style.textShadow = 'none'; 
+            const comboEl = document.getElementById('combo');
+            if (lineCombo > 0) {
+                comboEl.innerText = missedMoves > 0 ? `x${lineCombo} (${3 - missedMoves}/3)` : `x${lineCombo}`;
+                comboEl.style.color = '#fff';
+                comboEl.style.textShadow = '0 0 15px #fff, 0 0 30px #fff';
+            } else {
+                comboEl.innerText = `x0`;
+                comboEl.style.color = '#555';
+                comboEl.style.textShadow = 'none';
             }
         }
 
@@ -1092,24 +985,18 @@
             }
         }
 
-        // ==========================================
-        // === ТАБЛИЦА ЛИДЕРОВ ======================
-        // ==========================================
         async function showLeaderboard() {
             document.getElementById('game-screen').classList.remove('active');
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('profile-screen').classList.remove('active');
             document.getElementById('leaderboard-screen').classList.add('active');
-            
             const listContainer = document.getElementById('lb-list-container');
             listContainer.innerHTML = '<div class="loading-text">FETCHING DATA...</div>';
-            
             const { data, error } = await supabaseClient
                 .from('bb_users')
                 .select('username, max_score')
                 .order('max_score', { ascending: false })
                 .limit(10);
-            
             listContainer.innerHTML = '';
             if (error || !data || data.length === 0) {
                 listContainer.innerHTML = '<div style="text-align:center; color:#666; padding: 20px;">NO DATA FOUND</div>';
@@ -1139,7 +1026,6 @@
             document.getElementById('main-menu').style.display = 'flex';
         }
 
-        // === МАТРИЦА ===
         const canvas = document.getElementById('matrix-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
