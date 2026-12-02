@@ -11,6 +11,8 @@
         :root {
             --bg-color: #030303;
             --text-color: #fff;
+            --neon-white: #ffffff;
+            --neon-glow: 0 0 10px rgba(255,255,255,0.8);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,9 +24,37 @@
             margin: 0; padding: 0;
             overflow: hidden;
             user-select: none;
-            /* 100dvh решает проблему с перекрытием нижней панелью в Safari на iPhone */
             height: 100dvh; 
             display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        /* ================= БОКОВОЕ МЕНЮ (ГАМБУРГЕР) ================= */
+        .menu-btn {
+            position: fixed; top: 20px; left: 20px; z-index: 200;
+            width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between;
+            cursor: pointer;
+        }
+        .menu-btn span {
+            width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff;
+            transition: 0.3s;
+        }
+        
+        .sidebar {
+            position: fixed; top: 0; left: -250px; width: 250px; height: 100%;
+            background: rgba(5, 5, 5, 0.95); border-right: 2px solid #fff;
+            z-index: 199; transition: 0.3s ease-in-out; padding: 60px 20px;
+            display: flex; flex-direction: column; gap: 20px;
+            box-shadow: 5px 0 30px rgba(255,255,255,0.1);
+        }
+        .sidebar.open { left: 0; }
+        .sidebar-btn {
+            background: transparent; color: #fff; border: 2px solid #fff;
+            padding: 15px; font-family: 'Montserrat'; font-weight: 900; text-transform: uppercase;
+            cursor: pointer; letter-spacing: 2px; font-size: 14px; transition: 0.2s;
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+        .sidebar-btn:hover, .sidebar-btn:active {
+            background: #fff; color: #000; box-shadow: 0 0 20px rgba(255,255,255,0.8);
         }
 
         /* ================= ФОН (МАТРИЦА) ================= */
@@ -33,45 +63,37 @@
         
         #matrix-canvas {
             position: fixed; inset: 0; width: 100%; height: 100%;
-            z-index: -3; pointer-events: none;
-            opacity: 0.4;
+            z-index: -3; pointer-events: none; opacity: 0.4;
         }
         
         .bg-vignette { box-shadow: inset 0 0 200px 80px #000; z-index: -1; }
 
-        /* ================= HUD (УГЛЫ ЭКРАНА) ================= */
+        /* ================= HUD ================= */
         .hud {
             position: fixed; inset: 0; pointer-events: none; z-index: 50;
             font-family: 'Courier New', monospace; font-size: 10px;
             color: rgba(255, 255, 255, 0.4); text-transform: uppercase;
             padding: 15px; display: flex; flex-direction: column; justify-content: space-between;
         }
-
         .hud-row { display: flex; justify-content: space-between; width: 100%; }
-        
         .hud-item { letter-spacing: 1px; }
         .hud-blink { animation: hudBlink 2s infinite alternate; }
-        
         @keyframes hudBlink { 0% { opacity: 0.2; } 100% { opacity: 0.8; } }
 
-        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
+        /* ================= ГЛАВНЫЙ ЭКРАН ================= */
         #welcome-screen {
             position: fixed; inset: 0; z-index: 100;
             background: #000;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             transition: opacity 0.8s ease, visibility 0.8s;
         }
-
         #welcome-screen.hidden { opacity: 0; visibility: hidden; }
-
         .username-container { position: relative; text-align: center; }
-
         .username {
             font-family: 'Cinzel', serif; font-size: 58px; font-weight: 900;
             letter-spacing: 12px; color: #fff; text-transform: uppercase;
             position: relative; animation: textPulse 2s infinite alternate;
         }
-
         .username::before, .username::after {
             content: 'BORODA'; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: #000; overflow: hidden;
@@ -86,18 +108,7 @@
             animation: glitchAnim2 3s infinite linear alternate-reverse;
             clip-path: polygon(0 55%, 100% 55%, 100% 95%, 0 95%);
         }
-
-        .welcome-msg {
-            margin-top: 20px; font-size: 14px; letter-spacing: 4px;
-            color: #888; text-transform: uppercase; opacity: 0;
-            animation: fadeInMsg 1s forwards 1s;
-        }
-
-        @keyframes fadeInMsg { to { opacity: 1; } }
-        @keyframes textPulse {
-            0% { text-shadow: 0 0 5px #fff, 0 0 20px #555; }
-            100% { text-shadow: 0 0 20px #fff, 0 0 50px #999; }
-        }
+        @keyframes textPulse { 0% { text-shadow: 0 0 5px #fff, 0 0 20px #555; } 100% { text-shadow: 0 0 20px #fff, 0 0 50px #999; } }
         @keyframes glitchAnim1 {
             0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
             20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
@@ -115,7 +126,10 @@
             100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
 
-        /* ================= МЕНЮ И ПРОФИЛЬ ================= */
+        .welcome-msg { margin-top: 20px; font-size: 14px; letter-spacing: 4px; color: #888; text-transform: uppercase; opacity: 0; animation: fadeInMsg 1s forwards 1s; }
+        @keyframes fadeInMsg { to { opacity: 1; } }
+
+        /* ================= МЕНЮ ПРОФИЛЯ ================= */
         #main-menu {
             display: flex; flex-direction: column; gap: 20px;
             padding: 20px; width: 100%; max-width: 400px;
@@ -124,212 +138,194 @@
         }
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
-        /* БЛОК ПРОФИЛЯ */
-        .profile-block {
-            display: flex; flex-direction: column; align-items: center;
-            margin-bottom: 10px;
-        }
-
+        .profile-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
         .avatar-container {
             position: relative; width: 100px; height: 100px;
-            display: flex; justify-content: center; align-items: center;
-            cursor: pointer;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
         }
-
         .avatar-ring {
-            position: absolute; inset: -6px;
-            border-radius: 50%;
-            border: 2px solid transparent;
-            border-top-color: #fff;
-            border-bottom-color: rgba(255,255,255,0.3);
-            animation: spinRing 4s linear infinite;
-            box-shadow: 0 0 15px rgba(255,255,255,0.2);
-            transition: all 0.2s;
+            position: absolute; inset: -6px; border-radius: 50%;
+            border: 2px solid transparent; border-top-color: #fff; border-bottom-color: rgba(255,255,255,0.3);
+            animation: spinRing 4s linear infinite; box-shadow: 0 0 15px rgba(255,255,255,0.2); transition: all 0.2s;
         }
-
         @keyframes spinRing { 100% { transform: rotate(360deg); } }
-
         .avatar-img {
             width: 100%; height: 100%; border-radius: 50%;
             background: #0a0a0a; border: 2px solid #333;
-            position: relative; overflow: hidden;
-            box-shadow: 0 0 25px rgba(0,0,0,0.9);
-            display: flex; justify-content: center; align-items: center;
-            transition: all 0.2s;
+            position: relative; overflow: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.9);
+            display: flex; justify-content: center; align-items: center; transition: all 0.2s;
         }
-
-        .avatar-img svg {
-            width: 85%; height: 85%;
-            filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
-            transition: all 0.2s;
-        }
-        
+        .avatar-img svg { width: 85%; height: 85%; filter: drop-shadow(0 0 8px rgba(255,255,255,0.3)); transition: all 0.2s; }
         .avatar-img::after {
             content: ''; position: absolute; inset: 0;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
             animation: scan 3s infinite linear;
         }
-
-        /* ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ НА АВАТАРКУ */
-        .avatar-container.glitch-active .avatar-img {
-            animation: avatarShake 0.3s ease-in-out infinite;
-            border-color: #fff;
-            box-shadow: 0 0 30px rgba(255,255,255,0.8);
-        }
-        
-        .avatar-container.glitch-active .avatar-ring {
-            border-color: #fff;
-            box-shadow: 0 0 20px #fff;
-            animation: spinRing 1s linear infinite;
-        }
-
-        .avatar-container.glitch-active .eye {
-            fill: #fff !important;
-            filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px #fff);
-            animation: eyeFlash 0.2s infinite alternate;
-        }
-
+        .avatar-container.glitch-active .avatar-img { animation: avatarShake 0.3s ease-in-out infinite; border-color: #fff; box-shadow: 0 0 30px rgba(255,255,255,0.8); }
+        .avatar-container.glitch-active .avatar-ring { border-color: #fff; box-shadow: 0 0 20px #fff; animation: spinRing 1s linear infinite; }
+        .avatar-container.glitch-active .eye { fill: #fff !important; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px #fff); animation: eyeFlash 0.2s infinite alternate; }
         @keyframes avatarShake {
-            0% { transform: translate(0, 0) scale(1); }
-            25% { transform: translate(-3px, 2px) scale(1.02); }
-            50% { transform: translate(3px, -2px) scale(1.02); }
-            75% { transform: translate(-2px, -2px) scale(1.02); }
+            0% { transform: translate(0, 0) scale(1); } 25% { transform: translate(-3px, 2px) scale(1.02); }
+            50% { transform: translate(3px, -2px) scale(1.02); } 75% { transform: translate(-2px, -2px) scale(1.02); }
             100% { transform: translate(0, 0) scale(1); }
         }
+        @keyframes eyeFlash { 0% { opacity: 0.5; } 100% { opacity: 1; } }
 
-        @keyframes eyeFlash {
-            0% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        /* Статус системы */
-        .status {
-            margin-top: 15px; font-size: 11px; letter-spacing: 3px;
-            color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px;
-        }
-
-        .status-dot {
-            width: 6px; height: 6px; background: #fff; border-radius: 50%;
-            box-shadow: 0 0 8px #fff; animation: blink 1.5s infinite alternate;
-        }
-
+        .status { margin-top: 15px; font-size: 11px; letter-spacing: 3px; color: #aaa; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px #fff; animation: blink 1.5s infinite alternate; }
         @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; } }
 
-        /* ================= НЕОНОВЫЕ КНОПКИ ================= */
+        /* ================= КНОПКИ ================= */
         .neon-btn {
             position: relative; display: flex; align-items: center; justify-content: center;
-            background: #000; border: 2px solid #fff;
-            border-radius: 8px; text-decoration: none; cursor: pointer; overflow: hidden;
+            background: #000; border: 2px solid #fff; border-radius: 8px; text-decoration: none; cursor: pointer; overflow: hidden;
             box-shadow: 0 0 15px rgba(255,255,255,0.3), inset 0 0 20px rgba(255,255,255,0.1);
-            transition: all 0.2s ease;
-            animation: btnNeonPulse 2s infinite alternate;
+            transition: all 0.2s ease; animation: btnNeonPulse 2s infinite alternate;
         }
-
-        .main-btn {
-            width: 100%; height: 85px;
-            border-width: 3px;
-            box-shadow: 0 0 25px rgba(255,255,255,0.5), inset 0 0 30px rgba(255,255,255,0.2);
-        }
-        
-        .main-btn .neon-text {
-            font-size: 18px;
-            letter-spacing: 3px;
-        }
-
-        .btn-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            width: 100%;
-        }
-
-        .grid-btn {
-            width: 100%; height: 70px;
-        }
-
-        .grid-btn .neon-text {
-            font-size: 12px;
-            letter-spacing: 2px;
-            text-align: center;
-            padding: 0 5px;
-        }
+        .main-btn { width: 100%; height: 85px; border-width: 3px; box-shadow: 0 0 25px rgba(255,255,255,0.5), inset 0 0 30px rgba(255,255,255,0.2); }
+        .main-btn .neon-text { font-size: 18px; letter-spacing: 3px; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; }
+        .grid-btn { width: 100%; height: 70px; }
+        .grid-btn .neon-text { font-size: 12px; letter-spacing: 2px; text-align: center; padding: 0 5px; }
 
         @keyframes btnNeonPulse {
             0% { box-shadow: 0 0 10px rgba(255,255,255,0.2), inset 0 0 15px rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.7); }
             100% { box-shadow: 0 0 25px rgba(255,255,255,0.6), inset 0 0 25px rgba(255,255,255,0.2); border-color: #fff; }
         }
-
         .neon-btn::before {
             content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
             animation: scan 3s infinite linear; z-index: 1;
         }
-
         @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
-
-        .neon-btn:hover, .neon-btn:active {
-            box-shadow: 0 0 40px rgba(255,255,255,0.9), inset 0 0 35px rgba(255,255,255,0.5);
-            transform: scale(0.96); background: #0a0a0a;
-        }
+        .neon-btn:hover, .neon-btn:active { box-shadow: 0 0 40px rgba(255,255,255,0.9), inset 0 0 35px rgba(255,255,255,0.5); transform: scale(0.96); background: #0a0a0a; }
 
         .neon-text {
-            font-family: 'Montserrat', sans-serif; font-weight: 900;
-            color: #fff; text-transform: uppercase;
-            position: relative; display: inline-block; z-index: 10;
-            animation: textPulseBtn 2s infinite alternate;
-            line-height: 1.2;
+            font-family: 'Montserrat', sans-serif; font-weight: 900; color: #fff; text-transform: uppercase;
+            position: relative; display: inline-block; z-index: 10; animation: textPulseBtn 2s infinite alternate; line-height: 1.2;
         }
-
-        @keyframes textPulseBtn {
-            0% { text-shadow: 0 0 5px #fff, 0 0 10px #fff; }
-            100% { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff; }
-        }
-
-        .neon-text::before, .neon-text::after {
-            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: #fff;
-        }
+        @keyframes textPulseBtn { 0% { text-shadow: 0 0 5px #fff, 0 0 10px #fff; } 100% { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff; } }
+        .neon-text::before, .neon-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: #fff; }
         .neon-text::before {
-            left: 2px; text-shadow: -2px 0 rgba(255,255,255,0.7);
-            animation: glitchText1 2s infinite linear alternate-reverse;
+            left: 2px; text-shadow: -2px 0 rgba(255,255,255,0.7); animation: glitchText1 2s infinite linear alternate-reverse;
             clip-path: polygon(0 20%, 100% 20%, 100% 50%, 0 50%);
         }
         .neon-text::after {
-            left: -2px; text-shadow: 2px 0 rgba(255,255,255,0.9);
-            animation: glitchText2 3s infinite linear alternate-reverse;
+            left: -2px; text-shadow: 2px 0 rgba(255,255,255,0.9); animation: glitchText2 3s infinite linear alternate-reverse;
             clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
         }
-
         @keyframes glitchText1 {
-            0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
-            20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
-            40% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); }
-            60% { clip-path: inset(80% 0 5% 0); transform: translateX(2px); }
-            80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
-            100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
+            0% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); } 20% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
+            40% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); } 60% { clip-path: inset(80% 0 5% 0); transform: translateX(2px); }
+            80% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); } 100% { clip-path: inset(50% 0 30% 0); transform: translateX(3px); }
         }
         @keyframes glitchText2 {
-            0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); }
-            20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
-            40% { clip-path: inset(10% 0 80% 0); transform: translateX(2px); }
-            60% { clip-path: inset(50% 0 30% 0); transform: translateX(-2px); }
-            80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); }
-            100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+            0% { clip-path: inset(70% 0 10% 0); transform: translateX(3px); } 20% { clip-path: inset(30% 0 50% 0); transform: translateX(-3px); }
+            40% { clip-path: inset(10% 0 80% 0); transform: translateX(2px); } 60% { clip-path: inset(50% 0 30% 0); transform: translateX(-2px); }
+            80% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); } 100% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
         }
 
-        /* Появление кнопок */
         .main-btn { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.2s; }
         .grid-btn:nth-child(1) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.35s; }
         .grid-btn:nth-child(2) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.45s; }
         .grid-btn:nth-child(3) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.55s; }
         .grid-btn:nth-child(4) { animation: slideUp 0.6s ease forwards; opacity: 0; animation-delay: 0.65s; }
-        
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= ИГРА BLOCK BLAST ================= */
+        #game-screen {
+            position: fixed; inset: 0; z-index: 300; background: #000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; transition: opacity 0.3s;
+        }
+        #game-screen.active { display: flex; }
+        
+        .game-header {
+            width: 100%; max-width: 400px; display: flex; justify-content: space-between;
+            font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; margin-bottom: 20px;
+            text-shadow: 0 0 10px #fff;
+        }
+        
+        .game-close {
+            color: #fff; cursor: pointer; font-size: 16px; border: 1px solid #fff; padding: 5px 10px;
+            background: transparent; font-family: 'Courier New'; font-weight: bold;
+        }
+
+        .grid-container {
+            display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+            background: #111; border: 2px solid #333; padding: 5px; border-radius: 4px;
+            width: 100%; max-width: 340px; aspect-ratio: 1/1;
+        }
+
+        .cell {
+            background: #000; border: 1px solid #222; border-radius: 2px;
+            transition: 0.1s; cursor: pointer;
+        }
+        
+        /* Заполненный блок */
+        .cell.filled {
+            background: #fff; border-color: #fff;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        /* Подсветка при наведении/выборе */
+        .cell.highlight {
+            background: rgba(255,255,255,0.2); border-color: #fff;
+        }
+        .cell.invalid {
+            background: rgba(255, 0, 0, 0.2); border-color: red;
+        }
+
+        .pieces-tray {
+            display: flex; gap: 15px; margin-top: 20px;
+            height: 100px; align-items: center; justify-content: center;
+        }
+
+        .piece {
+            display: grid; gap: 2px; cursor: pointer; transition: transform 0.2s;
+            opacity: 0.7; filter: grayscale(100%);
+        }
+        
+        .piece.selected {
+            transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 10px #fff);
+        }
+        
+        .piece .block {
+            width: 15px; height: 15px; background: #fff; border-radius: 2px;
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        .game-over-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.9);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 310;
+        }
+        .game-over-overlay.active { display: flex; }
+        .game-over-text {
+            color: #fff; font-family: 'Cinzel'; font-size: 30px; font-weight: 900; letter-spacing: 5px;
+            margin-bottom: 20px; text-shadow: 0 0 20px #fff;
+        }
+        .restart-btn {
+            padding: 15px 30px; background: transparent; color: #fff; border: 2px solid #fff;
+            font-family: 'Courier New'; font-weight: bold; font-size: 16px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
 
     </style>
 </head>
 <body>
 
-    <!-- HUD (Системные данные по углам) -->
+    <!-- БОКОВОЕ МЕНЮ -->
+    <div class="menu-btn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-btn" onclick="startGame()">Играть в Block Blast</button>
+        <!-- Сюда можно добавить другие кнопки в будущем -->
+    </div>
+
+    <!-- HUD -->
     <div class="hud">
         <div class="hud-row">
             <div class="hud-item hud-blink">[SYS: ONLINE]</div>
@@ -356,8 +352,6 @@
 
     <!-- МЕНЮ -->
     <div id="main-menu">
-        
-        <!-- БЛОК ПРОФИЛЯ -->
         <div class="profile-block">
             <div class="avatar-container" id="interactive-avatar">
                 <div class="avatar-ring"></div>
@@ -366,10 +360,8 @@
                         <path d="M20,20 C20,0 80,0 80,20 L85,70 C85,90 15,90 15,70 Z" fill="#111" stroke="#444" stroke-width="2"/>
                         <path d="M25,85 L75,85 L80,110 L20,110 Z" fill="#111" stroke="#444" stroke-width="2"/>
                         <path d="M28,42 Q50,35 72,42 Q50,55 28,42 Z" fill="#000" stroke="#222" stroke-width="1"/>
-                        
                         <polygon class="eye" points="35,44 45,43 42,48 38,48" fill="#fff" opacity="0.9" />
                         <polygon class="eye" points="55,43 65,44 62,48 58,48" fill="#fff" opacity="0.9" />
-                        
                         <path d="M25,60 Q50,65 75,60" fill="none" stroke="#333" stroke-width="2"/>
                         <path d="M30,75 Q50,80 70,75" fill="none" stroke="#333" stroke-width="2"/>
                         <path d="M40,90 L40,110" fill="none" stroke="#333" stroke-width="2"/>
@@ -383,63 +375,55 @@
             </div>
         </div>
 
-        <!-- ГЛАВНАЯ КНОПКА (ЛИЧНЫЕ СООБЩЕНИЯ) -->
         <a href="https://t.me/wizaru" target="_blank" class="neon-btn main-btn">
             <span class="neon-text" data-text="DIRECT MESSAGES (LS)">DIRECT MESSAGES (LS)</span>
         </a>
 
-        <!-- СЕТКА ИЗ 4 КНОПОК -->
         <div class="btn-grid">
             <a href="https://t.me/borodacheb" target="_blank" class="neon-btn grid-btn">
                 <span class="neon-text" data-text="TELEGRAM">TELEGRAM</span>
             </a>
-
             <a href="https://www.tiktok.com/@borodacheboksary?_r=1&_t=ZT-9BsNbHAHDPK" target="_blank" class="neon-btn grid-btn">
                 <span class="neon-text" data-text="TIK TOK">TIK TOK</span>
             </a>
-
             <a href="https://t.me/borodacheb" target="_blank" class="neon-btn grid-btn">
                 <span class="neon-text" data-text="HUSS TG">HUSS TG</span>
             </a>
-
             <a href="https://m.twitch.tv/zawozsqwad/home" target="_blank" class="neon-btn grid-btn">
                 <span class="neon-text" data-text="TWITCH">TWITCH</span>
             </a>
         </div>
+    </div>
 
+    <!-- ЭКРАН ИГРЫ -->
+    <div id="game-screen">
+        <div class="game-header">
+            <div>SCORE: <span id="score">0</span></div>
+            <button class="game-close" onclick="closeGame()">[X] EXIT</button>
+        </div>
+        
+        <div class="grid-container" id="grid"></div>
+        
+        <div class="pieces-tray" id="tray"></div>
+
+        <div class="game-over-overlay" id="game-over">
+            <div class="game-over-text">GAME OVER</div>
+            <button class="restart-btn" onclick="startGame()">RESTART</button>
+        </div>
     </div>
 
     <script>
-        // === ЛОГИКА TELEGRAM И ПРИВЕТСТВИЯ ===
+        // === БАЗОВЫЕ ФУНКЦИИ ===
         let tg = null;
         if (window.Telegram && window.Telegram.WebApp) {
             tg = window.Telegram.WebApp;
-            tg.ready();
-            tg.expand();
+            tg.ready(); tg.expand();
+            tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000');
+            if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+            if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e) {} }
             
-            // === НОВЫЕ ТЕХНИЧЕСКИЕ ФИЧИ ===
-            // 1. Красим шапку и фон Телеграма в черный
-            tg.setHeaderColor('#000000');
-            tg.setBackgroundColor('#000000');
-            
-            // 2. Запрещаем свайп вниз для закрытия (чтобы не вылетали случайно)
-            if (tg.disableVerticalSwipes) {
-                tg.disableVerticalSwipes();
-            }
-            
-            // 3. Запрашиваем полноэкранный режим (доступно в новых клиентах ТГ)
-            if (tg.requestFullscreen) {
-                try {
-                    tg.requestFullscreen();
-                } catch(e) {
-                    console.log("Fullscreen not supported or blocked");
-                }
-            }
-
-            // Приветствие по имени
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                const user = tg.initDataUnsafe.user;
-                const name = user.first_name || user.username || 'GUEST';
+                const name = tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username || 'GUEST';
                 document.getElementById('tg-welcome-msg').innerText = `WELCOME, ${name.toUpperCase()}`;
             }
         }
@@ -450,99 +434,285 @@
                 document.getElementById('main-menu').classList.add('visible');
             }, 2500); 
 
-            const buttons = document.querySelectorAll('.neon-btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (tg) tg.HapticFeedback.impactOccurred('heavy');
-                });
-            });
-
-            // === HUD ЛОГИКА (Пинг и Батарея) ===
+            // HUD
             setInterval(() => {
-                const ping = Math.floor(Math.random() * 15) + 5;
-                document.getElementById('hud-ping').innerText = ping;
+                document.getElementById('hud-ping').innerText = Math.floor(Math.random() * 15) + 5;
             }, 3000);
-
             if (navigator.getBattery) {
                 navigator.getBattery().then(battery => {
-                    function updateBattery() {
-                        const level = Math.round(battery.level * 100);
-                        document.getElementById('hud-batt').innerText = level;
-                    }
-                    updateBattery();
-                    battery.addEventListener('levelchange', updateBattery);
+                    const update = () => document.getElementById('hud-batt').innerText = Math.round(battery.level * 100);
+                    update(); battery.addEventListener('levelchange', update);
                 });
-            } else {
-                document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80;
-            }
+            } else { document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80; }
 
-            // === АВАТАРКА: ЭФФЕКТ ГЛИТЧА ПРИ НАЖАТИИ ===
-            const avatar = document.getElementById('interactive-avatar');
-            avatar.addEventListener('click', () => {
+            // Аватарка
+            document.getElementById('interactive-avatar').addEventListener('click', function() {
                 if (tg) tg.HapticFeedback.impactOccurred('soft');
-                
-                avatar.classList.add('glitch-active');
-                
-                setTimeout(() => {
-                    avatar.classList.remove('glitch-active');
-                }, 600);
+                this.classList.add('glitch-active');
+                setTimeout(() => this.classList.remove('glitch-active'), 600);
+            });
+
+            // Кнопки
+            document.querySelectorAll('.neon-btn').forEach(btn => {
+                btn.addEventListener('click', () => { if (tg) tg.HapticFeedback.impactOccurred('heavy'); });
             });
         });
 
-        // === МАТРИЦА (ЦИФРОВОЙ ДОЖДЬ) ===
+        // Боковое меню
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            if (tg) tg.HapticFeedback.impactOccurred('light');
+        }
+
+        // === МАТРИЦА ===
         const canvas = document.getElementById('matrix-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
-
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
         const matrixChars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const fontSize = 16;
         let columns = width / fontSize;
         let drops = [];
-
-        function initDrops() {
-            columns = width / fontSize;
-            drops = [];
-            for (let x = 0; x < columns; x++) {
-                drops[x] = 1;
-            }
-        }
-        initDrops();
-        window.addEventListener('resize', initDrops);
-
+        function initDrops() { columns = width / fontSize; drops = []; for (let x = 0; x < columns; x++) drops[x] = 1; }
+        initDrops(); window.addEventListener('resize', initDrops);
         function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.fillStyle = '#fff';
-            ctx.font = fontSize + 'px monospace';
-
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)'; ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#fff'; ctx.font = fontSize + 'px monospace';
             for (let i = 0; i < drops.length; i++) {
                 const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
                 ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
+                if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
             }
         }
-
         let lastTime = 0;
-        function animate(time) {
-            if (time - lastTime > 50) { 
-                drawMatrix();
-                lastTime = time;
-            }
-            requestAnimationFrame(animate);
-        }
+        function animate(time) { if (time - lastTime > 50) { drawMatrix(); lastTime = time; } requestAnimationFrame(animate); }
         requestAnimationFrame(animate);
+
+        // ==========================================
+        // === ИГРА BLOCK BLAST =====================
+        // ==========================================
+        const boardSize = 8;
+        let board = [];
+        let score = 0;
+        let selectedPiece = null;
+        let availablePieces = [];
+        
+        const shapes = [
+            [[1]], // 1x1
+            [[1, 1]], // 1x2
+            [[1], [1]], // 2x1
+            [[1, 1], [1, 1]], // 2x2
+            [[1, 1, 1]], // 1x3
+            [[1], [1], [1]], // 3x1
+            [[1, 0], [1, 1]], // L-shape
+            [[0, 1], [1, 1]], // Reverse L
+            [[1, 1, 1], [0, 1, 0]], // T-shape
+            [[1, 1, 1], [1, 0, 0]] // L-long
+        ];
+
+        function startGame() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('game-screen').classList.add('active');
+            document.getElementById('game-over').classList.remove('active');
+            score = 0;
+            document.getElementById('score').innerText = score;
+            board = Array(boardSize).fill(null).map(() => Array(boardSize).fill(0));
+            generatePieces();
+            renderBoard();
+            renderTray();
+            if (tg) tg.HapticFeedback.impactOccurred('heavy');
+        }
+
+        function closeGame() {
+            document.getElementById('game-screen').classList.remove('active');
+        }
+
+        function generatePieces() {
+            availablePieces = [];
+            for (let i = 0; i < 3; i++) {
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                availablePieces.push(shape);
+            }
+        }
+
+        function renderBoard() {
+            const gridEl = document.getElementById('grid');
+            gridEl.innerHTML = '';
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (board[r][c] === 1) cell.classList.add('filled');
+                    
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.onclick = () => handleCellClick(r, c);
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderTray() {
+            const trayEl = document.getElementById('tray');
+            trayEl.innerHTML = '';
+            
+            availablePieces.forEach((shape, index) => {
+                if (!shape) return; // If piece was placed
+                
+                const pieceEl = document.createElement('div');
+                pieceEl.className = 'piece';
+                if (selectedPiece && selectedPiece.index === index) pieceEl.classList.add('selected');
+                
+                // Set grid layout for the piece
+                const rows = shape.length;
+                const cols = shape[0].length;
+                pieceEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const block = document.createElement('div');
+                        if (shape[r][c] === 1) {
+                            block.className = 'block';
+                        } else {
+                            block.style.visibility = 'hidden';
+                        }
+                        pieceEl.appendChild(block);
+                    }
+                }
+                
+                pieceEl.onclick = (e) => {
+                    e.stopPropagation();
+                    selectPiece(index);
+                };
+                trayEl.appendChild(pieceEl);
+            });
+        }
+
+        function selectPiece(index) {
+            selectedPiece = { index: index, shape: availablePieces[index] };
+            renderTray();
+            if (tg) tg.HapticFeedback.selectionChanged();
+        }
+
+        function handleCellClick(row, col) {
+            if (!selectedPiece) return;
+            
+            if (canPlacePiece(selectedPiece.shape, row, col)) {
+                placePiece(selectedPiece.shape, row, col);
+                
+                // Remove piece from tray
+                availablePieces[selectedPiece.index] = null;
+                selectedPiece = null;
+                
+                // Check lines
+                checkLines();
+                
+                // Check game over
+                checkGameOver();
+                
+                renderBoard();
+                renderTray();
+                if (tg) tg.HapticFeedback.impactOccurred('medium');
+            } else {
+                if (tg) tg.HapticFeedback.notificationOccurred('error');
+                // Flash red
+                const cells = document.querySelectorAll('.cell');
+                // Simple shake effect could go here
+            }
+        }
+
+        function canPlacePiece(shape, row, col) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        const br = row + r;
+                        const bc = col + c;
+                        if (br >= boardSize || bc >= boardSize || board[br][bc] === 1) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placePiece(shape, row, col) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        board[row + r][col + c] = 1;
+                    }
+                }
+            }
+            score += 10;
+        }
+
+        function checkLines() {
+            let linesCleared = 0;
+            // Check rows
+            for (let r = 0; r < boardSize; r++) {
+                if (board[r].every(cell => cell === 1)) {
+                    board[r].fill(0);
+                    linesCleared++;
+                }
+            }
+            // Check cols
+            for (let c = 0; c < boardSize; c++) {
+                let full = true;
+                for (let r = 0; r < boardSize; r++) {
+                    if (board[r][c] === 0) { full = false; break; }
+                }
+                if (full) {
+                    for (let r = 0; r < boardSize; r++) board[r][c] = 0;
+                    linesCleared++;
+                }
+            }
+            if (linesCleared > 0) {
+                score += linesCleared * 100;
+                if (tg) tg.HapticFeedback.notificationOccurred('success');
+            }
+            document.getElementById('score').innerText = score;
+        }
+
+        function checkGameOver() {
+            // Check if any available piece can fit anywhere
+            let canPlay = false;
+            
+            for (let i = 0; i < availablePieces.length; i++) {
+                if (!availablePieces[i]) continue;
+                const shape = availablePieces[i];
+                
+                for (let r = 0; r < boardSize; r++) {
+                    for (let c = 0; c < boardSize; c++) {
+                        if (canPlacePiece(shape, r, c)) {
+                            canPlay = true;
+                            break;
+                        }
+                    }
+                    if (canPlay) break;
+                }
+                if (canPlay) break;
+            }
+            
+            if (!canPlay) {
+                // Regenerate pieces if all placed but board is empty (bug prevention)
+                const allNull = availablePieces.every(p => p === null);
+                if (allNull) {
+                    generatePieces();
+                    renderTray();
+                } else {
+                    document.getElementById('game-over').classList.add('active');
+                }
+            } else if (availablePieces.every(p => p === null)) {
+                // Player placed all 3 pieces, give new ones
+                generatePieces();
+                renderTray();
+            }
+        }
+
     </script>
 </body>
 </html>
