@@ -19,7 +19,7 @@
             margin: 0; padding: 0; 
             overflow: hidden; 
             user-select: none;
-            overscroll-behavior: none; /* Запрет оттягивания страницы (bounce) */
+            overscroll-behavior: none; 
             height: 100dvh; 
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
@@ -138,7 +138,7 @@
             background: rgba(0, 0, 0, 0.7); 
             backdrop-filter: blur(5px); 
             display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; 
-            touch-action: none; /* Отключает любые жесты браузера внутри игры */
+            touch-action: none; 
         }
         #game-screen.active { display: flex; }
         
@@ -334,10 +334,7 @@
             tg.setHeaderColor('#000000'); 
             tg.setBackgroundColor('#000000');
             
-            // Блокируем свайпы (вертикальные)
             if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-            
-            // ДОБАВЛЕНО: Защита от случайного закрытия свайпом влево/вправо
             if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
             
             if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e) {} }
@@ -349,7 +346,7 @@
             }
         }
 
-        // ДОБАВЛЕНО: Блокировка горизонтальных свайпов для всего документа (iOS Safari)
+        // Блокировка горизонтальных свайпов
         let touchStartX = 0;
         let touchStartY = 0;
         document.addEventListener('touchstart', e => {
@@ -363,9 +360,8 @@
             const diffX = Math.abs(touchX - touchStartX);
             const diffY = Math.abs(touchY - touchStartY);
             
-            // Если движение больше по горизонтали (свайп влево/вправо) и мы не тащим кубик
             if (diffX > diffY && !draggedPieceInfo) {
-                e.preventDefault(); // Блокируем системный жест "назад"
+                e.preventDefault(); 
             }
         }, { passive: false });
 
@@ -590,7 +586,6 @@
             isAnimating = false;
             updateScoreUI();
 
-            // Начисляем +1 игру в БД
             if (currentUser) {
                 const newGames = (currentUserData.games || 0) + 1;
                 await supabaseClient.from('bb_users').update({ games: newGames }).eq('username', currentUser);
@@ -611,10 +606,15 @@
             saveGameStats(); 
         }
 
+        // --- ИЗМЕНЕНИЕ 1: БОЛЬШЕ МУСОРА В НАЧАЛЕ ---
         function generateInitialBoard() {
-            for (let i = 0; i < 3; i++) {
+            // Генерируем от 6 до 9 случайных фигур для старта
+            let piecesToPlace = 6 + Math.floor(Math.random() * 4); 
+            
+            for (let i = 0; i < piecesToPlace; i++) {
                 let placed = false, attempts = 0;
-                while (!placed && attempts < 50) {
+                // Увеличили попытки до 100, чтобы точно забить поле
+                while (!placed && attempts < 100) { 
                     const shape = shapes[Math.floor(Math.random() * shapes.length)];
                     const r = Math.floor(Math.random() * (boardSize - shape.length));
                     const c = Math.floor(Math.random() * (boardSize - shape[0].length));
@@ -631,12 +631,14 @@
             }
         }
 
+        // --- ИЗМЕНЕНИЕ 2: УМНАЯ СИСТЕМА ВЫДАЧИ ---
         function generatePieces() {
             let pool = [...shapes];
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
             }
+            
             let selected = [];
             for (let i = 0; i < pool.length && selected.length < 3; i++) {
                 const shapeStr = JSON.stringify(pool[i]);
@@ -644,7 +646,32 @@
                     selected.push(pool[i]);
                 }
             }
+
+            // УМНАЯ ПРОВЕРКА: Если ни одна из 3 фигур не влезает на поле, 
+            // принудительно заменяем одну на 1x1 (спасательный круг)
+            let hasValidMove = false;
+            for (let i = 0; i < selected.length; i++) {
+                if (canPlaceAnywhere(selected[i], board)) {
+                    hasValidMove = true;
+                    break;
+                }
+            }
+
+            if (!hasValidMove) {
+                selected[0] = [[1]]; // Оставляем шанс на спасение
+            }
+
             availablePieces = selected.map(shape => ({ shape, placed: false }));
+        }
+
+        // Вспомогательная функция для умной выдачи
+        function canPlaceAnywhere(shape, b) {
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (canPlacePieceOnBoard(shape, r, c, b)) return true;
+                }
+            }
+            return false;
         }
 
         function canPlacePieceOnBoard(shape, row, col, b) {
@@ -695,7 +722,6 @@
             });
         }
 
-        // DRAG & DROP (Ускоренный)
         function startDrag(e, index, pieceEl, shape) {
             if (isAnimating) return;
             e.preventDefault();
