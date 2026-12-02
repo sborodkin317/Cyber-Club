@@ -73,66 +73,6 @@
         #main-menu { display: flex; flex-direction: column; gap: 20px; padding: 20px; width: 100%; max-width: 400px; z-index: 10; opacity: 0; transition: opacity 1s ease, transform 1s ease; transform: translateY(20px); }
         #main-menu.visible { opacity: 1; transform: translateY(0); }
 
-        /* ================= БОЛЬШОЙ ОНЛАЙН-СЧЁТЧИК ================= */
-        .online-big {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 18px 20px;
-            margin-bottom: 15px;
-            border: 2px solid rgba(0, 255, 136, 0.5);
-            border-radius: 8px;
-            background: rgba(0, 255, 136, 0.03);
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.15), inset 0 0 25px rgba(0, 255, 136, 0.05);
-            position: relative;
-            overflow: hidden;
-            animation: onlinePulse 3s infinite alternate;
-        }
-        .online-big::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.08), transparent);
-            animation: scan 3s infinite linear;
-        }
-        @keyframes onlinePulse {
-            0% { border-color: rgba(0, 255, 136, 0.4); box-shadow: 0 0 20px rgba(0, 255, 136, 0.15), inset 0 0 20px rgba(0, 255, 136, 0.05); }
-            100% { border-color: rgba(0, 255, 136, 0.9); box-shadow: 0 0 35px rgba(0, 255, 136, 0.35), inset 0 0 30px rgba(0, 255, 136, 0.1); }
-        }
-        .online-label {
-            font-family: 'Courier New', monospace;
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 4px;
-            color: #00ff88;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-        .online-label .live-dot {
-            width: 8px; height: 8px;
-            background: #00ff88;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
-            animation: liveBlink 1s infinite alternate;
-        }
-        @keyframes liveBlink { 0% { opacity: 0.3; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.1); } }
-        .online-number {
-            font-family: 'Cinzel', serif;
-            font-size: 64px;
-            font-weight: 900;
-            line-height: 1;
-            color: #fff;
-            letter-spacing: 2px;
-            text-shadow: 0 0 15px #00ff88, 0 0 30px #00ff88, 0 0 50px rgba(0, 255, 136, 0.5);
-            font-variant-numeric: tabular-nums;
-        }
-
         .profile-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
         .avatar-container { position: relative; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .avatar-ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: #fff; border-bottom-color: rgba(255,255,255,0.3); animation: spinRing 4s linear infinite; box-shadow: 0 0 15px rgba(255,255,255,0.2); transition: all 0.2s; }
@@ -228,6 +168,77 @@
         .final-score { color: #aaa; font-family: 'Courier New'; margin-bottom: 30px; font-size: 20px;}
         .restart-btn { padding: 15px 30px; background: transparent; color: #fff; border: 2px solid #fff; font-family: 'Courier New'; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 0 15px rgba(255,255,255,0.3); margin-bottom: 15px; }
 
+        /* ================= МИНИ ОНЛАЙН-СЧЁТЧИК (на экране игры) ================= */
+        .online-mini {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            width: 122px;
+            height: 64px;
+            background: #000;
+            border: 1.5px solid #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(255,255,255,0.45), inset 0 0 15px rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 305;
+        }
+        #online-matrix {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.55;
+        }
+        .online-mini-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.4) 100%);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+        .online-mini-label {
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-shadow: 0 0 6px rgba(255,255,255,0.7);
+        }
+        .online-mini-dot {
+            width: 5px;
+            height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff, 0 0 15px #fff;
+            animation: liveBlink 1s infinite alternate;
+        }
+        @keyframes liveBlink {
+            0% { opacity: 0.35; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        .online-mini-number {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            font-weight: 900;
+            line-height: 1;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 8px #fff, 0 0 18px #fff, 0 0 30px rgba(255,255,255,0.6);
+            font-variant-numeric: tabular-nums;
+        }
+
         #leaderboard-screen { position: fixed; inset: 0; z-index: 400; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
         #leaderboard-screen.active { display: flex; }
         .lb-title { font-family: 'Cinzel'; font-size: 28px; color: #fff; margin-bottom: 30px; text-shadow: 0 0 15px #fff; letter-spacing: 3px; }
@@ -268,11 +279,6 @@
     </div>
 
     <div id="main-menu">
-        <div class="online-big">
-            <div class="online-label"><div class="live-dot"></div> ONLINE NOW</div>
-            <div class="online-number" id="online-count">0</div>
-        </div>
-
         <div class="profile-block">
             <div class="avatar-container" id="interactive-avatar">
                 <div class="avatar-ring"></div>
@@ -351,6 +357,15 @@
             <div class="final-score">FINAL SCORE: <span id="final-score-val">0</span></div>
             <button class="restart-btn" onclick="startGame()">RESTART</button>
             <button class="restart-btn" onclick="showLeaderboard()" style="border-color: #888; color: #888;">LEADERBOARD</button>
+        </div>
+
+        <!-- МИНИ ОНЛАЙН-СЧЁТЧИК -->
+        <div class="online-mini">
+            <canvas id="online-matrix"></canvas>
+            <div class="online-mini-content">
+                <div class="online-mini-label"><div class="online-mini-dot"></div> ONLINE</div>
+                <div class="online-mini-number" id="online-count">0</div>
+            </div>
         </div>
     </div>
 
@@ -447,12 +462,37 @@
 
         function updateOnlineUI() {
             const el = document.getElementById('online-count');
-            if (el) {
-                el.innerText = onlineCount;
-                el.style.animation = 'none';
-                void el.offsetWidth;
-                el.style.animation = 'onlineNumberPop 0.3s ease-out';
-            }
+            if (el) el.innerText = onlineCount;
+        }
+
+        // === МИНИ-МАТРИЦА ВНУТРИ ОНЛАЙН-СЧЁТЧИКА ===
+        function startOnlineMatrix() {
+            const c = document.getElementById('online-matrix');
+            if (!c) return;
+            const mctx = c.getContext('2d');
+            const rect = c.getBoundingClientRect();
+            c.width = 122;
+            c.height = 64;
+
+            const fontSize = 9;
+            const cols = Math.floor(c.width / fontSize);
+            const drops = [];
+            for (let i = 0; i < cols; i++) drops[i] = Math.random() * -30;
+
+            const chars = '0123456789';
+
+            setInterval(() => {
+                mctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                mctx.fillRect(0, 0, c.width, c.height);
+                mctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                mctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                    mctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > c.height && Math.random() > 0.96) drops[i] = 0;
+                    drops[i]++;
+                }
+            }, 55);
         }
 
         function updateSidebarUser() {
@@ -501,6 +541,7 @@
             });
 
             initOnlineCounter();
+            startOnlineMatrix();
         });
 
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); if (tg) tg.HapticFeedback.impactOccurred('light'); }
@@ -1010,14 +1051,6 @@
         function isBoardEmpty() {
             for (let r = 0; r < boardSize; r++) for (let c = 0; c < boardSize; c++) if (board[r][c] === 1) return false;
             return true;
-        }
-
-        function showFloatingScore(points, lines) {
-            const scoreEl = document.createElement('div'); scoreEl.className = 'floating-score';
-            scoreEl.style.left = '50%'; scoreEl.style.top = '40%';
-            scoreEl.innerText = `+${points}` + (lines > 1 ? ` (${lines}x)` : '');
-            document.getElementById('game-screen').appendChild(scoreEl);
-            setTimeout(() => { if (scoreEl.parentNode) scoreEl.parentNode.removeChild(scoreEl); }, 1000);
         }
 
         function showComboText(comboLevel, linesJustCleared) {
