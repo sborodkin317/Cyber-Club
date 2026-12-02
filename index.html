@@ -113,11 +113,37 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .floating-score{position:absolute;color:#fff;font-family:'Courier New',monospace;font-weight:900;font-size:22px;text-shadow:0 0 15px #fff,0 0 30px #fff;pointer-events:none;animation:floatUp 1s ease-out forwards;z-index:20;white-space:nowrap;transform:translate(-50%,-50%)}
 @keyframes floatUp{0%{transform:translate(-50%,-50%) scale(.8);opacity:1}100%{transform:translate(-50%,-150%) scale(1.2);opacity:0}}
 .pieces-tray{display:flex;gap:20px;margin-top:25px;height:140px;align-items:center;justify-content:center;width:100%;max-width:440px;position:relative;z-index:10}
-.piece{display:grid;gap:3px;cursor:grab;touch-action:none;padding:15px;margin:-15px;z-index:10}
+.piece{display:grid;gap:2px;cursor:grab;touch-action:none;padding:15px;margin:-15px;z-index:10}
 .piece.hidden-piece{opacity:0;pointer-events:none}
-.piece .block{width:32px;height:32px;background:#fff;border-radius:4px;box-shadow:0 0 10px rgba(255,255,255,.6),inset 0 0 5px rgba(0,0,0,.3);pointer-events:none}
-.dragging-piece{position:fixed;top:0;left:0;z-index:999;pointer-events:none;display:grid;gap:3px;will-change:transform;transform-origin:center center;transition:none!important;filter:drop-shadow(0 20px 25px rgba(0,0,0,.9)) drop-shadow(0 0 20px rgba(255,255,255,.5))}
-.dragging-piece .block{width:32px;height:32px;background:#fff;border-radius:4px;box-shadow:inset 0 0 5px #000,0 0 15px rgba(255,255,255,.9)}
+
+/* ИСПРАВЛЕННЫЙ CSS ДЛЯ БЛОКОВ */
+.piece .block {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(255,255,255,.6), inset 0 0 5px rgba(0,0,0,.3);
+    pointer-events: none;
+}
+
+.dragging-piece {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    pointer-events: none;
+    display: grid;
+    will-change: transform;
+    transform-origin: top left;
+    transition: none!important;
+    filter: drop-shadow(0 20px 25px rgba(0,0,0,.9)) drop-shadow(0 0 20px rgba(255,255,255,.5));
+}
+
+.dragging-piece .block {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: inset 0 0 5px #000, 0 0 15px rgba(255,255,255,.9);
+}
+/* КОНЕЦ ИСПРАВЛЕННОГО CSS */
+
 .game-over-overlay{position:absolute;inset:0;background:rgba(0,0,0,.95);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:310;border-radius:4px}
 .game-over-overlay.active{display:flex}
 .game-over-text{color:#fff;font-family:'Cinzel';font-size:32px;font-weight:900;letter-spacing:5px;margin-bottom:10px;text-shadow:0 0 20px #fff}
@@ -860,7 +886,7 @@ function canPlaceAllSequentially(pieces,startBoard){
 function canPlacePieceOnBoard(shape,row,col,b){
   for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++)if(shape[r][c]===1){
     const br=row+r,bc=col+c;
-    if(br>=boardSize||bc>=boardSize||b[br][bc]===1)return false;
+    if(br<0||bc<0||br>=boardSize||bc>=boardSize||b[br][bc]===1)return false; 
   }
   return true;
 }
@@ -875,15 +901,28 @@ function renderBoard(){
   }
 }
 
+// ИСПРАВЛЕННЫЙ RENDER TRAY
 function renderTray(){
   const trayEl=document.getElementById('tray');trayEl.innerHTML='';
+  const grid = document.getElementById('grid');
+  const sampleCell = grid.querySelector('.cell');
+  
+  const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
+  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 20;
+  const scale = Math.min(1, maxPieceWidth / (4 * cellWidth + 6));
+  
   availablePieces.forEach((pieceObj,index)=>{
     if(pieceObj.placed)return;
     const pieceEl=document.createElement('div');pieceEl.className='piece';
     const shape=pieceObj.shape;
-    pieceEl.style.gridTemplateColumns=`repeat(${shape[0].length}, 1fr)`;
+    
+    pieceEl.style.gridTemplateColumns=`repeat(${shape[0].length}, ${cellWidth * scale}px)`;
+    pieceEl.style.gap = '2px';
+    
     for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++){
       const block=document.createElement('div');
+      block.style.width = `${cellWidth * scale}px`;
+      block.style.height = `${cellWidth * scale}px`;
       if(shape[r][c]===1)block.className='block';
       else block.style.visibility='hidden';
       pieceEl.appendChild(block);
@@ -893,40 +932,78 @@ function renderTray(){
   });
 }
 
+// ИСПРАВЛЕННЫЙ START DRAG
 function startDrag(e,index,pieceEl,shape){
-  if(isAnimating)return;e.preventDefault();
+  if(isAnimating || draggedPieceInfo)return;
+  e.preventDefault();
   if(tg)tg.HapticFeedback.selectionChanged();
   lastTargetRow=-1;lastTargetCol=-1;
-  const rect=pieceEl.getBoundingClientRect();
-  let fbr=-1,fbc=-1;
-  for(let r=0;r<shape.length;r++){for(let c=0;c<shape[0].length;c++){if(shape[r][c]===1){fbr=r;fbc=c;break;}}if(fbr!==-1)break;}
-  const grid=document.getElementById('grid');
-  const gridRect=grid.getBoundingClientRect();
-  const contentWidth=gridRect.width-12;
-  const cellWidth=(contentWidth-2*(boardSize-1))/boardSize;
-  draggedPieceInfo={index,shape,el:pieceEl,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,firstBlockRow:fbr,firstBlockCol:fbc,gridRect,cellWidth,step:cellWidth+2,contentWidth};
-  dragGhostEl=document.createElement('div');dragGhostEl.className='dragging-piece';
-  dragGhostEl.style.gridTemplateColumns=`repeat(${shape[0].length}, 1fr)`;
-  for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++){
-    const block=document.createElement('div');
-    if(shape[r][c]===1)block.className='block';
-    else block.style.visibility='hidden';
-    dragGhostEl.appendChild(block);
+  
+  let fbr=-1, fbc=-1;
+  let firstBlockEl = null;
+  for(let r=0;r<shape.length;r++){
+    for(let c=0;c<shape[0].length;c++){
+      if(shape[r][c]===1){
+        fbr=r; fbc=c;
+        firstBlockEl = pieceEl.children[r * shape[0].length + c];
+        break;
+      }
+    }
+    if(fbr !== -1) break;
   }
+  if(!firstBlockEl) return;
+  
+  const blockRect = firstBlockEl.getBoundingClientRect();
+  const grid = document.getElementById('grid');
+  const sampleCell = grid.querySelector('.cell');
+  const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
+  
+  const scale = blockRect.width / cellWidth;
+  const offsetX = (e.clientX - blockRect.left) / scale;
+  const offsetY = (e.clientY - blockRect.top) / scale;
+  
+  const gridRect = grid.getBoundingClientRect();
+  const gap = 2;
+  const step = cellWidth + gap;
+  const contentWidth = gridRect.width - 12;
+  
+  draggedPieceInfo = {
+    index, shape, el: pieceEl, offsetX, offsetY, firstBlockRow: fbr, firstBlockCol: fbc, 
+    gridRect, cellWidth, step, contentWidth
+  };
+  
+  dragGhostEl = document.createElement('div');
+  dragGhostEl.className = 'dragging-piece';
+  dragGhostEl.style.gridTemplateColumns = `repeat(${shape[0].length}, ${cellWidth}px)`;
+  dragGhostEl.style.gap = `${gap}px`;
+  
+  for(let r=0;r<shape.length;r++){
+    for(let c=0;c<shape[0].length;c++){
+      const block = document.createElement('div');
+      block.style.width = `${cellWidth}px`;
+      block.style.height = `${cellWidth}px`;
+      if(shape[r][c]===1) block.className = 'block';
+      else block.style.visibility = 'hidden';
+      dragGhostEl.appendChild(block);
+    }
+  }
+  
   pieceEl.classList.add('hidden-piece');
   document.body.appendChild(dragGhostEl);
-  updateGhostPosition(e.clientX,e.clientY);
-  document.addEventListener('pointermove',onDragMove,{passive:false});
-  document.addEventListener('pointerup',onDragEnd);
-  document.addEventListener('pointercancel',onDragEnd);
+  
+  updateGhostPosition(e.clientX, e.clientY);
+  document.addEventListener('pointermove', onDragMove, {passive:false});
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragEnd);
 }
 
+// ИСПРАВЛЕННЫЙ UPDATE GHOST POSITION
 function updateGhostPosition(x,y){
-  if(!dragGhostEl)return;
+  if(!dragGhostEl || !draggedPieceInfo)return;
   const ghostX=x-draggedPieceInfo.offsetX;
   const ghostY=y-draggedPieceInfo.offsetY;
   ghostPos.x=ghostX;ghostPos.y=ghostY;
-  dragGhostEl.style.transform=`translate3d(${ghostX}px, ${ghostY}px, 0) scale(1.15)`;
+  dragGhostEl.style.transform=`translate3d(${ghostX}px, ${ghostY}px, 0)`;
 }
 
 let dragRafId=null;
@@ -937,20 +1014,29 @@ function onDragMove(e){
   if(!dragRafId){dragRafId=requestAnimationFrame(()=>{highlightPlacement();dragRafId=null;});}
 }
 
+// ИСПРАВЛЕННЫЙ GET TARGET CELL
 function getTargetCell(){
   if(!draggedPieceInfo)return null;
   const info=draggedPieceInfo;
   const blockSize=info.cellWidth;
   const step=info.step;
-  const cx=ghostPos.x+info.firstBlockCol*step+blockSize/2;
-  const cy=ghostPos.y+info.firstBlockRow*step+blockSize/2;
-  const rx=cx-info.gridRect.left-6;
-  const ry=cy-info.gridRect.top-6;
-  if(rx<0||ry<0||rx>=info.contentWidth+10||ry>=info.contentWidth+10)return null;
-  const col=Math.floor(rx/step);
-  const row=Math.floor(ry/step);
-  if(row<0||row>=boardSize||col<0||col>=boardSize)return null;
-  return{row,col};
+  
+  const cx = ghostPos.x + info.firstBlockCol * step + blockSize/2;
+  const cy = ghostPos.y + info.firstBlockRow * step + blockSize/2;
+  
+  const gridStartX = info.gridRect.left + 6;
+  const gridStartY = info.gridRect.top + 6;
+  
+  const rx = cx - gridStartX;
+  const ry = cy - gridStartY;
+  
+  if(rx < 0 || ry < 0 || rx >= info.contentWidth || ry >= info.contentWidth) return null;
+  
+  const col = Math.floor(rx / step);
+  const row = Math.floor(ry / step);
+  
+  if(row < 0 || row >= boardSize || col < 0 || col >= boardSize) return null;
+  return {row, col};
 }
 
 function highlightPlacement(){
@@ -973,30 +1059,46 @@ function highlightPlacement(){
 
 function clearHighlights(){highlightedCells.forEach(cell=>cell.classList.remove('valid-placement','invalid-placement'));highlightedCells=[];}
 
+// ИСПРАВЛЕННЫЙ ON DRAG END
 function onDragEnd(e){
-  if(!draggedPieceInfo)return;
-  const target=getTargetCell();
-  let placed=false;
+  if(!draggedPieceInfo) return;
+  
+  const target = getTargetCell();
+  let placed = false;
+  
   if(target){
-    const shape=draggedPieceInfo.shape;
-    const startRow=target.row-draggedPieceInfo.firstBlockRow;
-    const startCol=target.col-draggedPieceInfo.firstBlockCol;
-    if(startRow>=0&&startCol>=0&&startRow+shape.length<=boardSize&&startCol+shape[0].length<=boardSize){
-      if(canPlacePieceOnBoard(shape,startRow,startCol,board)){
-        placePiece(shape,startRow,startCol);
-        availablePieces[draggedPieceInfo.index].placed=true;
-        placed=true;
+    const shape = draggedPieceInfo.shape;
+    const startRow = target.row - draggedPieceInfo.firstBlockRow;
+    const startCol = target.col - draggedPieceInfo.firstBlockCol;
+    
+    if(startRow >= 0 && startCol >= 0 && startRow + shape.length <= boardSize && startCol + shape[0].length <= boardSize){
+      if(canPlacePieceOnBoard(shape, startRow, startCol, board)){
+        placePiece(shape, startRow, startCol);
+        availablePieces[draggedPieceInfo.index].placed = true;
+        placed = true;
       }
     }
   }
+  
   clearHighlights();
-  if(dragGhostEl){document.body.removeChild(dragGhostEl);dragGhostEl=null;}
-  if(!placed){draggedPieceInfo.el.classList.remove('hidden-piece');}
-  else{if(tg)tg.HapticFeedback.impactOccurred('medium');checkLinesAndAnimate();}
-  draggedPieceInfo=null;
-  document.removeEventListener('pointermove',onDragMove);
-  document.removeEventListener('pointerup',onDragEnd);
-  document.removeEventListener('pointercancel',onDragEnd);
+  if(dragGhostEl && dragGhostEl.parentNode){
+    dragGhostEl.parentNode.removeChild(dragGhostEl);
+  }
+  dragGhostEl = null;
+  
+  if(draggedPieceInfo && draggedPieceInfo.el){
+    draggedPieceInfo.el.classList.remove('hidden-piece');
+  }
+  draggedPieceInfo = null;
+  
+  document.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  window.removeEventListener('pointercancel', onDragEnd);
+  
+  if(placed){
+    if(tg) tg.HapticFeedback.impactOccurred('medium');
+    checkLinesAndAnimate();
+  }
 }
 
 function placePiece(shape,row,col){
