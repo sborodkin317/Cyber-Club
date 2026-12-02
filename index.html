@@ -382,7 +382,7 @@
             }
         }
 
-        // === АВТО-ЗАГРУЗКА ПРИ СТАРТЕ (ИСПРАВЛЕНИЕ БАГА) ===
+        // === АВТО-ЗАГРУЗКА ПРИ СТАРТЕ ===
         async function loadUserData() {
             if (!currentUser) {
                 updateSidebarUser();
@@ -392,14 +392,11 @@
             if (data && !error) {
                 currentUserData = data;
             } else {
-                // Если база не нашла пользователя, сбрасываем сессию
                 currentUser = null;
                 localStorage.removeItem('bb_current_user');
             }
             updateSidebarUser();
         }
-        
-        // Запускаем загрузку сразу
         loadUserData();
 
         // === МАТРИЦА И UI ===
@@ -559,7 +556,6 @@
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('profile-screen').classList.add('active');
 
-            // Если данных нет (не успели загрузиться), подгружаем прямо сейчас
             if (!currentUserData) {
                 const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
                 if (!error && data) currentUserData = data;
@@ -608,7 +604,6 @@
             isAnimating = false;
             updateScoreUI();
 
-            // Защита: если данных нет, подгружаем перед игрой
             if (currentUser && !currentUserData) {
                 const { data } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
                 if (data) currentUserData = data;
@@ -655,43 +650,81 @@
             }
         }
 
+        // === НОВАЯ УМНАЯ ГЕНЕРАЦИЯ КУБИКОВ ===
         function generatePieces() {
-            let pool = [...shapes];
-            for (let i = pool.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [pool[i], pool[j]] = [pool[j], pool[i]];
-            }
-            
-            let selected = [];
-            for (let i = 0; i < pool.length && selected.length < 3; i++) {
-                const shapeStr = JSON.stringify(pool[i]);
-                if (!selected.some(s => JSON.stringify(s) === shapeStr)) {
-                    selected.push(pool[i]);
+            // Пытаемся найти комбинацию из 3 фигур, которую МОЖНО ПОСТАВИТЬ ЦЕЛИКОМ
+            for (let attempt = 0; attempt < 100; attempt++) {
+                let pool = [...shapes];
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                
+                let selected = [];
+                for (let i = 0; i < pool.length && selected.length < 3; i++) {
+                    const shapeStr = JSON.stringify(pool[i]);
+                    if (!selected.some(s => JSON.stringify(s) === shapeStr)) {
+                        selected.push(pool[i]);
+                    }
+                }
+
+                // Симуляция: проверяем, все ли 3 кубика можно поставить
+                if (canPlaceAllSequentially(selected, board)) {
+                    availablePieces = selected.map(shape => ({ shape, placed: false }));
+                    return;
                 }
             }
 
-            let hasValidMove = false;
-            for (let i = 0; i < selected.length; i++) {
-                if (canPlaceAnywhere(selected[i], board)) {
-                    hasValidMove = true;
-                    break;
-                }
-            }
-
-            if (!hasValidMove) {
-                selected[0] = [[1]]; 
-            }
-
-            availablePieces = selected.map(shape => ({ shape, placed: false }));
+            // Если поле настолько забито, что даже алгоритм не нашел места под 3 фигуры,
+            // даем 3 маленькие фигуры как "спасательный круг"
+            availablePieces = [
+                { shape: [[1]], placed: false },
+                { shape: [[1, 1]], placed: false },
+                { shape: [[1], [1]], placed: false }
+            ];
         }
 
-        function canPlaceAnywhere(shape, b) {
-            for (let r = 0; r < boardSize; r++) {
-                for (let c = 0; c < boardSize; c++) {
-                    if (canPlacePieceOnBoard(shape, r, c, b)) return true;
+        // Алгоритм симуляции (Backtracking) — проверяет, можно ли поставить все 3 кубика
+        function canPlaceAllSequentially(pieces, startBoard) {
+            let simBoard = startBoard.map(row => [...row]);
+            
+            function backtrack(pieceIndex) {
+                if (pieceIndex === pieces.length) return true; // Все кубики поставлены!
+                let shape = pieces[pieceIndex];
+                
+                let validMoves = [];
+                for (let r = 0; r < boardSize; r++) {
+                    for (let c = 0; c < boardSize; c++) {
+                        if (canPlacePieceOnBoard(shape, r, c, simBoard)) {
+                            validMoves.push({r, c});
+                        }
+                    }
                 }
+                
+                // Перемешиваем варианты, чтобы не всегда ставить в левый верхний угол
+                validMoves.sort(() => Math.random() - 0.5);
+                
+                for (let move of validMoves) {
+                    // Ставим
+                    for (let sr = 0; sr < shape.length; sr++) {
+                        for (let sc = 0; sc < shape[0].length; sc++) {
+                            if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 1;
+                        }
+                    }
+                    
+                    if (backtrack(pieceIndex + 1)) return true; // Пробуем следующий
+                    
+                    // Откатываем назад (backtrack)
+                    for (let sr = 0; sr < shape.length; sr++) {
+                        for (let sc = 0; sc < shape[0].length; sc++) {
+                            if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 0;
+                        }
+                    }
+                }
+                return false;
             }
-            return false;
+            
+            return backtrack(0);
         }
 
         function canPlacePieceOnBoard(shape, row, col, b) {
@@ -770,10 +803,12 @@
             document.addEventListener('pointerup', onDragEnd);
         }
 
+        // === ИЗМЕНЕНИЕ: КУБИК ВЫШЕ ПАЛЬЦА ===
         function updateGhostPosition(x, y) {
             if (!dragGhostEl) return;
             const ghostX = x - draggedPieceInfo.offsetX;
-            const ghostY = y - draggedPieceInfo.offsetY - 10; 
+            // Смещение -60px, чтобы кубик был выше пальца и не перекрывался им
+            const ghostY = y - draggedPieceInfo.offsetY - 60; 
             dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
         }
 
