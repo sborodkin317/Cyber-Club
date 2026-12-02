@@ -134,7 +134,7 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 #leaderboard-screen.active{display:flex}
 .lb-title{font-family:'Cinzel',serif;font-size:32px;color:#fff;margin-bottom:20px;text-shadow:0 0 10px #fff,0 0 20px #fff,0 0 40px #fff;letter-spacing:4px;text-transform:uppercase}
 .lb-tabs{display:flex;gap:10px;margin-bottom:15px;width:100%;max-width:380px}
-.lb-tab{flex:1;padding:12px;text-align:center;font-family:'Courier New',monospace;font-size:13px;letter-spacing:2px;font-weight:bold;color:#666;background:#050505;border:2px solid #333;border-radius:8px;cursor:pointer;transition:.2s;text-transform:uppercase}
+.lb-tab{flex:1;padding:10px 5px;text-align:center;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;font-weight:bold;color:#666;background:#050505;border:2px solid #333;border-radius:8px;cursor:pointer;transition:.2s;text-transform:uppercase}
 .lb-tab.active{color:#fff;border-color:#fff;box-shadow:0 0 15px rgba(255,255,255,.5);text-shadow:0 0 10px #fff}
 .lb-subtitle{font-family:'Courier New',monospace;font-size:11px;color:#888;letter-spacing:2px;text-align:center;margin-bottom:15px;text-transform:uppercase}
 .lb-empty{text-align:center;color:#666;padding:30px 20px;font-family:'Courier New',monospace;font-size:13px;letter-spacing:1px}
@@ -400,6 +400,7 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 <div class="lb-tabs">
 <div class="lb-tab active" id="lb-tab-today" onclick="switchLeaderboardTab('today')">СЕГОДНЯ</div>
 <div class="lb-tab" id="lb-tab-yesterday" onclick="switchLeaderboardTab('yesterday')">ВЧЕРА</div>
+<div class="lb-tab" id="lb-tab-alltime" onclick="switchLeaderboardTab('alltime')">ВСЕ ВРЕМЯ</div>
 </div>
 <div class="lb-subtitle" id="lb-subtitle">ОБНУЛЕНИЕ В 00:00</div>
 <div class="lb-list" id="lb-list-container">
@@ -1183,9 +1184,12 @@ async function showLeaderboard(){
   document.getElementById('quests-screen').classList.remove('active');
   document.getElementById('leaderboard-screen').classList.add('active');
   stopGameMatrix();
+  
   currentLeaderboardTab='today';
   document.getElementById('lb-tab-today').classList.add('active');
   document.getElementById('lb-tab-yesterday').classList.remove('active');
+  document.getElementById('lb-tab-alltime').classList.remove('active');
+  
   await loadLeaderboardData('today');
   if(tg)tg.HapticFeedback.impactOccurred('light');
 }
@@ -1195,6 +1199,8 @@ function switchLeaderboardTab(tab){
   currentLeaderboardTab=tab;
   document.getElementById('lb-tab-today').classList.toggle('active',tab==='today');
   document.getElementById('lb-tab-yesterday').classList.toggle('active',tab==='yesterday');
+  document.getElementById('lb-tab-alltime').classList.toggle('active',tab==='alltime');
+  
   loadLeaderboardData(tab);
   if(tg)tg.HapticFeedback.impactOccurred('light');
 }
@@ -1211,13 +1217,24 @@ async function loadLeaderboardData(tab){
     subtitle.innerText='ОБНУЛЕНИЕ В 00:00';
     const{data,error}=await supabaseClient
       .from('bb_users')
-      .select('username, daily_score, created_at')
+      .select('username, daily_score, created_at, has_crown')
       .eq('daily_date',today)
       .gt('daily_score',0)
       .order('daily_score',{ascending:false})
       .limit(10);
     renderLeaderboardRows(listContainer,data,error,'daily_score',today);
-  }else{
+    
+  } else if(tab === 'alltime') {
+    subtitle.innerText='ЛУЧШИЕ РЕЗУЛЬТАТЫ ЗА ВСЁ ВРЕМЯ';
+    const {data, error} = await supabaseClient
+      .from('bb_users')
+      .select('username, max_score, created_at, has_crown')
+      .gt('max_score', 0)
+      .order('max_score', {ascending: false})
+      .limit(10);
+    renderLeaderboardRows(listContainer, data, error, 'max_score', 'ALL TIME');
+    
+  } else {
     subtitle.innerText=`ПОБЕДИТЕЛИ ${yesterday}`;
     const[res1,res2]=await Promise.all([
       supabaseClient.from('bb_users')
@@ -1237,7 +1254,7 @@ async function loadLeaderboardData(tab){
     const merged=Array.from(map.entries())
       .map(([username,score])=>({username,score}))
       .sort((a,b)=>b.score-a.score)
-      .slice(0,3);
+      .slice(0,10);
     renderLeaderboardRows(listContainer,merged,null,'score',yesterday);
   }
 }
@@ -1252,6 +1269,7 @@ function renderLeaderboardRows(container,data,error,scoreField,dateStr){
     const row=document.createElement('div');
     row.className='lb-row';
     if(index===0)row.classList.add('winner-1');
+    
     let rankClass='';
     if(index===0)rankClass='rank-1';
     else if(index===1)rankClass='rank-2';
@@ -1259,11 +1277,15 @@ function renderLeaderboardRows(container,data,error,scoreField,dateStr){
 
     const scoreVal=entry[scoreField]||entry.score||0;
     const ageStr=entry.created_at?getAccountAge(entry.created_at):'';
+    
+    let crownIcon = '';
+    if (entry.has_crown) crownIcon = ' 👑';
+    else if (index === 0) crownIcon = ' 👑';
 
     row.innerHTML=`
       <div class="lb-rank ${rankClass}">#${index+1}</div>
       <div class="lb-name-container">
-        <div class="lb-name">${entry.username}</div>
+        <div class="lb-name">${entry.username}${crownIcon}</div>
         ${ageStr?`<div class="lb-age">${ageStr}</div>`:''}
       </div>
       <div class="lb-score">${scoreVal}</div>
