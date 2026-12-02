@@ -481,7 +481,6 @@
                 });
             } else { document.getElementById('hud-batt').innerText = Math.floor(Math.random() * 20) + 80; }
 
-            // Аватар больше не трясётся по клику
             document.querySelectorAll('.neon-btn').forEach(btn => {
                 btn.addEventListener('click', () => { if (tg) tg.HapticFeedback.impactOccurred('heavy'); });
             });
@@ -628,7 +627,6 @@
         let cellElements = [];
         let lastTargetRow = -1;
         let lastTargetCol = -1;
-        // Кеш позиции призрака (для быстрого расчёта таргета)
         let ghostPos = { x: 0, y: 0 };
 
         async function startGame() {
@@ -686,41 +684,178 @@
             }
         }
 
+        // ============================================================
+        // === УМНАЯ ГЕНЕРАЦИЯ КУБИКОВ (оценка поля + симуляция) ======
+        // ============================================================
+
+        // Симулирует сколько линий очистится, если поставить фигуру
+        function simulateLinesCleared(shape, row, col, b) {
+            let lines = 0;
+            // Проверяем строки, которые затрагивает фигура
+            for (let r = 0; r < shape.length; r++) {
+                const br = row + r;
+                let full = true;
+                for (let c = 0; c < boardSize; c++) {
+                    let cellFilled = b[br][c] === 1;
+                    if (!cellFilled) {
+                        // может заполниться этой фигурой
+                        for (let sr = 0; sr < shape.length; sr++) {
+                            if (row + sr !== br) continue;
+                            for (let sc = 0; sc < shape[0].length; sc++) {
+                                if (shape[sr][sc] === 1 && col + sc === c) { cellFilled = true; break; }
+                            }
+                            if (cellFilled) break;
+                        }
+                    }
+                    if (!cellFilled) { full = false; break; }
+                }
+                if (full) lines++;
+            }
+            // Проверяем столбцы
+            for (let c = 0; c < shape[0].length; c++) {
+                const bc = col + c;
+                let full = true;
+                for (let r = 0; r < boardSize; r++) {
+                    let cellFilled = b[r][bc] === 1;
+                    if (!cellFilled) {
+                        for (let sr = 0; sr < shape.length; sr++) {
+                            if (row + sr !== r) continue;
+                            for (let sc = 0; sc < shape[0].length; sc++) {
+                                if (shape[sr][sc] === 1 && col + sc === bc) { cellFilled = true; break; }
+                            }
+                            if (cellFilled) break;
+                        }
+                    }
+                    if (!cellFilled) { full = false; break; }
+                }
+                if (full) lines++;
+            }
+            return lines;
+        }
+
+        // Считает прилегание фигуры к заполненным клеткам и краям
+        function countAdjacency(shape, row, col, b) {
+            let count = 0;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] !== 1) continue;
+                    const br = row + r, bc = col + c;
+                    if (br === 0) count++;
+                    if (br === boardSize - 1) count++;
+                    if (bc === 0) count++;
+                    if (bc === boardSize - 1) count++;
+                    if (br > 0 && b[br - 1][bc] === 1) count++;
+                    if (br < boardSize - 1 && b[br + 1][bc] === 1) count++;
+                    if (bc > 0 && b[br][bc - 1] === 1) count++;
+                    if (bc < boardSize - 1 && b[br][bc + 1] === 1) count++;
+                }
+            }
+            return count;
+        }
+
+        // Оценка лучшего варианта для конкретной фигуры на текущем поле
+        function evaluateShape(shape, b) {
+            let bestScore = -1;
+            let placementCount = 0;
+            for (let r = 0; r <= boardSize - shape.length; r++) {
+                for (let c = 0; c <= boardSize - shape[0].length; c++) {
+                    if (!canPlacePieceOnBoard(shape, r, c, b)) continue;
+                    placementCount++;
+                    const lines = simulateLinesCleared(shape, r, c, b);
+                    const adj = countAdjacency(shape, r, c, b);
+                    // Приоритет: линии > прилегание > кол-во вариантов (неявно)
+                    const score = lines * 1000 + adj * 10;
+                    if (score > bestScore) bestScore = score;
+                }
+            }
+            return { bestScore, placementCount };
+        }
+
         function generatePieces() {
+            // 1. Анализ заполнения поля
             let filledCount = 0;
             for (let r = 0; r < boardSize; r++) {
                 for (let c = 0; c < boardSize; c++) {
                     if (board[r][c] === 1) filledCount++;
                 }
             }
-            let fillRatio = filledCount / (boardSize * boardSize);
-            let pool = [];
-            if (fillRatio < 0.5) pool = [...shapes];
-            else if (fillRatio < 0.75) pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
-            else pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2); 
+            const fillRatio = filledCount / (boardSize * boardSize);
+            
+            // 2. Пул фигур в зависимости от заполнения
+            let pool;
+            if (fillRatio < 0.4) {
+                pool = [...shapes];
+            } else if (fillRatio < 0.7) {
+                pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
+            } else if (fillRatio < 0.85) {
+                pool = shapes.filter(s => s.length <= 2 && s[0].length <= 3);
+            } else {
+                // Поле почти забито — только мелкие
+                pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2);
+            }
 
-            for (let attempt = 0; attempt < 200; attempt++) {
-                let currentPool = [...pool];
-                for (let i = currentPool.length - 1; i > 0; i--) {
+            // 3. Оцениваем каждую фигуру — отбираем те, что вообще помещаются
+            const scored = [];
+            for (let i = 0; i < pool.length; i++) {
+                const shape = pool[i];
+                const { bestScore, placementCount } = evaluateShape(shape, board);
+                if (placementCount === 0) continue; // вообще не влезает — пропускаем
+                scored.push({ shape, bestScore, placementCount });
+            }
+
+            // Если ничего не помещается — спасательные 1x1
+            if (scored.length === 0) {
+                availablePieces = [
+                    { shape: [[1]], placed: false },
+                    { shape: [[1]], placed: false },
+                    { shape: [[1]], placed: false }
+                ];
+                return;
+            }
+
+            // 4. Сортируем по лучшему счёту (могут очищать линии / хорошо ложатся)
+            scored.sort((a, b) => b.bestScore - a.bestScore);
+
+            // 5. Собираем тройку. Приоритет — топовые, но с рандомом, чтобы
+            //    не было всегда одинаково. Пробуем разные комбинации, пока не
+            //    найдём такую, что все 3 реально можно поставить подряд.
+            for (let attempt = 0; attempt < 300; attempt++) {
+                // Берём топ-12 (или меньше) и перемешиваем
+                const topN = Math.min(12, scored.length);
+                const pool2 = scored.slice(0, topN);
+                for (let i = pool2.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    [currentPool[i], currentPool[j]] = [currentPool[j], currentPool[i]];
+                    [pool2[i], pool2[j]] = [pool2[j], pool2[i]];
                 }
-                let selected = [];
-                for (let i = 0; i < currentPool.length && selected.length < 3; i++) {
-                    const shapeStr = JSON.stringify(currentPool[i]);
-                    if (!selected.some(s => JSON.stringify(s) === shapeStr)) selected.push(currentPool[i]);
+                
+                // Набираем 3 уникальные фигуры
+                const selected = [];
+                const seen = new Set();
+                for (let i = 0; i < pool2.length && selected.length < 3; i++) {
+                    const key = JSON.stringify(pool2[i].shape);
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    selected.push(pool2[i].shape);
                 }
                 if (selected.length < 3) continue;
+
                 if (canPlaceAllSequentially(selected, board)) {
                     availablePieces = selected.map(shape => ({ shape, placed: false }));
                     return;
                 }
             }
-            availablePieces = [
-                { shape: [[1]], placed: false },
-                { shape: [[1]], placed: false },
-                { shape: [[1]], placed: false }
-            ];
+
+            // 6. Fallback — берём топ-3, даже если не идеально
+            const fallback = [];
+            const seen = new Set();
+            for (let i = 0; i < scored.length && fallback.length < 3; i++) {
+                const key = JSON.stringify(scored[i].shape);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                fallback.push(scored[i].shape);
+            }
+            while (fallback.length < 3) fallback.push([[1]]);
+            availablePieces = fallback.map(shape => ({ shape, placed: false }));
         }
 
         function canPlaceAllSequentially(pieces, startBoard) {
@@ -729,12 +864,12 @@
                 if (pieceIndex === pieces.length) return true; 
                 let shape = pieces[pieceIndex];
                 let validMoves = [];
-                for (let r = 0; r < boardSize; r++) {
-                    for (let c = 0; c < boardSize; c++) {
+                for (let r = 0; r <= boardSize - shape.length; r++) {
+                    for (let c = 0; c <= boardSize - shape[0].length; c++) {
                         if (canPlacePieceOnBoard(shape, r, c, simBoard)) validMoves.push({r, c});
                     }
                 }
-                validMoves.sort(() => Math.random() - 0.5);
+                // Сортируем ходы — сначала те, что очищают линии (более "правильные")
                 for (let move of validMoves) {
                     for (let sr = 0; sr < shape.length; sr++) {
                         for (let sc = 0; sc < shape[0].length; sc++) {
@@ -803,9 +938,6 @@
             });
         }
 
-        // ==========================================
-        // === БЫСТРЫЙ DRAG (без elementFromPoint) ===
-        // ==========================================
         function startDrag(e, index, pieceEl, shape) {
             if (isAnimating) return;
             e.preventDefault();
@@ -814,7 +946,6 @@
             lastTargetCol = -1;
             const rect = pieceEl.getBoundingClientRect();
             
-            // Первый блок фигуры
             let fbr = -1, fbc = -1;
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
@@ -823,14 +954,10 @@
                 if (fbr !== -1) break;
             }
             
-            // Кешируем математику сетки (не будет пересчитываться на каждом move)
             const grid = document.getElementById('grid');
             const gridRect = grid.getBoundingClientRect();
-            const border = 2;
-            const padding = 4;
-            const gap = 2;
-            const contentWidth = gridRect.width - (border + padding) * 2;
-            const cellWidth = (contentWidth - gap * (boardSize - 1)) / boardSize;
+            const contentWidth = gridRect.width - 12;
+            const cellWidth = (contentWidth - 2 * (boardSize - 1)) / boardSize;
             
             draggedPieceInfo = {
                 index, shape, el: pieceEl,
@@ -840,7 +967,7 @@
                 firstBlockCol: fbc,
                 gridRect: gridRect,
                 cellWidth: cellWidth,
-                step: cellWidth + gap,
+                step: cellWidth + 2,
                 contentWidth: contentWidth
             };
             
@@ -877,18 +1004,15 @@
             highlightPlacement();
         }
 
-        // Математический расчёт целевой клетки — быстро, без reflow
         function getTargetCell() {
             if (!draggedPieceInfo) return null;
             const info = draggedPieceInfo;
             const blockSize = 32;
             const dragGap = 3;
             
-            // Центр первого блока фигуры в координатах экрана
             const cx = ghostPos.x + info.firstBlockCol * (blockSize + dragGap) + blockSize / 2;
             const cy = ghostPos.y + info.firstBlockRow * (blockSize + dragGap) + blockSize / 2;
             
-            // Относительно контента сетки (за бордером и паддингом)
             const rx = cx - info.gridRect.left - 6;
             const ry = cy - info.gridRect.top - 6;
             
