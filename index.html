@@ -583,21 +583,24 @@
         let availablePieces = [];
         let isAnimating = false;
         
+        // === ОБНОВЛЕННЫЙ НАБОР ФИГУР (ДОБАВЛЕНЫ 1x4 И 1x5) ===
         const shapes = [
+            [[1]], // 1x1
             [[1, 1]], [[1], [1]], [[1, 1], [1, 1]],
             [[1, 1, 1]], [[1], [1], [1]],
+            [[1, 1, 1, 1]], [[1], [1], [1], [1]], // 1x4
+            [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]], // 1x5
             [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
             [[1, 1, 1], [0, 1, 0]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
-            [[1, 1, 1], [1, 1, 1], [1, 1, 1]], 
-            [[1, 1], [1, 1], [1, 1]],           
-            [[1, 1, 1], [1, 1, 1]]              
+            [[1, 1, 1], [1, 1, 1], [1, 1, 1]], // 3x3
+            [[1, 1], [1, 1], [1, 1]],           // 3x2
+            [[1, 1, 1], [1, 1, 1]]              // 2x3
         ];
 
         let draggedPieceInfo = null;
         let dragGhostEl = null;
         let highlightedCells = [];
         
-        // === ОПТИМИЗАЦИЯ: КЭШИРУЕМ ЭЛЕМЕНТЫ И ДОБАВЛЯЕМ ТРОТТЛИНГ ===
         let cellElements = [];
         let lastTargetRow = -1;
         let lastTargetCol = -1;
@@ -638,8 +641,9 @@
             saveGameStats(); 
         }
 
+        // === ИЗМЕНЕНИЕ: МЕНЬШЕ МУСОРА В НАЧАЛЕ ===
         function generateInitialBoard() {
-            let piecesToPlace = 6 + Math.floor(Math.random() * 4); 
+            let piecesToPlace = 3 + Math.floor(Math.random() * 3); // Всего 3-5 фигур
             for (let i = 0; i < piecesToPlace; i++) {
                 let placed = false, attempts = 0;
                 while (!placed && attempts < 100) { 
@@ -659,21 +663,45 @@
             }
         }
 
+        // === ИЗМЕНЕНИЕ: УМНАЯ ГЕНЕРАЦИЯ В ЗАВИСИМОСТИ ОТ ЗАПОЛНЕНИЯ ПОЛЯ ===
         function generatePieces() {
-            for (let attempt = 0; attempt < 100; attempt++) {
-                let pool = [...shapes];
-                for (let i = pool.length - 1; i > 0; i--) {
+            let filledCount = 0;
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (board[r][c] === 1) filledCount++;
+                }
+            }
+            let fillRatio = filledCount / (boardSize * boardSize);
+
+            let pool = [];
+            if (fillRatio < 0.5) {
+                // Поле свободно, даем любые кубики
+                pool = [...shapes];
+            } else if (fillRatio < 0.75) {
+                // Поле заполняется, убираем самые большие
+                pool = shapes.filter(s => s.length <= 3 && s[0].length <= 3);
+            } else {
+                // Поле почти забито, даем маленькие кубики, чтобы дать шанс спастись
+                pool = shapes.filter(s => s.length <= 2 && s[0].length <= 2); 
+            }
+
+            // Пытаемся найти комбинацию из 3 фигур, которую МОЖНО ПОСТАВИТЬ ЦЕЛИКОМ
+            for (let attempt = 0; attempt < 200; attempt++) {
+                let currentPool = [...pool];
+                for (let i = currentPool.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                    [currentPool[i], currentPool[j]] = [currentPool[j], currentPool[i]];
                 }
                 
                 let selected = [];
-                for (let i = 0; i < pool.length && selected.length < 3; i++) {
-                    const shapeStr = JSON.stringify(pool[i]);
+                for (let i = 0; i < currentPool.length && selected.length < 3; i++) {
+                    const shapeStr = JSON.stringify(currentPool[i]);
                     if (!selected.some(s => JSON.stringify(s) === shapeStr)) {
-                        selected.push(pool[i]);
+                        selected.push(currentPool[i]);
                     }
                 }
+
+                if (selected.length < 3) continue;
 
                 if (canPlaceAllSequentially(selected, board)) {
                     availablePieces = selected.map(shape => ({ shape, placed: false }));
@@ -681,10 +709,11 @@
                 }
             }
 
+            // Спасательный круг, если вообще нет места
             availablePieces = [
                 { shape: [[1]], placed: false },
-                { shape: [[1, 1]], placed: false },
-                { shape: [[1], [1]], placed: false }
+                { shape: [[1]], placed: false },
+                { shape: [[1]], placed: false }
             ];
         }
 
@@ -742,7 +771,7 @@
         function renderBoard() {
             const gridEl = document.getElementById('grid');
             gridEl.innerHTML = '';
-            cellElements = []; // Обнуляем кэш элементов
+            cellElements = []; 
             for (let r = 0; r < boardSize; r++) {
                 for (let c = 0; c < boardSize; c++) {
                     const cell = document.createElement('div');
@@ -750,7 +779,7 @@
                     if (board[r][c] === 1) cell.classList.add('filled');
                     cell.dataset.row = r; cell.dataset.col = c;
                     gridEl.appendChild(cell);
-                    cellElements.push(cell); // Записываем в кэш
+                    cellElements.push(cell); 
                 }
             }
         }
@@ -782,7 +811,6 @@
             e.preventDefault();
             if (tg) tg.HapticFeedback.selectionChanged();
             
-            // Сбрасываем кэш позиции
             lastTargetRow = -1;
             lastTargetCol = -1;
             
@@ -816,14 +844,11 @@
             dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
         }
 
-        // === УСКОРЕННЫЙ ON_DRAG_MOVE (ТРОТТЛИНГ) ===
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
             
-            // 1. Двигаем сам кубик МГНОВЕННО (без задержек)
             updateGhostPosition(e.clientX, e.clientY);
             
-            // 2. Тяжелую подсветку сетки выполняем максимум 60 раз в секунду (через requestAnimationFrame)
             if (!dragRaf) {
                 dragRaf = requestAnimationFrame(() => {
                     highlightPlacement();
@@ -847,7 +872,6 @@
             
             const target = getTargetCell();
             
-            // Если курсор/палец ушел за пределы поля
             if (!target) {
                 if (lastTargetRow !== -1) {
                     clearHighlights();
@@ -857,7 +881,6 @@
                 return;
             }
             
-            // Если палец просто водим внутри одной и той же клетки, НЕ ПЕРЕРИСОВЫВАЕМ (экономия ресурсов)
             if (target.row === lastTargetRow && target.col === lastTargetCol) return;
             
             lastTargetRow = target.row;
@@ -879,7 +902,6 @@
             
             const canPlace = canPlacePieceOnBoard(shape, startRow, startCol, board);
             
-            // Используем заранее закэшированный массив cellElements вместо querySelectorAll
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (shape[r][c] === 1) {
