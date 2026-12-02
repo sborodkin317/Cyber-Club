@@ -103,7 +103,35 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 #game-screen { position: fixed; inset: 0; z-index: 300; background: #000000 !important; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; touch-action: none; }
 #game-screen.active { display: flex; }
 #game-matrix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.25; pointer-events: none; }
-.game-header { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; margin-bottom: 15px; text-shadow: 0 0 10px #fff; position: relative; z-index: 10; }
+
+/* НОВЫЙ ХЕДЕР ИГРЫ (БОЛЬШОЙ СЧЕТ ПО ЦЕНТРУ) */
+.game-header { 
+    width: 100%; max-width: 440px; 
+    display: flex; justify-content: space-between; align-items: center; 
+    font-family: 'Courier New', monospace; font-size: 16px; font-weight: bold; 
+    margin-bottom: 15px; position: relative; z-index: 10; 
+    height: 60px;
+}
+.header-left { width: 100px; text-shadow: 0 0 10px #fff; }
+.header-right { width: 100px; display: flex; justify-content: flex-end; }
+.header-center { 
+    position: absolute; left: 50%; transform: translateX(-50%); 
+    display: flex; justify-content: center; align-items: center;
+}
+#score { 
+    font-family: 'Cinzel', serif; font-size: 46px; font-weight: 900; 
+    color: #fff; text-shadow: 0 0 15px #fff, 0 0 30px #fff, 0 0 50px rgba(255,255,255,0.5); 
+    display: inline-block; will-change: transform;
+}
+
+/* Анимация роста числа */
+@keyframes scorePop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.3); color: #00ffff; text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; }
+    100% { transform: scale(1); color: #fff; text-shadow: 0 0 15px #fff, 0 0 30px #fff, 0 0 50px rgba(255,255,255,0.5); }
+}
+.score-pop { animation: scorePop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+
 .game-close { color: #fff; cursor: pointer; font-size: 14px; border: 1px solid #fff; padding: 5px 10px; background: transparent; font-family: 'Courier New'; font-weight: bold; }
 .grid-container { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: #000000; border: 2px solid #333; padding: 4px; border-radius: 4px; width: 95vw; max-width: 440px; aspect-ratio: 1/1; position: relative; box-shadow: 0 0 30px rgba(255,255,255,0.05); z-index: 10; }
 .cell { background: #050505; border: 1px solid #222; border-radius: 3px; transition: 0.1s; position: relative; }
@@ -138,113 +166,26 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 /* ===== КРАСИВЫЙ НЕОНОВЫЙ ЛИДЕРБОРД ===== */
 #leaderboard-screen { position: fixed; inset: 0; z-index: 400; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
 #leaderboard-screen.active { display: flex; }
-
-.lb-title {
-    font-family: 'Cinzel', serif;
-    font-size: 32px;
-    color: #fff;
-    margin-bottom: 30px;
-    text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 40px #fff;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-}
-
-.lb-list {
-    width: 100%;
-    max-width: 380px;
-    background: rgba(5, 5, 5, 0.8);
-    border: 2px solid #fff;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.1);
-    position: relative;
-    overflow: hidden;
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-/* Бегущая неоновая линия по контейнеру */
-.lb-list::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 2px;
-    background: linear-gradient(90deg, transparent, #fff, transparent);
-    animation: neonScan 3s linear infinite;
-}
-@keyframes neonScan {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-}
-
-.lb-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    font-family: 'Courier New', monospace;
-    transition: all 0.3s ease;
-    position: relative;
-    border-radius: 6px;
-    margin-bottom: 4px;
-}
+.lb-title { font-family: 'Cinzel', serif; font-size: 32px; color: #fff; margin-bottom: 30px; text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 40px #fff; letter-spacing: 4px; text-transform: uppercase; }
+.lb-list { width: 100%; max-width: 380px; background: rgba(5, 5, 5, 0.8); border: 2px solid #fff; padding: 20px; border-radius: 12px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.1); position: relative; overflow: hidden; max-height: 60vh; overflow-y: auto; }
+.lb-list::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #fff, transparent); animation: neonScan 3s linear infinite; }
+@keyframes neonScan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.lb-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-family: 'Courier New', monospace; transition: all 0.3s ease; position: relative; border-radius: 6px; margin-bottom: 4px; }
 .lb-row:last-child { border-bottom: none; }
-.lb-row:hover {
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
-    transform: scale(1.02);
-}
-
+.lb-row:hover { background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); transform: scale(1.02); }
 .lb-rank { width: 40px; font-weight: 900; font-size: 18px; text-shadow: 0 0 8px #fff; }
 .rank-1 { color: #ffd700; text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700; }
 .rank-2 { color: #c0c0c0; text-shadow: 0 0 10px #c0c0c0, 0 0 20px #c0c0c0; }
 .rank-3 { color: #cd7f32; text-shadow: 0 0 10px #cd7f32, 0 0 20px #cd7f32; }
-
-.lb-name-container {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-right: 10px;
-    overflow: hidden;
-}
-
-.lb-name {
-    font-weight: bold;
-    font-size: 16px;
-    color: #eee;
-    text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
-}
-
-/* Время в лидерборде (белое, маленькое, под ником) */
-.lb-age {
-    font-size: 11px;
-    color: #ffffff;
-    opacity: 0.8;
-    font-family: 'Courier New', monospace;
-    margin-top: 2px;
-    display: block;
-}
-
-.lb-score {
-    font-weight: 900;
-    font-size: 20px;
-    color: #fff;
-    text-shadow: 0 0 10px #fff, 0 0 20px rgba(255,255,255,0.5);
-    font-variant-numeric: tabular-nums;
-}
-
-/* Твоя строчка (выделение) */
-.lb-row.current-user {
-    background: rgba(0, 255, 255, 0.1);
-    border: 1px solid #00ffff;
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 10px rgba(0, 255, 255, 0.2);
-}
+.lb-name-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; overflow: hidden; }
+.lb-name { font-weight: bold; font-size: 16px; color: #eee; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.lb-age { font-size: 11px; color: #ffffff; opacity: 0.8; font-family: 'Courier New', monospace; margin-top: 2px; display: block; }
+.lb-score { font-weight: 900; font-size: 20px; color: #fff; text-shadow: 0 0 10px #fff, 0 0 20px rgba(255,255,255,0.5); font-variant-numeric: tabular-nums; }
+.lb-row.current-user { background: rgba(0, 255, 255, 0.1); border: 1px solid #00ffff; box-shadow: 0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 10px rgba(0, 255, 255, 0.2); }
 .lb-row.current-user .lb-name { color: #00ffff; text-shadow: 0 0 8px #00ffff; }
 .lb-row.current-user .lb-age { color: #fff; text-shadow: 0 0 8px #fff; }
 .lb-row.current-user .lb-score { color: #00ffff; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
 .lb-row.current-user .lb-rank { text-shadow: 0 0 10px #00ffff; }
-
 .loading-text { color: #888; text-align: center; font-family: 'Courier New'; animation: blink 1s infinite alternate; }
 
 /* Анонс */
@@ -463,9 +404,9 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 <div id="game-screen">
     <canvas id="game-matrix-canvas"></canvas>
     <div class="game-header">
-        <div>SCORE: <span id="score">0</span></div>
-        <div>COMBO: <span id="combo">x0</span></div>
-        <button class="game-close" onclick="closeGame()">[X] EXIT</button>
+        <div class="header-left">COMBO: <span id="combo">x0</span></div>
+        <div class="header-center"><span id="score">0</span></div>
+        <div class="header-right"><button class="game-close" onclick="closeGame()">[X] EXIT</button></div>
     </div>
     <div class="grid-container" id="grid"></div>
     <div class="pieces-tray" id="tray"></div>
@@ -824,6 +765,7 @@ function closeProfile() {
 const boardSize = 8;
 let board = [];
 let score = 0;
+let currentDisplayedScore = 0; // Для анимации подсчета
 let perfectClearCombo = 0;
 let lineCombo = 0;
 let missedMoves = 0;
@@ -852,7 +794,10 @@ async function startGame() {
     document.getElementById('game-over').classList.remove('active');
     startGameMatrix();
     
-    score = 0; perfectClearCombo = 0; lineCombo = 0; missedMoves = 0; isAnimating = false;
+    score = 0; 
+    currentDisplayedScore = 0;
+    document.getElementById('score').innerText = '0';
+    perfectClearCombo = 0; lineCombo = 0; missedMoves = 0; isAnimating = false;
     updateScoreUI();
 
     if (currentUser && !currentUserData) {
@@ -1269,8 +1214,40 @@ function showPerfectClear(bonus, comboLevel) {
     setTimeout(() => { if (scoreEl.parentNode) scoreEl.parentNode.removeChild(scoreEl); }, 1500);
 }
 
+// Функция анимации счета
+function animateScoreTo(targetScore) {
+    const scoreEl = document.getElementById('score');
+    const start = currentDisplayedScore;
+    const duration = 400; // ms
+    const startTime = performance.now();
+
+    if (targetScore > start) {
+        scoreEl.classList.remove('score-pop');
+        void scoreEl.offsetWidth; // trigger reflow
+        scoreEl.classList.add('score-pop');
+    }
+
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3); // ease out cubic
+        
+        const current = Math.floor(start + (targetScore - start) * easeOut);
+        scoreEl.innerText = current;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        } else {
+            currentDisplayedScore = targetScore;
+            scoreEl.innerText = targetScore;
+        }
+    }
+    requestAnimationFrame(updateNumber);
+}
+
 function updateScoreUI() {
-    document.getElementById('score').innerText = score;
+    animateScoreTo(score);
+    
     const comboEl = document.getElementById('combo');
     if (lineCombo > 0) {
         comboEl.innerText = missedMoves > 0 ? `x${lineCombo} (${3 - missedMoves}/3)` : `x${lineCombo}`;
@@ -1315,7 +1292,7 @@ async function saveGameStats() {
 }
 
 async function showLeaderboard() {
-    document.getElementById('sidebar').classList.remove('open'); // Принудительно закрываем сайдбар
+    document.getElementById('sidebar').classList.remove('open');
     document.getElementById('game-screen').classList.remove('active');
     document.getElementById('main-menu').style.display = 'none';
     document.getElementById('profile-screen').classList.remove('active');
@@ -1326,7 +1303,6 @@ async function showLeaderboard() {
     const listContainer = document.getElementById('lb-list-container');
     listContainer.innerHTML = '<div class="loading-text">FETCHING DATA...</div>';
     
-    // Пытаемся загрузить с временем. Если колонки created_at нет - грузим без нее.
     let data = null;
     let error = null;
     
@@ -1335,7 +1311,6 @@ async function showLeaderboard() {
         data = res.data;
         error = res.error;
         
-        // Если ошибка из-за отсутствия колонки created_at, делаем запрос без нее
         if (error && error.message.includes('created_at')) {
             const fallbackRes = await supabaseClient.from('bb_users').select('username, max_score').order('max_score', { ascending: false }).limit(10);
             data = fallbackRes.data;
@@ -1359,7 +1334,6 @@ async function showLeaderboard() {
             else if (index === 1) rankClass = 'rank-2';
             else if (index === 2) rankClass = 'rank-3';
 
-            // Считаем возраст, если есть created_at
             const ageStr = entry.created_at ? getAccountAge(entry.created_at) : '';
 
             row.innerHTML = `
