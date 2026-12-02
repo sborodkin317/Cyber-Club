@@ -901,17 +901,15 @@ function renderBoard(){
   }
 }
 
-// ИСПРАВЛЕННЫЙ RENDER TRAY (Увеличены кубики)
+// ВОЗВРАЩЕН ОБЫЧНЫЙ РАЗМЕР КУБИКОВ В ЛОТКЕ
 function renderTray(){
   const trayEl=document.getElementById('tray');trayEl.innerHTML='';
   const grid = document.getElementById('grid');
   const sampleCell = grid.querySelector('.cell');
   
   const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
-  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 10; // Уменьшен отступ, чтобы влезли большие кубики
-  
-  // Увеличиваем базовый размер на 20%
-  const scale = Math.min(1.2, (maxPieceWidth * 1.2) / (4 * cellWidth + 6));
+  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 20;
+  const scale = Math.min(1, maxPieceWidth / (4 * cellWidth + 6)); // Убрано принудительное увеличение
   
   availablePieces.forEach((pieceObj,index)=>{
     if(pieceObj.placed)return;
