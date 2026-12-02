@@ -283,7 +283,6 @@
             100% { transform: translate(-50%, -150%) scale(1.2); opacity: 0; }
         }
 
-        /* УВЕЛИЧЕННЫЙ ЛОТОК */
         .pieces-tray {
             display: flex; gap: 20px; margin-top: 25px;
             height: 140px; align-items: center; justify-content: center;
@@ -296,16 +295,15 @@
         }
         .piece.hidden-piece { opacity: 0; pointer-events: none; }
         
-        /* ОГРОМНЫЕ КУБИКИ В ЛОТКЕ (32px) */
         .piece .block {
             width: 32px; height: 32px; background: #fff; border-radius: 4px;
             box-shadow: 0 0 10px rgba(255,255,255,0.6), inset 0 0 5px rgba(0,0,0,0.3);
         }
 
-        /* Летящий призрак фигуры */
+        /* Быстрый и плавный призрак (используем transform) */
         .dragging-piece {
-            position: fixed; z-index: 999; pointer-events: none;
-            display: grid; gap: 3px;
+            position: absolute; top: 0; left: 0; z-index: 999; pointer-events: none;
+            display: grid; gap: 3px; will-change: transform;
             filter: drop-shadow(0 20px 25px rgba(0,0,0,0.9));
         }
         .dragging-piece .block {
@@ -313,7 +311,6 @@
             box-shadow: inset 0 0 5px #000, 0 0 15px rgba(255,255,255,0.9);
         }
 
-        /* Экран Game Over */
         .game-over-overlay {
             position: absolute; inset: 0; background: rgba(0,0,0,0.95);
             display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -331,7 +328,6 @@
             box-shadow: 0 0 15px rgba(255,255,255,0.3); margin-bottom: 15px;
         }
 
-        /* Таблица лидеров */
         #leaderboard-screen {
             position: fixed; inset: 0; z-index: 400; background: #000;
             display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -565,6 +561,7 @@
         let draggedPieceInfo = null;
         let dragGhostEl = null;
         let highlightedCells = [];
+        let dragRaf = null; // Для плавного перетаскивания
 
         function startGame() {
             document.getElementById('sidebar').classList.remove('open');
@@ -578,6 +575,8 @@
             updateScoreUI();
             
             board = Array(boardSize).fill(null).map(() => Array(boardSize).fill(0));
+            
+            generateInitialBoard(); // Заполняем поле для сложности
             generatePieces();
             renderBoard();
             renderTray();
@@ -589,38 +588,50 @@
             document.getElementById('leaderboard-screen').classList.remove('active');
         }
 
-        // УМНАЯ ГЕНЕРАЦИЯ ФИГУР
-        function generatePieces() {
-            // 1. Фильтруем массив фигур, оставляя только те, которые можно поставить на текущее поле
-            let validShapes = shapes.filter(shape => {
-                return canShapeFitAnywhere(shape, board);
-            });
-
-            // Если ни одна фигура не влезает -> Game Over
-            if (validShapes.length === 0) {
-                availablePieces = [];
-                renderTray();
-                gameOver();
-                return;
-            }
-
-            // 2. Выдаем 3 фигуры ТОЛЬКО из валидных
-            availablePieces = [];
-            for (let i = 0; i < 3; i++) {
-                const randomIndex = Math.floor(Math.random() * validShapes.length);
-                availablePieces.push({ shape: validShapes[randomIndex], placed: false });
-            }
-            updateScoreUI();
-        }
-
-        // Проверка, влезает ли фигура хоть куда-нибудь
-        function canShapeFitAnywhere(shape, currentBoard) {
-            for (let r = 0; r < boardSize; r++) {
-                for (let c = 0; c < boardSize; c++) {
-                    if (canPlacePieceOnBoard(shape, r, c, currentBoard)) return true;
+        // Сложный старт: генерируем мусор на поле
+        function generateInitialBoard() {
+            const numPieces = 3; // Количество стартовых фигур
+            for (let i = 0; i < numPieces; i++) {
+                let placed = false;
+                let attempts = 0;
+                while (!placed && attempts < 50) {
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    const r = Math.floor(Math.random() * (boardSize - shape.length));
+                    const c = Math.floor(Math.random() * (boardSize - shape[0].length));
+                    
+                    if (canPlacePieceOnBoard(shape, r, c, board)) {
+                        for (let sr = 0; sr < shape.length; sr++) {
+                            for (let sc = 0; sc < shape[0].length; sc++) {
+                                if (shape[sr][sc] === 1) board[r + sr][c + sc] = 1;
+                            }
+                        }
+                        placed = true;
+                    }
+                    attempts++;
                 }
             }
-            return false;
+        }
+
+        // Выдача УНИКАЛЬНЫХ фигур (без дублей)
+        function generatePieces() {
+            // Перемешиваем пул фигур
+            let pool = [...shapes];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            let selected = [];
+            for (let i = 0; i < pool.length && selected.length < 3; i++) {
+                // Проверка, что такой фигуры еще нет
+                const shapeStr = JSON.stringify(pool[i]);
+                if (!selected.some(s => JSON.stringify(s) === shapeStr)) {
+                    selected.push(pool[i]);
+                }
+            }
+
+            availablePieces = selected.map(shape => ({ shape, placed: false }));
+            updateScoreUI();
         }
 
         function canPlacePieceOnBoard(shape, row, col, b) {
@@ -681,7 +692,7 @@
         }
 
         // ==========================================
-        // === DRAG & DROP ==========================
+        // === БЫСТРЫЙ DRAG & DROP ==================
         // ==========================================
         
         function startDrag(e, index, pieceEl, shape) {
@@ -722,16 +733,23 @@
 
         function updateGhostPosition(x, y) {
             if (!dragGhostEl) return;
+            // Опустили смещение с 70 до 40 (фигура ближе к пальцу, ощущается быстрее)
             const ghostX = x - draggedPieceInfo.offsetX;
-            const ghostY = y - draggedPieceInfo.offsetY - 70; // Поднимаем на 70px
-            dragGhostEl.style.left = `${ghostX}px`;
-            dragGhostEl.style.top = `${ghostY}px`;
+            const ghostY = y - draggedPieceInfo.offsetY - 40; 
+            
+            // Используем translate3d для аппаратного ускорения (быстро и плавно)
+            dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
         }
 
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
-            updateGhostPosition(e.clientX, e.clientY);
-            highlightPlacement();
+            
+            // Оптимизация: обновляем позицию через requestAnimationFrame
+            if (dragRaf) cancelAnimationFrame(dragRaf);
+            dragRaf = requestAnimationFrame(() => {
+                updateGhostPosition(e.clientX, e.clientY);
+                highlightPlacement();
+            });
         }
 
         function getTargetCell() {
@@ -836,6 +854,7 @@
             }
             
             draggedPieceInfo = null;
+            if (dragRaf) cancelAnimationFrame(dragRaf);
             document.removeEventListener('pointermove', onDragMove);
             document.removeEventListener('pointerup', onDragEnd);
         }
@@ -886,7 +905,6 @@
             if (linesCleared > 0) {
                 isAnimating = true;
                 
-                // Очки за линии (без учета комбо)
                 let linePoints = linesCleared * 10;
                 let multiLineBonus = linesCleared > 1 ? linesCleared : 1; 
                 let totalPoints = linePoints * multiLineBonus;
@@ -906,7 +924,6 @@
                     cellsToClear.forEach(pos => { board[pos.r][pos.c] = 0; });
                     renderBoard(); 
                     
-                    // ПРОВЕРКА НА ПОЛНУЮ ЗАЧИСТКУ (PERFECT CLEAR)
                     if (isBoardEmpty()) {
                         perfectClearCombo++;
                         let perfectBonus = 500 * perfectClearCombo;
@@ -915,7 +932,6 @@
                         updateScoreUI();
                         if (tg) tg.HapticFeedback.notificationOccurred('success');
                     } else {
-                        // Если поле не пустое, сбрасываем комбо полной зачистки
                         perfectClearCombo = 0;
                         updateScoreUI();
                     }
@@ -995,8 +1011,6 @@
             if (piecesLeft.length === 0) {
                 generatePieces();
                 renderTray();
-                // Проверяем, смогли ли мы сгенерировать (если нет - gameOver вызовется внутри)
-                if(availablePieces.length === 0) return; 
                 return;
             }
             
@@ -1005,10 +1019,16 @@
             for (let i = 0; i < availablePieces.length; i++) {
                 if (availablePieces[i].placed) continue;
                 const shape = availablePieces[i].shape;
-                if (canShapeFitAnywhere(shape, board)) {
-                    canPlay = true; 
-                    break;
+                // Проверка на возможность постановки
+                for (let r = 0; r < boardSize; r++) {
+                    for (let c = 0; c < boardSize; c++) {
+                        if (canPlacePieceOnBoard(shape, r, c, board)) {
+                            canPlay = true; break;
+                        }
+                    }
+                    if (canPlay) break;
                 }
+                if (canPlay) break;
             }
             
             if (!canPlay) gameOver();
