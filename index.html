@@ -142,23 +142,16 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 @keyframes goldPulse { 0% { text-shadow: 0 0 15px #ffd700, 0 0 30px rgba(255,215,0,0.6); } 100% { text-shadow: 0 0 25px #ffd700, 0 0 50px rgba(255,215,0,0.9), 0 0 80px rgba(255,215,0,0.5); } }
 .announcement-prize-label { font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 4px; color: #ffd700; opacity: 0.75; text-transform: uppercase; }
 
-/* ===== НОВОЕ: ПРОФИЛЬ — КОРОНА (ЧЕРЕПКИ) ===== */
-.profile-crown-block {
-    display: flex; flex-direction: column; align-items: center;
-    margin: 15px 0 20px; padding: 20px 15px 15px;
-    background: linear-gradient(180deg, #ffffff 0%, #d0d0d0 100%);
-    border-radius: 12px; box-shadow: 0 0 30px rgba(255,255,255,0.4);
-}
-.crown-big {
-    width: 110px; height: 110px;
-    filter: drop-shadow(0 6px 20px rgba(0,0,0,0.6));
-    animation: crownPulse 2s infinite alternate;
-}
+/* ===== ПРОФИЛЬ — ВАЛЮТЫ ===== */
+.profile-crown-large { display: flex; flex-direction: column; align-items: center; margin: 10px 0 20px; padding: 15px; background: linear-gradient(180deg, #ffffff 0%, #d0d0d0 100%); border-radius: 12px; box-shadow: 0 0 30px rgba(255,255,255,0.4); }
+.crown-big-svg { width: 120px; height: 120px; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.6)); animation: crownPulse 2s infinite alternate; }
 @keyframes crownPulse { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
-.crown-value { font-family: 'Cinzel', serif; font-size: 38px; font-weight: 900; color: #000; margin-top: 6px; line-height: 1; }
-.crown-label { font-family: 'Courier New', monospace; font-size: 10px; color: #333; letter-spacing: 4px; text-transform: uppercase; margin-top: 4px; }
+.profile-shards-row { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
+.currency-box { display: flex; flex-direction: column; align-items: center; background: #111; border: 1px solid #333; padding: 10px 15px; border-radius: 8px; min-width: 80px; }
+.currency-icon { font-size: 24px; margin-bottom: 5px; }
+.currency-val { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 900; color: #fff; }
 
-/* ===== НОВОЕ: РУЛЕТКА ===== */
+/* ===== РУЛЕТКА ===== */
 .roulette-container {
     width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center;
     background: linear-gradient(180deg, #0a0a0a, #030303);
@@ -171,13 +164,17 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 @keyframes pointerPulse { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.25); } }
 .roulette-wheel {
     width: 260px; height: 260px; border-radius: 50%;
-    background: conic-gradient(#161616 0deg 60deg, #2c2c2c 60deg 120deg, #161616 120deg 180deg, #2c2c2c 180deg 240deg, #161616 240deg 300deg, #2c2c2c 300deg 360deg);
+    background: conic-gradient(
+        #161616 0deg 30deg, #2c2c2c 30deg 60deg, #161616 60deg 90deg, #2c2c2c 90deg 120deg,
+        #161616 120deg 150deg, #2c2c2c 150deg 180deg, #161616 180deg 210deg, #2c2c2c 210deg 240deg,
+        #161616 240deg 270deg, #3a3100 270deg 300deg, #161616 300deg 330deg, #4a3b00 330deg 360deg
+    );
     border: 4px solid #fff; position: relative; box-shadow: 0 0 40px rgba(255,255,255,0.4), inset 0 0 30px rgba(0,0,0,0.8);
     will-change: transform; z-index: 2;
 }
-.wheel-label { position: absolute; top: 50%; left: 50%; font-family: 'Cinzel', serif; font-size: 24px; font-weight: 900; color: #fff; text-shadow: 0 0 12px #fff; pointer-events: none; line-height: 1; }
+.wheel-label { position: absolute; top: 50%; left: 50%; font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #fff; pointer-events: none; line-height: 1; display: flex; justify-content: center; align-items: center; }
 .wheel-center { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; background: #fff; border-radius: 50%; box-shadow: 0 0 20px #fff; z-index: 5; }
-.roulette-result { font-family: 'Cinzel', serif; font-size: 28px; color: #fff; min-height: 40px; text-shadow: 0 0 20px #fff; margin-bottom: 15px; letter-spacing: 2px; text-align: center; }
+.roulette-result { font-family: 'Cinzel', serif; font-size: 24px; color: #fff; min-height: 40px; text-shadow: 0 0 20px #fff; margin-bottom: 15px; letter-spacing: 2px; text-align: center; }
 .roulette-timer { font-family: 'Courier New', monospace; font-size: 13px; color: #888; margin-top: 12px; text-align: center; min-height: 16px; }
 </style>
 </head>
@@ -279,9 +276,9 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 <div id="profile-screen" class="full-screen-overlay">
 <div class="profile-card">
 <h2 id="profile-username">USER</h2>
-<!-- НОВОЕ: КОРОНА В ПРОФИЛЕ -->
-<div class="profile-crown-block">
-    <svg class="crown-big" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<!-- Большая корона (появляется если выпала) -->
+<div class="profile-crown-large" id="profile-crown-large" style="display: none;">
+    <svg class="crown-big-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <circle cx="50" cy="50" r="48" fill="#fff"/>
         <path d="M18 66 L12 30 L32 46 L50 20 L68 46 L88 30 L82 66 Z" fill="#000"/>
         <rect x="18" y="66" width="64" height="12" rx="2" fill="#000"/>
@@ -289,9 +286,19 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
         <circle cx="50" cy="17" r="4" fill="#000"/>
         <circle cx="88" cy="27" r="4" fill="#000"/>
     </svg>
-    <div class="crown-value" id="profile-shards">0</div>
-    <div class="crown-label">ЧЕРЕПКИ</div>
 </div>
+
+<div class="profile-shards-row">
+    <div class="currency-box">
+        <div class="currency-icon">💀</div>
+        <div class="currency-val" id="profile-shards">0</div>
+    </div>
+    <div class="currency-box">
+        <div class="currency-icon">⭐</div>
+        <div class="currency-val" id="profile-stars">0</div>
+    </div>
+</div>
+
 <div class="stat-row"><span>MAX SCORE:</span> <span class="stat-val" id="stat-score">0</span></div>
 <div class="stat-row"><span>MAX COMBO:</span> <span class="stat-val" id="stat-combo">x0</span></div>
 <div class="stat-row"><span>WINS (PERFECT):</span> <span class="stat-val" id="stat-wins">0</span></div>
@@ -300,19 +307,26 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 </div>
 </div>
 
-<!-- НОВОЕ: ЭКРАН РУЛЕТКИ -->
+<!-- ЭКРАН РУЛЕТКИ -->
 <div id="roulette-screen" class="full-screen-overlay">
     <div class="roulette-container">
         <div class="roulette-title">КОЛЕСО УДАЧИ</div>
         <div class="roulette-display">
             <div class="roulette-pointer">▼</div>
             <div class="roulette-wheel" id="roulette-wheel">
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(30deg) translateY(-88px) rotate(-30deg)">1</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(90deg) translateY(-88px) rotate(-90deg)">2</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(150deg) translateY(-88px) rotate(-150deg)">3</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(210deg) translateY(-88px) rotate(-210deg)">1</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(270deg) translateY(-88px) rotate(-270deg)">2</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(330deg) translateY(-88px) rotate(-330deg)">3</div>
+                <!-- 12 секторов: 9 черепков, 1 звезды (индекс 9), 1 черепок (индекс 10), 1 корона (индекс 11) -->
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(15deg) translateY(-85px) rotate(-15deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(45deg) translateY(-85px) rotate(-45deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(75deg) translateY(-85px) rotate(-75deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(105deg) translateY(-85px) rotate(-105deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(135deg) translateY(-85px) rotate(-135deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(165deg) translateY(-85px) rotate(-165deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(195deg) translateY(-85px) rotate(-195deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(225deg) translateY(-85px) rotate(-225deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(255deg) translateY(-85px) rotate(-255deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(285deg) translateY(-85px) rotate(-285deg)">⭐</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(315deg) translateY(-85px) rotate(-315deg)">💀</div>
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(345deg) translateY(-85deg) rotate(-345deg)">👑</div>
             </div>
             <div class="wheel-center"></div>
         </div>
@@ -580,12 +594,12 @@ async function handleRegister() {
         showAuthError("USER ALREADY EXISTS"); return;
     }
     const { error } = await supabaseClient.from('bb_users').insert([{
-        username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0
+        username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false
     }]);
     document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
     if (error) { console.error("REGISTER ERROR:", error); showAuthError("FAILED: " + error.message); return; }
     currentUser = user;
-    currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0 };
+    currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false };
     localStorage.setItem('bb_current_user', currentUser);
     updateSidebarUser(); initOnlineCounter(); closeAuth(); startGame();
 }
@@ -621,12 +635,21 @@ async function showProfile() {
         const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
         if (!error && data) currentUserData = data;
     }
-    const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0 };
+    const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false };
     document.getElementById('stat-score').innerText = d.max_score;
     document.getElementById('stat-combo').innerText = 'x' + d.max_combo;
     document.getElementById('stat-wins').innerText = d.wins;
     document.getElementById('stat-games').innerText = d.games;
     document.getElementById('profile-shards').innerText = d.shards || 0;
+    document.getElementById('profile-stars').innerText = d.stars || 0;
+    
+    // Показываем корону, если она есть
+    const crownEl = document.getElementById('profile-crown-large');
+    if (d.has_crown) {
+        crownEl.style.display = 'flex';
+    } else {
+        crownEl.style.display = 'none';
+    }
 }
 
 function closeProfile() {
@@ -1205,7 +1228,7 @@ let lastTime = 0;
 function animate(time) { if (time - lastTime > 50) { drawMatrix(); lastTime = time; } requestAnimationFrame(animate); }
 requestAnimationFrame(animate);
 
-// ===== НОВОЕ: РУЛЕТКА =====
+// ===== РУЛЕТКА =====
 let rouletteTimerInterval = null;
 let currentRotation = 0;
 let isSpinning = false;
@@ -1269,13 +1292,36 @@ async function spinRoulette() {
     btn.disabled = true; btn.innerText = 'ВРАЩЕНИЕ...'; resultEl.innerText = '';
     
     const wheel = document.getElementById('roulette-wheel');
-    const values = [1, 2, 3, 1, 2, 3];
-    const segmentIndex = Math.floor(Math.random() * 6);
-    const result = values[segmentIndex];
     
-    const targetBase = -(segmentIndex * 60 + 30);
-    const spins = 5 + Math.floor(Math.random() * 3);
-    const randomOffset = (Math.random() - 0.5) * 25;
+    // --- ЛОГИКА ШАНСОВ ---
+    let segmentIndex = 0;
+    let resultType = 'shard';
+    let shardAmount = 1;
+    let starAmount = 0;
+    let crownWon = false;
+
+    const rand = Math.random();
+    if (rand < 0.01) { // 1% Корона
+        resultType = 'crown';
+        crownWon = true;
+        segmentIndex = 11; // Индекс короны на колесе
+    } else if (rand < 0.06) { // 5% Звезды (1 к 20)
+        resultType = 'stars';
+        starAmount = 3;
+        segmentIndex = 9; // Индекс звезд на колесе
+    } else { // Черепки
+        resultType = 'shard';
+        shardAmount = Math.floor(Math.random() * 3) + 1; // 1, 2 или 3
+        // Рандомный индекс среди черепков (все кроме 9 и 11)
+        const shardIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10];
+        segmentIndex = shardIndices[Math.floor(Math.random() * shardIndices.length)];
+    }
+    // ---------------------
+
+    // Анимация колеса (12 секторов по 30 градусов)
+    const targetBase = -(segmentIndex * 30 + 15);
+    const spins = 6 + Math.floor(Math.random() * 3);
+    const randomOffset = (Math.random() - 0.5) * 20;
     const currentMod = ((currentRotation % 360) + 360) % 360;
     const desiredMod = ((targetBase + randomOffset) % 360 + 360) % 360;
     let delta = desiredMod - currentMod;
@@ -1289,19 +1335,31 @@ async function spinRoulette() {
     if (tg) tg.HapticFeedback.impactOccurred('medium');
     
     setTimeout(async () => {
-        const newShards = (currentUserData.shards || 0) + result;
-        const nowIso = new Date().toISOString();
+        let updateData = { last_roulette: new Date().toISOString() };
         
+        if (resultType === 'shard') {
+            updateData.shards = (currentUserData.shards || 0) + shardAmount;
+            resultEl.innerHTML = `+${shardAmount} 💀`;
+        } else if (resultType === 'stars') {
+            updateData.stars = (currentUserData.stars || 0) + starAmount;
+            resultEl.innerHTML = `+${starAmount} ⭐`;
+        } else if (resultType === 'crown') {
+            updateData.has_crown = true;
+            resultEl.innerHTML = `👑 КОРОНА! 👑`;
+        }
+
         const { error } = await supabaseClient
             .from('bb_users')
-            .update({ shards: newShards, last_roulette: nowIso })
+            .update(updateData)
             .eq('username', currentUser);
             
         if (!error) {
-            currentUserData.shards = newShards; currentUserData.last_roulette = nowIso;
-            resultEl.innerHTML = `+${result} 👑`;
+            // Обновляем локальные данные
+            Object.assign(currentUserData, updateData);
             if (tg) tg.HapticFeedback.notificationOccurred('success');
-        } else { resultEl.innerText = 'ОШИБКА СОХРАНЕНИЯ'; }
+        } else { 
+            resultEl.innerText = 'ОШИБКА СОХРАНЕНИЯ'; 
+        }
         
         isSpinning = false; btn.disabled = false; updateRouletteUI();
     }, 4200);
