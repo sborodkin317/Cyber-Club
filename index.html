@@ -583,20 +583,25 @@
         let availablePieces = [];
         let isAnimating = false;
         
-        // === ОБНОВЛЕННЫЙ НАБОР ФИГУР (ДОБАВЛЕНЫ 3x2 И 2x3) ===
         const shapes = [
             [[1, 1]], [[1], [1]], [[1, 1], [1, 1]],
             [[1, 1, 1]], [[1], [1], [1]],
             [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
             [[1, 1, 1], [0, 1, 0]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
-            [[1, 1, 1], [1, 1, 1], [1, 1, 1]], // 3x3
-            [[1, 1], [1, 1], [1, 1]],           // 3x2 (вертикальный)
-            [[1, 1, 1], [1, 1, 1]]              // 2x3 (горизонтальный)
+            [[1, 1, 1], [1, 1, 1], [1, 1, 1]], 
+            [[1, 1], [1, 1], [1, 1]],           
+            [[1, 1, 1], [1, 1, 1]]              
         ];
 
         let draggedPieceInfo = null;
         let dragGhostEl = null;
         let highlightedCells = [];
+        
+        // === ОПТИМИЗАЦИЯ: КЭШИРУЕМ ЭЛЕМЕНТЫ И ДОБАВЛЯЕМ ТРОТТЛИНГ ===
+        let cellElements = [];
+        let lastTargetRow = -1;
+        let lastTargetCol = -1;
+        let dragRaf = null;
 
         async function startGame() {
             document.getElementById('auth-screen').classList.remove('active');
@@ -655,7 +660,6 @@
         }
 
         function generatePieces() {
-            // Пытаемся найти комбинацию из 3 фигур, которую МОЖНО ПОСТАВИТЬ ЦЕЛИКОМ
             for (let attempt = 0; attempt < 100; attempt++) {
                 let pool = [...shapes];
                 for (let i = pool.length - 1; i > 0; i--) {
@@ -671,14 +675,12 @@
                     }
                 }
 
-                // Симуляция: проверяем, все ли 3 кубика можно поставить
                 if (canPlaceAllSequentially(selected, board)) {
                     availablePieces = selected.map(shape => ({ shape, placed: false }));
                     return;
                 }
             }
 
-            // Спасательный круг
             availablePieces = [
                 { shape: [[1]], placed: false },
                 { shape: [[1, 1]], placed: false },
@@ -686,12 +688,11 @@
             ];
         }
 
-        // Алгоритм симуляции (Backtracking) — проверяет, можно ли поставить все 3 кубика
         function canPlaceAllSequentially(pieces, startBoard) {
             let simBoard = startBoard.map(row => [...row]);
             
             function backtrack(pieceIndex) {
-                if (pieceIndex === pieces.length) return true; // Все кубики поставлены!
+                if (pieceIndex === pieces.length) return true; 
                 let shape = pieces[pieceIndex];
                 
                 let validMoves = [];
@@ -703,20 +704,17 @@
                     }
                 }
                 
-                // Перемешиваем варианты, чтобы не всегда ставить в левый верхний угол
                 validMoves.sort(() => Math.random() - 0.5);
                 
                 for (let move of validMoves) {
-                    // Ставим
                     for (let sr = 0; sr < shape.length; sr++) {
                         for (let sc = 0; sc < shape[0].length; sc++) {
                             if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 1;
                         }
                     }
                     
-                    if (backtrack(pieceIndex + 1)) return true; // Пробуем следующий
+                    if (backtrack(pieceIndex + 1)) return true; 
                     
-                    // Откатываем назад (backtrack)
                     for (let sr = 0; sr < shape.length; sr++) {
                         for (let sc = 0; sc < shape[0].length; sc++) {
                             if (shape[sr][sc] === 1) simBoard[move.r + sr][move.c + sc] = 0;
@@ -744,6 +742,7 @@
         function renderBoard() {
             const gridEl = document.getElementById('grid');
             gridEl.innerHTML = '';
+            cellElements = []; // Обнуляем кэш элементов
             for (let r = 0; r < boardSize; r++) {
                 for (let c = 0; c < boardSize; c++) {
                     const cell = document.createElement('div');
@@ -751,6 +750,7 @@
                     if (board[r][c] === 1) cell.classList.add('filled');
                     cell.dataset.row = r; cell.dataset.col = c;
                     gridEl.appendChild(cell);
+                    cellElements.push(cell); // Записываем в кэш
                 }
             }
         }
@@ -782,6 +782,10 @@
             e.preventDefault();
             if (tg) tg.HapticFeedback.selectionChanged();
             
+            // Сбрасываем кэш позиции
+            lastTargetRow = -1;
+            lastTargetCol = -1;
+            
             const rect = pieceEl.getBoundingClientRect();
             draggedPieceInfo = { index, shape, el: pieceEl, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
             
@@ -805,7 +809,6 @@
             document.addEventListener('pointerup', onDragEnd);
         }
 
-        // Кубик выше пальца на 60 пикселей
         function updateGhostPosition(x, y) {
             if (!dragGhostEl) return;
             const ghostX = x - draggedPieceInfo.offsetX;
@@ -813,10 +816,20 @@
             dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
         }
 
+        // === УСКОРЕННЫЙ ON_DRAG_MOVE (ТРОТТЛИНГ) ===
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
+            
+            // 1. Двигаем сам кубик МГНОВЕННО (без задержек)
             updateGhostPosition(e.clientX, e.clientY);
-            highlightPlacement();
+            
+            // 2. Тяжелую подсветку сетки выполняем максимум 60 раз в секунду (через requestAnimationFrame)
+            if (!dragRaf) {
+                dragRaf = requestAnimationFrame(() => {
+                    highlightPlacement();
+                    dragRaf = null;
+                });
+            }
         }
 
         function getTargetCell() {
@@ -830,10 +843,28 @@
         }
 
         function highlightPlacement() {
-            clearHighlights();
             if (!draggedPieceInfo) return;
+            
             const target = getTargetCell();
-            if (!target) return;
+            
+            // Если курсор/палец ушел за пределы поля
+            if (!target) {
+                if (lastTargetRow !== -1) {
+                    clearHighlights();
+                    lastTargetRow = -1;
+                    lastTargetCol = -1;
+                }
+                return;
+            }
+            
+            // Если палец просто водим внутри одной и той же клетки, НЕ ПЕРЕРИСОВЫВАЕМ (экономия ресурсов)
+            if (target.row === lastTargetRow && target.col === lastTargetCol) return;
+            
+            lastTargetRow = target.row;
+            lastTargetCol = target.col;
+
+            clearHighlights();
+            
             const shape = draggedPieceInfo.shape;
             let firstBlockRow = -1, firstBlockCol = -1;
             for (let r = 0; r < shape.length; r++) {
@@ -845,12 +876,14 @@
             const startRow = target.row - firstBlockRow;
             const startCol = target.col - firstBlockCol;
             if (startRow < 0 || startCol < 0 || startRow + shape.length > boardSize || startCol + shape[0].length > boardSize) return;
+            
             const canPlace = canPlacePieceOnBoard(shape, startRow, startCol, board);
-            const cellEls = document.getElementById('grid').querySelectorAll('.cell');
+            
+            // Используем заранее закэшированный массив cellElements вместо querySelectorAll
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (shape[r][c] === 1) {
-                        const cell = cellEls[(startRow + r) * boardSize + (startCol + c)];
+                        const cell = cellElements[(startRow + r) * boardSize + (startCol + c)];
                         if (cell) { cell.classList.add(canPlace ? 'valid-placement' : 'invalid-placement'); highlightedCells.push(cell); }
                     }
                 }
@@ -864,6 +897,12 @@
 
         function onDragEnd(e) {
             if (!draggedPieceInfo) return;
+            
+            if (dragRaf) {
+                cancelAnimationFrame(dragRaf);
+                dragRaf = null;
+            }
+            
             const target = getTargetCell();
             let placed = false;
             if (target) {
