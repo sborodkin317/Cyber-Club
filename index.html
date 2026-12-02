@@ -1185,6 +1185,7 @@ async function showLeaderboard(){
   document.getElementById('leaderboard-screen').classList.add('active');
   stopGameMatrix();
   
+  // По умолчанию всегда открываем "СЕГОДНЯ" (основная таблица)
   currentLeaderboardTab='today';
   document.getElementById('lb-tab-today').classList.add('active');
   document.getElementById('lb-tab-yesterday').classList.remove('active');
@@ -1214,7 +1215,7 @@ async function loadLeaderboardData(tab){
   const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
 
   if(tab==='today'){
-    subtitle.innerText='ОБНУЛЕНИЕ В 00:00';
+    subtitle.innerText='ОБНУЛЕНИЕ В 00:00 (ОСНОВНАЯ ТАБЛИЦА)';
     const{data,error}=await supabaseClient
       .from('bb_users')
       .select('username, daily_score, created_at, has_crown')
