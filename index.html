@@ -147,9 +147,9 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 .crown-big-svg { width: 120px; height: 120px; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.6)); animation: crownPulse 2s infinite alternate; }
 @keyframes crownPulse { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
 .profile-shards-row { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
-.currency-box { display: flex; flex-direction: column; align-items: center; background: #111; border: 1px solid #333; padding: 10px 15px; border-radius: 8px; min-width: 80px; }
-.currency-icon { font-size: 24px; margin-bottom: 5px; }
-.currency-val { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 900; color: #fff; }
+.currency-box { display: flex; flex-direction: column; align-items: center; background: #111; border: 1px solid #333; padding: 10px 15px; border-radius: 8px; min-width: 100px; box-shadow: 0 0 15px rgba(255,255,255,0.1); }
+.currency-icon { font-size: 32px; margin-bottom: 5px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+.currency-val { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 900; color: #fff; }
 
 /* ===== РУЛЕТКА ===== */
 .roulette-container {
@@ -167,13 +167,13 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
     background: conic-gradient(
         #161616 0deg 30deg, #2c2c2c 30deg 60deg, #161616 60deg 90deg, #2c2c2c 90deg 120deg,
         #161616 120deg 150deg, #2c2c2c 150deg 180deg, #161616 180deg 210deg, #2c2c2c 210deg 240deg,
-        #161616 240deg 270deg, #3a3100 270deg 300deg, #161616 300deg 330deg, #4a3b00 330deg 360deg
+        #161616 240deg 270deg, #4a0a0a 270deg 300deg, /* Темно-красный сектор для Большого Черепка */
+        #161616 300deg 330deg, #4a3b00 330deg 360deg /* Золотой сектор для Короны */
     );
     border: 4px solid #fff; position: relative; box-shadow: 0 0 40px rgba(255,255,255,0.4), inset 0 0 30px rgba(0,0,0,0.8);
     will-change: transform; z-index: 2;
 }
 .wheel-label { position: absolute; top: 50%; left: 50%; font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #fff; pointer-events: none; line-height: 1; display: flex; justify-content: center; align-items: center; }
-.wheel-center { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; background: #fff; border-radius: 50%; box-shadow: 0 0 20px #fff; z-index: 5; }
 .roulette-result { font-family: 'Cinzel', serif; font-size: 24px; color: #fff; min-height: 40px; text-shadow: 0 0 20px #fff; margin-bottom: 15px; letter-spacing: 2px; text-align: center; }
 .roulette-timer { font-family: 'Courier New', monospace; font-size: 13px; color: #888; margin-top: 12px; text-align: center; min-height: 16px; }
 </style>
@@ -288,14 +288,11 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
     </svg>
 </div>
 
+<!-- Счетчик черепков -->
 <div class="profile-shards-row">
     <div class="currency-box">
         <div class="currency-icon">💀</div>
         <div class="currency-val" id="profile-shards">0</div>
-    </div>
-    <div class="currency-box">
-        <div class="currency-icon">⭐</div>
-        <div class="currency-val" id="profile-stars">0</div>
     </div>
 </div>
 
@@ -314,7 +311,7 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
         <div class="roulette-display">
             <div class="roulette-pointer">▼</div>
             <div class="roulette-wheel" id="roulette-wheel">
-                <!-- 12 секторов: 9 черепков, 1 звезды (индекс 9), 1 черепок (индекс 10), 1 корона (индекс 11) -->
+                <!-- 12 секторов: 9 обычных черепков, 1 большой черепок (x5), 1 обычный, 1 корона -->
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(15deg) translateY(-85px) rotate(-15deg)">💀</div>
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(45deg) translateY(-85px) rotate(-45deg)">💀</div>
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(75deg) translateY(-85px) rotate(-75deg)">💀</div>
@@ -324,9 +321,11 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(195deg) translateY(-85px) rotate(-195deg)">💀</div>
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(225deg) translateY(-85px) rotate(-225deg)">💀</div>
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(255deg) translateY(-85px) rotate(-255deg)">💀</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(285deg) translateY(-85px) rotate(-285deg)">⭐</div>
+                <!-- Большой черепок (индекс 9) -->
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(285deg) translateY(-85px) rotate(-285deg); font-size: 28px; color: #ff5555; text-shadow: 0 0 15px red;">💀x5</div>
                 <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(315deg) translateY(-85px) rotate(-315deg)">💀</div>
-                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(345deg) translateY(-85deg) rotate(-345deg)">👑</div>
+                <!-- Корона (индекс 11) -->
+                <div class="wheel-label" style="transform: translate(-50%,-50%) rotate(345deg) translateY(-85px) rotate(-345deg)">👑</div>
             </div>
             <div class="wheel-center"></div>
         </div>
@@ -641,7 +640,6 @@ async function showProfile() {
     document.getElementById('stat-wins').innerText = d.wins;
     document.getElementById('stat-games').innerText = d.games;
     document.getElementById('profile-shards').innerText = d.shards || 0;
-    document.getElementById('profile-stars').innerText = d.stars || 0;
     
     // Показываем корону, если она есть
     const crownEl = document.getElementById('profile-crown-large');
@@ -1297,7 +1295,6 @@ async function spinRoulette() {
     let segmentIndex = 0;
     let resultType = 'shard';
     let shardAmount = 1;
-    let starAmount = 0;
     let crownWon = false;
 
     const rand = Math.random();
@@ -1305,13 +1302,13 @@ async function spinRoulette() {
         resultType = 'crown';
         crownWon = true;
         segmentIndex = 11; // Индекс короны на колесе
-    } else if (rand < 0.06) { // 5% Звезды (1 к 20)
-        resultType = 'stars';
-        starAmount = 3;
-        segmentIndex = 9; // Индекс звезд на колесе
-    } else { // Черепки
+    } else if (rand < 0.06) { // 5% Большой черепок (5 шт)
+        resultType = 'big_shard';
+        shardAmount = 5;
+        segmentIndex = 9; // Индекс большого черепка на колесе
+    } else { // Обычный черепок (1 шт)
         resultType = 'shard';
-        shardAmount = Math.floor(Math.random() * 3) + 1; // 1, 2 или 3
+        shardAmount = 1;
         // Рандомный индекс среди черепков (все кроме 9 и 11)
         const shardIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10];
         segmentIndex = shardIndices[Math.floor(Math.random() * shardIndices.length)];
@@ -1338,11 +1335,11 @@ async function spinRoulette() {
         let updateData = { last_roulette: new Date().toISOString() };
         
         if (resultType === 'shard') {
-            updateData.shards = (currentUserData.shards || 0) + shardAmount;
-            resultEl.innerHTML = `+${shardAmount} 💀`;
-        } else if (resultType === 'stars') {
-            updateData.stars = (currentUserData.stars || 0) + starAmount;
-            resultEl.innerHTML = `+${starAmount} ⭐`;
+            updateData.shards = (currentUserData.shards || 0) + 1;
+            resultEl.innerHTML = `+1 💀`;
+        } else if (resultType === 'big_shard') {
+            updateData.shards = (currentUserData.shards || 0) + 5;
+            resultEl.innerHTML = `<span style="color: #ff5555; text-shadow: 0 0 15px red;">+5 💀 (БОЛЬШОЙ)</span>`;
         } else if (resultType === 'crown') {
             updateData.has_crown = true;
             resultEl.innerHTML = `👑 КОРОНА! 👑`;
