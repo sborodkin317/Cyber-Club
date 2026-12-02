@@ -21,13 +21,15 @@
         }
 
         /* ================= БОКОВОЕ МЕНЮ ================= */
-        .menu-btn { position: fixed; top: 20px; left: 20px; z-index: 200; width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+        /* Изменено top: 20px на top: 80px, чтобы не наезжать на кнопки Telegram */
+        .menu-btn { position: fixed; top: 80px; left: 20px; z-index: 200; width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
         .menu-btn span { width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff; transition: 0.3s; }
         
         .sidebar {
             position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
             background: rgba(5, 5, 5, 0.98); border-right: 2px solid #fff;
-            z-index: 199; transition: 0.3s ease-in-out; padding: 60px 20px;
+            z-index: 199; transition: 0.3s ease-in-out; 
+            padding: 110px 20px 20px 20px; /* Изменено, чтобы контент меню не прятался под шапкой */
             display: flex; flex-direction: column; gap: 15px; box-shadow: 5px 0 30px rgba(255,255,255,0.1);
         }
         .sidebar.open { left: 0; }
@@ -130,8 +132,8 @@
         /* ================= ИГРА ================= */
         #game-screen { 
             position: fixed; inset: 0; z-index: 300; 
-            background: rgba(0, 0, 0, 0.7); /* Прозрачный фон, чтобы видеть Матрицу */
-            backdrop-filter: blur(5px); /* Легкое размытие фона */
+            background: rgba(0, 0, 0, 0.7); 
+            backdrop-filter: blur(5px); 
             display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; touch-action: none; 
         }
         #game-screen.active { display: flex; }
@@ -417,10 +419,18 @@
             if (!user || !pass) { showAuthError("ENTER LOGIN AND PASSWORD"); return; }
             
             document.querySelector('#form-login .auth-btn').innerText = "CHECKING...";
-            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', user).single();
+            
+            // Используем maybeSingle, чтобы не было скрытых ошибок
+            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', user).maybeSingle();
+            
             document.querySelector('#form-login .auth-btn').innerText = "ENTER SYSTEM";
 
-            if (error || !data) {
+            if (error) {
+                console.error("ОШИБКА БАЗЫ:", error);
+                showAuthError(error.message); 
+                return;
+            }
+            if (!data) {
                 showAuthError("USER NOT FOUND");
                 return;
             }
@@ -446,7 +456,9 @@
 
             document.querySelector('#form-register .auth-btn').innerText = "CREATING...";
             
-            const { data: existing } = await supabaseClient.from('bb_users').select('username').eq('username', user).single();
+            // Проверяем, существует ли уже такой пользователь (через maybeSingle)
+            const { data: existing } = await supabaseClient.from('bb_users').select('username').eq('username', user).maybeSingle();
+            
             if (existing) {
                 document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
                 showAuthError("USER ALREADY EXISTS");
@@ -459,7 +471,11 @@
             
             document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
 
-            if (error) { showAuthError("REGISTRATION FAILED: " + error.message); return; }
+            if (error) { 
+                console.error("REGISTER ERROR:", error);
+                showAuthError("FAILED: " + error.message); 
+                return; 
+            }
 
             currentUser = user;
             currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0 };
@@ -499,7 +515,7 @@
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('profile-screen').classList.add('active');
 
-            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).single();
+            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
             if (!error && data) currentUserData = data;
             
             const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0 };
@@ -534,7 +550,6 @@
         let draggedPieceInfo = null;
         let dragGhostEl = null;
         let highlightedCells = [];
-        let dragRaf = null;
 
         async function startGame() {
             document.getElementById('auth-screen').classList.remove('active');
@@ -683,7 +698,6 @@
 
         function updateGhostPosition(x, y) {
             if (!dragGhostEl) return;
-            // Убрали сильный отступ (было -40, стало -10), чтобы кубик летел за пальцем мгновенно
             const ghostX = x - draggedPieceInfo.offsetX;
             const ghostY = y - draggedPieceInfo.offsetY - 10; 
             dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
@@ -691,7 +705,6 @@
 
         function onDragMove(e) {
             if (!draggedPieceInfo) return;
-            // Убрали requestAnimationFrame для мгновенной реакции
             updateGhostPosition(e.clientX, e.clientY);
             highlightPlacement();
         }
