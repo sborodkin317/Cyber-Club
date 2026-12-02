@@ -12,16 +12,19 @@
         :root { --bg-color: #030303; --text-color: #fff; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        body {
+        html, body {
             font-family: 'Montserrat', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            margin: 0; padding: 0; overflow: hidden; user-select: none;
-            height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            margin: 0; padding: 0; 
+            overflow: hidden; 
+            user-select: none;
+            overscroll-behavior: none; /* Запрет оттягивания страницы (bounce) */
+            height: 100dvh; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
 
         /* ================= БОКОВОЕ МЕНЮ ================= */
-        /* Изменено top: 20px на top: 80px, чтобы не наезжать на кнопки Telegram */
         .menu-btn { position: fixed; top: 80px; left: 20px; z-index: 200; width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
         .menu-btn span { width: 100%; height: 3px; background: #fff; box-shadow: 0 0 5px #fff; transition: 0.3s; }
         
@@ -29,7 +32,7 @@
             position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
             background: rgba(5, 5, 5, 0.98); border-right: 2px solid #fff;
             z-index: 199; transition: 0.3s ease-in-out; 
-            padding: 110px 20px 20px 20px; /* Изменено, чтобы контент меню не прятался под шапкой */
+            padding: 110px 20px 20px 20px; 
             display: flex; flex-direction: column; gap: 15px; box-shadow: 5px 0 30px rgba(255,255,255,0.1);
         }
         .sidebar.open { left: 0; }
@@ -134,7 +137,8 @@
             position: fixed; inset: 0; z-index: 300; 
             background: rgba(0, 0, 0, 0.7); 
             backdrop-filter: blur(5px); 
-            display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; touch-action: none; 
+            display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; 
+            touch-action: none; /* Отключает любые жесты браузера внутри игры */
         }
         #game-screen.active { display: flex; }
         
@@ -325,9 +329,17 @@
         
         if (window.Telegram && window.Telegram.WebApp) {
             tg = window.Telegram.WebApp;
-            tg.ready(); tg.expand();
-            tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000');
+            tg.ready(); 
+            tg.expand();
+            tg.setHeaderColor('#000000'); 
+            tg.setBackgroundColor('#000000');
+            
+            // Блокируем свайпы (вертикальные)
             if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+            
+            // ДОБАВЛЕНО: Защита от случайного закрытия свайпом влево/вправо
+            if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+            
             if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch(e) {} }
             
             if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
@@ -337,9 +349,28 @@
             }
         }
 
+        // ДОБАВЛЕНО: Блокировка горизонтальных свайпов для всего документа (iOS Safari)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: false });
+
+        document.addEventListener('touchmove', e => {
+            const touchX = e.changedTouches[0].screenX;
+            const touchY = e.changedTouches[0].screenY;
+            const diffX = Math.abs(touchX - touchStartX);
+            const diffY = Math.abs(touchY - touchStartY);
+            
+            // Если движение больше по горизонтали (свайп влево/вправо) и мы не тащим кубик
+            if (diffX > diffY && !draggedPieceInfo) {
+                e.preventDefault(); // Блокируем системный жест "назад"
+            }
+        }, { passive: false });
+
         let currentUser = localStorage.getItem('bb_current_user') || null;
         let currentUserData = null;
-        let currentGameMaxCombo = 0;
 
         function updateSidebarUser() {
             const userEl = document.getElementById('sidebar-user');
@@ -420,7 +451,6 @@
             
             document.querySelector('#form-login .auth-btn').innerText = "CHECKING...";
             
-            // Используем maybeSingle, чтобы не было скрытых ошибок
             const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', user).maybeSingle();
             
             document.querySelector('#form-login .auth-btn').innerText = "ENTER SYSTEM";
@@ -456,7 +486,6 @@
 
             document.querySelector('#form-register .auth-btn').innerText = "CREATING...";
             
-            // Проверяем, существует ли уже такой пользователь (через maybeSingle)
             const { data: existing } = await supabaseClient.from('bb_users').select('username').eq('username', user).maybeSingle();
             
             if (existing) {
@@ -689,7 +718,6 @@
             pieceEl.classList.add('hidden-piece');
             document.body.appendChild(dragGhostEl);
             
-            // Сразу ставим на место, чтобы не было рывка
             updateGhostPosition(e.clientX, e.clientY);
             
             document.addEventListener('pointermove', onDragMove);
