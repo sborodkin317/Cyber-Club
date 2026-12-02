@@ -270,13 +270,13 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 <div id="announcement-screen">
 <div class="announcement-card">
 <div class="announcement-close" onclick="closeAnnouncement()">×</div>
-<div class="announcement-label">◈ EVENT ◈</div>
-<div class="announcement-title">TOP 1 REWARD</div>
-<div class="announcement-star">⭐</div>
-<div class="announcement-place">1 МЕСТО</div>
-<div class="announcement-subtitle">В ТАБЛИЦЕ ЛИДЕРОВ</div>
-<div class="announcement-prize">200 STARS</div>
-<div class="announcement-prize-label">TELEGRAM STARS</div>
+<div class="announcement-label">◈ ОБНОВЛЕНИЕ ◈</div>
+<div class="announcement-title">ПОЯВИЛИСЬ КВЕСТЫ</div>
+<div class="announcement-star">🎯</div>
+<div class="announcement-subtitle">ВЫПОЛНЯЙ ЗАДАНИЯ</div>
+<div class="announcement-prize">ПОЛУЧАЙ НАГРАДЫ</div>
+<div class="announcement-prize-label">💀 ЧЕРЕПКИ</div>
+<button class="auth-btn" style="margin-top: 25px; background: #00ff88; color: #000; border: 2px solid #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.7);" onclick="closeAnnouncement(); showQuests();">СМОТРЕТЬ</button>
 </div>
 </div>
 
@@ -901,15 +901,17 @@ function renderBoard(){
   }
 }
 
-// ИСПРАВЛЕННЫЙ RENDER TRAY
+// ИСПРАВЛЕННЫЙ RENDER TRAY (Увеличены кубики)
 function renderTray(){
   const trayEl=document.getElementById('tray');trayEl.innerHTML='';
   const grid = document.getElementById('grid');
   const sampleCell = grid.querySelector('.cell');
   
   const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
-  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 20;
-  const scale = Math.min(1, maxPieceWidth / (4 * cellWidth + 6));
+  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 10; // Уменьшен отступ, чтобы влезли большие кубики
+  
+  // Увеличиваем базовый размер на 20%
+  const scale = Math.min(1.2, (maxPieceWidth * 1.2) / (4 * cellWidth + 6));
   
   availablePieces.forEach((pieceObj,index)=>{
     if(pieceObj.placed)return;
@@ -958,6 +960,7 @@ function startDrag(e,index,pieceEl,shape){
   const sampleCell = grid.querySelector('.cell');
   const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
   
+  // Масштаб для точного перетаскивания
   const scale = blockRect.width / cellWidth;
   const offsetX = (e.clientX - blockRect.left) / scale;
   const offsetY = (e.clientY - blockRect.top) / scale;
@@ -997,21 +1000,22 @@ function startDrag(e,index,pieceEl,shape){
   window.addEventListener('pointercancel', onDragEnd);
 }
 
-// ИСПРАВЛЕННЫЙ UPDATE GHOST POSITION
+// ИСПРАВЛЕННЫЙ UPDATE GHOST POSITION (Выше пальца на 80px)
 function updateGhostPosition(x,y){
   if(!dragGhostEl || !draggedPieceInfo)return;
-  const ghostX=x-draggedPieceInfo.offsetX;
-  const ghostY=y-draggedPieceInfo.offsetY;
-  ghostPos.x=ghostX;ghostPos.y=ghostY;
-  dragGhostEl.style.transform=`translate3d(${ghostX}px, ${ghostY}px, 0)`;
+  const ghostX = x - draggedPieceInfo.offsetX;
+  const ghostY = y - draggedPieceInfo.offsetY - 80; // <--- ВЫШЕ ПАЛЬЦА
+  ghostPos.x = ghostX;
+  ghostPos.y = ghostY;
+  dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
 }
 
-let dragRafId=null;
+// ИСПРАВЛЕННЫЙ ON DRAG MOVE (Ускорено, без requestAnimationFrame)
 function onDragMove(e){
   if(!draggedPieceInfo)return;
   e.preventDefault();
   updateGhostPosition(e.clientX,e.clientY);
-  if(!dragRafId){dragRafId=requestAnimationFrame(()=>{highlightPlacement();dragRafId=null;});}
+  highlightPlacement(); // Вызываем напрямую для мгновенной реакции
 }
 
 // ИСПРАВЛЕННЫЙ GET TARGET CELL
