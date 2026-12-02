@@ -200,13 +200,30 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 .rank-2 { color: #c0c0c0; text-shadow: 0 0 10px #c0c0c0, 0 0 20px #c0c0c0; }
 .rank-3 { color: #cd7f32; text-shadow: 0 0 10px #cd7f32, 0 0 20px #cd7f32; }
 
-.lb-name {
+.lb-name-container {
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 10px;
+    overflow: hidden;
+}
+
+.lb-name {
     font-weight: bold;
     font-size: 16px;
     color: #eee;
-    padding-right: 10px;
     text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
+
+/* Время в лидерборде (белое, маленькое, под ником) */
+.lb-age {
+    font-size: 11px;
+    color: #ffffff;
+    opacity: 0.8;
+    font-family: 'Courier New', monospace;
+    margin-top: 2px;
+    display: block;
 }
 
 .lb-score {
@@ -224,6 +241,7 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
     box-shadow: 0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 10px rgba(0, 255, 255, 0.2);
 }
 .lb-row.current-user .lb-name { color: #00ffff; text-shadow: 0 0 8px #00ffff; }
+.lb-row.current-user .lb-age { color: #fff; text-shadow: 0 0 8px #fff; }
 .lb-row.current-user .lb-score { color: #00ffff; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
 .lb-row.current-user .lb-rank { text-shadow: 0 0 10px #00ffff; }
 
@@ -407,6 +425,8 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 <div class="stat-row"><span>MAX COMBO:</span> <span class="stat-val" id="stat-combo">x0</span></div>
 <div class="stat-row"><span>WINS (PERFECT):</span> <span class="stat-val" id="stat-wins">0</span></div>
 <div class="stat-row"><span>GAMES PLAYED:</span> <span class="stat-val" id="stat-games">0</span></div>
+<!-- Время в профиле (неоновое) -->
+<div class="stat-row"><span>ACCOUNT AGE:</span> <span class="stat-val" id="stat-time" style="color: #00ffff; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;">0м</span></div>
 <button class="restart-btn" style="margin-top: 30px; width: 100%;" onclick="closeProfile()">CLOSE</button>
 </div>
 </div>
@@ -720,13 +740,15 @@ async function handleRegister() {
         document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
         showAuthError("USER ALREADY EXISTS"); return;
     }
+    
+    // При создании ставим текущее время для created_at
     const { error } = await supabaseClient.from('bb_users').insert([{
-        username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false
+        username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false, created_at: new Date().toISOString()
     }]);
     document.querySelector('#form-register .auth-btn').innerText = "CREATE ACCOUNT";
     if (error) { console.error("REGISTER ERROR:", error); showAuthError("FAILED: " + error.message); return; }
     currentUser = user;
-    currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false };
+    currentUserData = { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false, created_at: new Date().toISOString() };
     localStorage.setItem('bb_current_user', currentUser);
     updateSidebarUser(); initOnlineCounter(); closeAuth(); startGame();
 }
@@ -748,6 +770,22 @@ function showAuthError(msg) {
     if (tg) tg.HapticFeedback.notificationOccurred('error');
 }
 
+// Подсчет времени с момента регистрации
+function getAccountAge(createdAtStr) {
+    if (!createdAtStr) return 'СЕГОДНЯ';
+    const created = new Date(createdAtStr).getTime();
+    const now = Date.now();
+    const diffSec = Math.floor((now - created) / 1000);
+    if (diffSec < 60) return 'ТОЛЬКО ЧТО';
+    const d = Math.floor(diffSec / 86400);
+    const h = Math.floor((diffSec % 86400) / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    
+    if (d > 0) return `${d}д ${h}ч`;
+    if (h > 0) return `${h}ч ${m}м`;
+    return `${m}м`;
+}
+
 async function showProfile() {
     document.getElementById('sidebar').classList.remove('open');
     if (!currentUser) { playBlockBlast(); return; }
@@ -756,17 +794,22 @@ async function showProfile() {
     document.getElementById('stat-combo').innerText = '...';
     document.getElementById('stat-wins').innerText = '...';
     document.getElementById('stat-games').innerText = '...';
+    document.getElementById('stat-time').innerText = '...';
     document.getElementById('main-menu').style.display = 'none';
     document.getElementById('profile-screen').classList.add('active');
+    
     if (!currentUserData) {
         const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
         if (!error && data) currentUserData = data;
     }
-    const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false };
+    const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false, created_at: null };
     document.getElementById('stat-score').innerText = d.max_score;
     document.getElementById('stat-combo').innerText = 'x' + d.max_combo;
     document.getElementById('stat-wins').innerText = d.wins;
     document.getElementById('stat-games').innerText = d.games;
+    
+    // Время в профиле
+    document.getElementById('stat-time').innerText = getAccountAge(d.created_at);
     document.getElementById('profile-shards').innerText = d.shards || 0;
     
     const crownEl = document.getElementById('profile-crown-large');
@@ -1029,7 +1072,6 @@ function updateGhostPosition(x, y) {
     const ghostY = y - draggedPieceInfo.offsetY;
     ghostPos.x = ghostX;
     ghostPos.y = ghostY;
-    // Добавляем scale(1.15), чтобы кубик при поднятии увеличивался
     dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0) scale(1.15)`;
 }
 
@@ -1038,10 +1080,8 @@ function onDragMove(e) {
     if (!draggedPieceInfo) return;
     e.preventDefault();
     
-    // Мгновенно двигаем визуальный кубик
     updateGhostPosition(e.clientX, e.clientY);
     
-    // Подсветку сетки обновляем в рамках кадра, чтобы не грузить процессор
     if (!dragRafId) {
         dragRafId = requestAnimationFrame(() => {
             highlightPlacement();
@@ -1284,8 +1324,11 @@ async function showLeaderboard() {
     stopGameMatrix();
     const listContainer = document.getElementById('lb-list-container');
     listContainer.innerHTML = '<div class="loading-text">FETCHING DATA...</div>';
-    const { data, error } = await supabaseClient.from('bb_users').select('username, max_score').order('max_score', { ascending: false }).limit(10);
+    
+    // Добавили created_at в запрос
+    const { data, error } = await supabaseClient.from('bb_users').select('username, max_score, created_at').order('max_score', { ascending: false }).limit(10);
     listContainer.innerHTML = '';
+    
     if (error || !data || data.length === 0) {
         listContainer.innerHTML = '<div style="text-align:center; color:#666; padding: 20px;">NO DATA FOUND</div>';
     } else {
@@ -1298,9 +1341,15 @@ async function showLeaderboard() {
             else if (index === 1) rankClass = 'rank-2';
             else if (index === 2) rankClass = 'rank-3';
 
+            // Считаем возраст для каждого игрока
+            const ageStr = getAccountAge(entry.created_at);
+
             row.innerHTML = `
                 <div class="lb-rank ${rankClass}">#${index + 1}</div>
-                <div class="lb-name">${entry.username}</div>
+                <div class="lb-name-container">
+                    <div class="lb-name">${entry.username}</div>
+                    <div class="lb-age">${ageStr}</div>
+                </div>
                 <div class="lb-score">${entry.max_score}</div>
             `;
             
