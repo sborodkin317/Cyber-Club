@@ -381,7 +381,26 @@
                 logoutBtn.style.display = 'none';
             }
         }
-        updateSidebarUser();
+
+        // === АВТО-ЗАГРУЗКА ПРИ СТАРТЕ (ИСПРАВЛЕНИЕ БАГА) ===
+        async function loadUserData() {
+            if (!currentUser) {
+                updateSidebarUser();
+                return;
+            }
+            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
+            if (data && !error) {
+                currentUserData = data;
+            } else {
+                // Если база не нашла пользователя, сбрасываем сессию
+                currentUser = null;
+                localStorage.removeItem('bb_current_user');
+            }
+            updateSidebarUser();
+        }
+        
+        // Запускаем загрузку сразу
+        loadUserData();
 
         // === МАТРИЦА И UI ===
         window.addEventListener('DOMContentLoaded', () => {
@@ -540,8 +559,11 @@
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('profile-screen').classList.add('active');
 
-            const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
-            if (!error && data) currentUserData = data;
+            // Если данных нет (не успели загрузиться), подгружаем прямо сейчас
+            if (!currentUserData) {
+                const { data, error } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
+                if (!error && data) currentUserData = data;
+            }
             
             const d = currentUserData || { max_score: 0, max_combo: 0, wins: 0, games: 0 };
             document.getElementById('stat-score').innerText = d.max_score;
@@ -586,7 +608,13 @@
             isAnimating = false;
             updateScoreUI();
 
-            if (currentUser) {
+            // Защита: если данных нет, подгружаем перед игрой
+            if (currentUser && !currentUserData) {
+                const { data } = await supabaseClient.from('bb_users').select('*').eq('username', currentUser).maybeSingle();
+                if (data) currentUserData = data;
+            }
+
+            if (currentUser && currentUserData) {
                 const newGames = (currentUserData.games || 0) + 1;
                 await supabaseClient.from('bb_users').update({ games: newGames }).eq('username', currentUser);
                 currentUserData.games = newGames;
@@ -606,14 +634,10 @@
             saveGameStats(); 
         }
 
-        // --- ИЗМЕНЕНИЕ 1: БОЛЬШЕ МУСОРА В НАЧАЛЕ ---
         function generateInitialBoard() {
-            // Генерируем от 6 до 9 случайных фигур для старта
             let piecesToPlace = 6 + Math.floor(Math.random() * 4); 
-            
             for (let i = 0; i < piecesToPlace; i++) {
                 let placed = false, attempts = 0;
-                // Увеличили попытки до 100, чтобы точно забить поле
                 while (!placed && attempts < 100) { 
                     const shape = shapes[Math.floor(Math.random() * shapes.length)];
                     const r = Math.floor(Math.random() * (boardSize - shape.length));
@@ -631,7 +655,6 @@
             }
         }
 
-        // --- ИЗМЕНЕНИЕ 2: УМНАЯ СИСТЕМА ВЫДАЧИ ---
         function generatePieces() {
             let pool = [...shapes];
             for (let i = pool.length - 1; i > 0; i--) {
@@ -647,8 +670,6 @@
                 }
             }
 
-            // УМНАЯ ПРОВЕРКА: Если ни одна из 3 фигур не влезает на поле, 
-            // принудительно заменяем одну на 1x1 (спасательный круг)
             let hasValidMove = false;
             for (let i = 0; i < selected.length; i++) {
                 if (canPlaceAnywhere(selected[i], board)) {
@@ -658,13 +679,12 @@
             }
 
             if (!hasValidMove) {
-                selected[0] = [[1]]; // Оставляем шанс на спасение
+                selected[0] = [[1]]; 
             }
 
             availablePieces = selected.map(shape => ({ shape, placed: false }));
         }
 
-        // Вспомогательная функция для умной выдачи
         function canPlaceAnywhere(shape, b) {
             for (let r = 0; r < boardSize; r++) {
                 for (let c = 0; c < boardSize; c++) {
@@ -872,7 +892,7 @@
                         perfectClearCombo++;
                         let perfectBonus = 500 * perfectClearCombo;
                         score += perfectBonus; showPerfectClear(perfectBonus, perfectClearCombo); updateScoreUI();
-                        if (currentUser) {
+                        if (currentUser && currentUserData) {
                             const newWins = (currentUserData.wins || 0) + 1;
                             const newMaxCombo = Math.max(currentUserData.max_combo || 0, perfectClearCombo);
                             await supabaseClient.from('bb_users').update({ wins: newWins, max_combo: newMaxCombo }).eq('username', currentUser);
@@ -936,7 +956,7 @@
         }
 
         async function saveGameStats() {
-            if (!currentUser) return;
+            if (!currentUser || !currentUserData) return;
             if (score > (currentUserData.max_score || 0)) {
                 await supabaseClient.from('bb_users').update({ max_score: score }).eq('username', currentUser);
                 currentUserData.max_score = score;
