@@ -99,28 +99,28 @@ html, body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-c
 .stat-row:last-child { border-bottom: none; }
 .stat-val { color: #fff; font-weight: bold; text-shadow: 0 0 10px #fff; }
 
-/* ЭКРАН ИГРЫ */
-#game-screen { position: fixed; inset: 0; z-index: 300; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; touch-action: none; }
+/* ЭКРАН ИГРЫ (ГЛУХОЙ ЧЕРНЫЙ ФОН) */
+#game-screen { position: fixed; inset: 0; z-index: 300; background: #000000 !important; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 10px; touch-action: none; }
 #game-screen.active { display: flex; }
-#game-matrix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.4; pointer-events: none; }
+#game-matrix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.25; pointer-events: none; }
 .game-header { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; margin-bottom: 15px; text-shadow: 0 0 10px #fff; position: relative; z-index: 10; }
 .game-close { color: #fff; cursor: pointer; font-size: 14px; border: 1px solid #fff; padding: 5px 10px; background: transparent; font-family: 'Courier New'; font-weight: bold; }
-.grid-container { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: rgba(10, 10, 10, 0.95); border: 2px solid #444; padding: 4px; border-radius: 4px; width: 95vw; max-width: 440px; aspect-ratio: 1/1; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.9); z-index: 10; }
-.cell { background: #000; border: 1px solid #222; border-radius: 3px; transition: 0.1s; position: relative; }
+.grid-container { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: #000000; border: 2px solid #333; padding: 4px; border-radius: 4px; width: 95vw; max-width: 440px; aspect-ratio: 1/1; position: relative; box-shadow: 0 0 30px rgba(255,255,255,0.05); z-index: 10; }
+.cell { background: #050505; border: 1px solid #222; border-radius: 3px; transition: 0.1s; position: relative; }
 .cell.filled { background: #fff; border-color: #fff; box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 0 10px rgba(255,255,255,0.6); }
 .cell.valid-placement { background: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.9); box-shadow: 0 0 12px rgba(255,255,255,0.8); }
 .cell.invalid-placement { background: rgba(255, 0, 0, 0.4); border-color: red; box-shadow: 0 0 12px rgba(255, 0, 0, 0.8); }
 .cell.clearing { animation: pixelDissolve 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; z-index: 10; }
 @keyframes pixelDissolve { 0% { background: #fff; transform: scale(1); box-shadow: 0 0 10px #fff; opacity: 1; } 50% { background: #fff; transform: scale(1.1); filter: blur(2px); opacity: 0.8; } 100% { background: #000; transform: scale(0); filter: blur(4px); opacity: 0; border: none; } }
 .floating-score { position: absolute; color: #fff; font-family: 'Courier New', monospace; font-weight: 900; font-size: 22px; text-shadow: 0 0 15px #fff, 0 0 30px #fff; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 20; white-space: nowrap; transform: translate(-50%, -50%); }
-@keyframes floatUp { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } 100% { transform: translate(-50%, -150%) scale(1.2); opacity: 0; } }
+@keyframes floatUp { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } 100% { transform: translate(-150%) scale(1.2); opacity: 0; } }
 .pieces-tray { display: flex; gap: 20px; margin-top: 25px; height: 140px; align-items: center; justify-content: center; width: 100%; max-width: 440px; position: relative; z-index: 10; }
 
-/* Оптимизация кубиков (Мгновенное следование за пальцем) */
+/* Оптимизация кубиков */
 .piece { display: grid; gap: 3px; cursor: grab; touch-action: none; padding: 15px; margin: -15px; z-index: 10; }
 .piece.hidden-piece { opacity: 0; pointer-events: none; }
 .piece .block { width: 32px; height: 32px; background: #fff; border-radius: 4px; box-shadow: 0 0 10px rgba(255,255,255,0.6), inset 0 0 5px rgba(0,0,0,0.3); pointer-events: none; }
-.dragging-piece { position: fixed; top: 0; left: 0; z-index: 999; pointer-events: none; display: grid; gap: 3px; will-change: transform; filter: drop-shadow(0 20px 25px rgba(0,0,0,0.9)); transition: none !important; }
+.dragging-piece { position: fixed; top: 0; left: 0; z-index: 999; pointer-events: none; display: grid; gap: 3px; will-change: transform; transform-origin: center center; transition: none !important; filter: drop-shadow(0 20px 25px rgba(0,0,0,0.9)) drop-shadow(0 0 20px rgba(255,255,255,0.5)); }
 .dragging-piece .block { width: 32px; height: 32px; background: #fff; border-radius: 4px; box-shadow: inset 0 0 5px #000, 0 0 15px rgba(255,255,255,0.9); }
 .game-over-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.95); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 310; border-radius: 4px; }
 .game-over-overlay.active { display: flex; }
@@ -502,10 +502,11 @@ function startGameMatrix() {
 
     if (gameMatrixInterval) clearInterval(gameMatrixInterval);
     gameMatrixInterval = setInterval(() => {
-        mctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        // Делаем затухание чуть плотнее, чтобы фон был черным, а не серым
+        mctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; 
         mctx.fillRect(0, 0, c.width, c.height);
-        mctx.fillStyle = '#fff'; // Белый цвет
-        mctx.shadowBlur = 5;     // Белое свечение
+        mctx.fillStyle = '#fff';
+        mctx.shadowBlur = 5;
         mctx.shadowColor = '#fff';
         mctx.font = fontSize + 'px monospace';
         for (let i = 0; i < drops.length; i++) {
@@ -943,7 +944,8 @@ function updateGhostPosition(x, y) {
     const ghostY = y - draggedPieceInfo.offsetY;
     ghostPos.x = ghostX;
     ghostPos.y = ghostY;
-    dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
+    // Добавляем scale(1.15), чтобы кубик при поднятии увеличивался
+    dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0) scale(1.15)`;
 }
 
 let dragRafId = null;
