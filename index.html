@@ -741,7 +741,6 @@ async function handleRegister() {
         showAuthError("USER ALREADY EXISTS"); return;
     }
     
-    // При создании ставим текущее время для created_at
     const { error } = await supabaseClient.from('bb_users').insert([{
         username: user, password: pass1, max_score: 0, max_combo: 0, wins: 0, games: 0, shards: 0, stars: 0, has_crown: false, created_at: new Date().toISOString()
     }]);
@@ -772,7 +771,7 @@ function showAuthError(msg) {
 
 // Подсчет времени с момента регистрации
 function getAccountAge(createdAtStr) {
-    if (!createdAtStr) return 'СЕГОДНЯ';
+    if (!createdAtStr) return 'ТОЛЬКО ЧТО';
     const created = new Date(createdAtStr).getTime();
     const now = Date.now();
     const diffSec = Math.floor((now - created) / 1000);
@@ -1316,21 +1315,40 @@ async function saveGameStats() {
 }
 
 async function showLeaderboard() {
+    document.getElementById('sidebar').classList.remove('open'); // Принудительно закрываем сайдбар
     document.getElementById('game-screen').classList.remove('active');
     document.getElementById('main-menu').style.display = 'none';
     document.getElementById('profile-screen').classList.remove('active');
     document.getElementById('roulette-screen').classList.remove('active');
     document.getElementById('leaderboard-screen').classList.add('active');
     stopGameMatrix();
+    
     const listContainer = document.getElementById('lb-list-container');
     listContainer.innerHTML = '<div class="loading-text">FETCHING DATA...</div>';
     
-    // Добавили created_at в запрос
-    const { data, error } = await supabaseClient.from('bb_users').select('username, max_score, created_at').order('max_score', { ascending: false }).limit(10);
+    // Пытаемся загрузить с временем. Если колонки created_at нет - грузим без нее.
+    let data = null;
+    let error = null;
+    
+    try {
+        const res = await supabaseClient.from('bb_users').select('username, max_score, created_at').order('max_score', { ascending: false }).limit(10);
+        data = res.data;
+        error = res.error;
+        
+        // Если ошибка из-за отсутствия колонки created_at, делаем запрос без нее
+        if (error && error.message.includes('created_at')) {
+            const fallbackRes = await supabaseClient.from('bb_users').select('username, max_score').order('max_score', { ascending: false }).limit(10);
+            data = fallbackRes.data;
+            error = fallbackRes.error;
+        }
+    } catch (e) {
+        error = e;
+    }
+    
     listContainer.innerHTML = '';
     
     if (error || !data || data.length === 0) {
-        listContainer.innerHTML = '<div style="text-align:center; color:#666; padding: 20px;">NO DATA FOUND</div>';
+        listContainer.innerHTML = `<div style="text-align:center; color:#666; padding: 20px;">ДАННЫЕ НЕ НАЙДЕНЫ<br><small>${error ? error.message : ''}</small></div>`;
     } else {
         data.forEach((entry, index) => {
             const row = document.createElement('div');
@@ -1341,14 +1359,14 @@ async function showLeaderboard() {
             else if (index === 1) rankClass = 'rank-2';
             else if (index === 2) rankClass = 'rank-3';
 
-            // Считаем возраст для каждого игрока
-            const ageStr = getAccountAge(entry.created_at);
+            // Считаем возраст, если есть created_at
+            const ageStr = entry.created_at ? getAccountAge(entry.created_at) : '';
 
             row.innerHTML = `
                 <div class="lb-rank ${rankClass}">#${index + 1}</div>
                 <div class="lb-name-container">
                     <div class="lb-name">${entry.username}</div>
-                    <div class="lb-age">${ageStr}</div>
+                    ${ageStr ? `<div class="lb-age">${ageStr}</div>` : ''}
                 </div>
                 <div class="lb-score">${entry.max_score}</div>
             `;
