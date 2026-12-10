@@ -125,6 +125,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle
 #knife-canvas{width:100%;height:100%;display:block}
 .knife-hdr{position:absolute;top:0;left:0;right:0;padding:12px 18px;display:flex;justify-content:space-between;align-items:flex-start;font-family:'Courier New';font-size:12px;color:#fff;pointer-events:none;z-index:10;text-shadow:0 0 10px #fff}
 .knife-score-lbl{font-family:'Cinzel';font-size:38px;font-weight:900;text-shadow:0 0 20px #fff,0 0 40px #f0f;position:absolute;left:50%;transform:translateX(-50%);top:10px}
+.knife-knives-left{font-family:'Cinzel';font-size:18px;font-weight:900;color:#fff;text-shadow:0 0 15px #fff;padding:5px 12px;border:2px solid #fff;border-radius:8px;background:rgba(0,0,0,.6);transition:transform .2s,color .2s}
+.knife-boss-name{font-family:'Courier New';font-size:11px;letter-spacing:1px;margin-top:4px}
+.knife-bosses{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:40px;z-index:5;pointer-events:none}
+.knife-boss-avatar{width:50px;height:50px;opacity:.25;transition:.4s}
+.knife-boss-avatar.defeated{opacity:1}
+.knife-boss-avatar.active{opacity:1;animation:pulse 1s infinite alternate}
+.knife-boss-avatar svg{width:100%;height:100%}
 .knife-over{position:absolute;inset:0;background:radial-gradient(circle,rgba(40,0,40,.97),rgba(0,0,0,.99));display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:20px}
 .knife-over.active{display:flex}
 .knife-over-title{font-family:'Cinzel';font-size:46px;font-weight:900;color:#fff;text-shadow:0 0 20px #fff,0 0 40px #f0f;margin-bottom:20px;letter-spacing:3px}
@@ -203,10 +210,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle
 <div id="knife-screen">
 <canvas id="knife-canvas"></canvas>
 <div class="knife-hdr">
-<div>STAGE: <span id="knife-stage">1</span><br>KNIVES: <span id="knife-count">0/3</span></div>
+<div>
+<div style="font-family:'Cinzel';font-size:13px;letter-spacing:2px">STAGE <span id="knife-stage">1</span></div>
+<div class="knife-boss-name" id="knife-boss-name"></div>
+</div>
 <div class="knife-score-lbl" id="knife-score-display">0</div>
+<div style="display:flex;gap:8px;align-items:center;pointer-events:auto">
+<div class="knife-knives-left" id="knife-knives-left">🔪 0</div>
 <button class="close-btn" onclick="closeKnifeGame()">[X]</button>
 </div>
+</div>
+<div class="knife-bosses" id="knife-bosses"></div>
 <div class="knife-over" id="knife-gameover">
 <div class="knife-over-title">GAME OVER</div>
 <div class="knife-stat">
@@ -314,7 +328,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle
 const SUPABASE_URL='https://lhcyouhcskndufrihoyc.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_5PjM_5OZNdWBBILjyksWqw_m50bnm8G';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-
 let tg=null;
 if(window.Telegram&&window.Telegram.WebApp){
   tg=window.Telegram.WebApp;
@@ -322,20 +335,17 @@ if(window.Telegram&&window.Telegram.WebApp){
   if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();
   if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
     const u=tg.initDataUnsafe.user.first_name||tg.initDataUnsafe.user.username||'GUEST';
-    document.getElementById('tg-welcome-msg').innerText=`WELCOME, ${u.toUpperCase()}`;
-    document.getElementById('reg-user').value=u;
+    $('tg-welcome-msg').innerText=`WELCOME, ${u.toUpperCase()}`;
+    $('reg-user').value=u;
   }
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
-
 let currentUser=localStorage.getItem('bb_user')||null;
 let currentUserData=null;
 let onlineChannel=null;
 let pendingIntent=null;
-
 const matrixChars='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const $=id=>document.getElementById(id);
-
+function $(id){return document.getElementById(id)}
 const mc=$('matrix-canvas'),mx=mc.getContext('2d');
 function rszM(){mc.width=innerWidth;mc.height=innerHeight}
 addEventListener('resize',rszM);rszM();
@@ -357,7 +367,6 @@ function drawM(t){
   requestAnimationFrame(drawM);
 }
 requestAnimationFrame(drawM);
-
 const omc=$('online-matrix'),omx=omc.getContext('2d');
 omc.width=110;omc.height=58;
 let oDrops=[];for(let i=0;i<12;i++)oDrops[i]=Math.random()*-20;
@@ -370,7 +379,6 @@ setInterval(()=>{
     oDrops[i]++;
   }
 },60);
-
 async function initOnline(){
   if(onlineChannel){try{await sb.removeChannel(onlineChannel)}catch(e){}}
   onlineChannel=sb.channel('online-presence',{config:{presence:{key:currentUser?`u_${currentUser}`:`g_${Math.random().toString(36).slice(2,9)}`}}});
@@ -380,13 +388,11 @@ async function initOnline(){
   onlineChannel.on('presence',{event:'leave'},upd);
   onlineChannel.subscribe(async s=>{if(s==='SUBSCRIBED'){await onlineChannel.track({t:Date.now()});upd()}});
 }
-
 function updSidebar(){
   const e=$('sidebar-user'),b=$('logout-btn');
   if(currentUser){e.innerText=`LOGGED: ${currentUser}`;e.style.color='#fff';b.style.display='block'}
   else{e.innerText='NOT LOGGED IN';e.style.color='#888';b.style.display='none'}
 }
-
 async function loadUser(){
   if(!currentUser){updSidebar();return}
   const{data,error}=await sb.from('bb_users').select('*').eq('username',currentUser).maybeSingle();
@@ -394,7 +400,6 @@ async function loadUser(){
   else{currentUser=null;localStorage.removeItem('bb_user')}
   updSidebar();
 }
-
 async function checkDaily(u){
   const t=new Date().toISOString().slice(0,10);
   const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
@@ -405,7 +410,6 @@ async function checkDaily(u){
   u.daily_score=0;u.daily_date=t;
   await sb.from('bb_users').update(up).eq('username',currentUser);
 }
-
 function showOverlay(id){$(id).classList.add('active')}
 function hideOverlay(id){$(id).classList.remove('active')}
 function toggleSidebar(){$('sidebar').classList.toggle('open')}
@@ -417,13 +421,11 @@ function closeRoulette(){hideOverlay('roulette-screen');$('main-menu').style.dis
 function closeLeaderboard(){hideOverlay('leaderboard-screen');$('main-menu').style.display='flex'}
 function closeGameSelect(){hideOverlay('game-select-screen');$('main-menu').style.display='flex'}
 function closeGame(){$('game-screen').classList.remove('active');$('main-menu').style.display='flex';if(gameMatrixInt){clearInterval(gameMatrixInt);gameMatrixInt=null};saveGameStats()}
-
 setTimeout(()=>{
   $('welcome-screen').classList.add('hidden');
   $('main-menu').classList.add('visible');
   setTimeout(()=>showOverlay('announcement-screen'),900);
 },2200);
-
 function switchTab(t){
   $('tab-login').classList.toggle('active',t==='login');
   $('tab-reg').classList.toggle('active',t==='reg');
@@ -432,7 +434,6 @@ function switchTab(t){
   $('auth-error').innerText='';
 }
 function showErr(m){$('auth-error').innerText='[ERR] '+m}
-
 async function handleLogin(){
   const u=$('login-user').value.trim(),p=$('login-pass').value;
   if(!u||!p){showErr('Заполни все поля');return}
@@ -445,7 +446,6 @@ async function handleLogin(){
   await checkDaily(currentUserData);
   updSidebar();initOnline();closeAuth();afterAuth();
 }
-
 async function handleRegister(){
   const u=$('reg-user').value.trim(),p1=$('reg-pass1').value,p2=$('reg-pass2').value;
   if(!u||!p1){showErr('Заполни все поля');return}
@@ -460,14 +460,12 @@ async function handleRegister(){
   localStorage.setItem('bb_user',u);
   updSidebar();initOnline();closeAuth();afterAuth();
 }
-
 function afterAuth(){
   if(pendingIntent==='select'){$('main-menu').style.display='none';showOverlay('game-select-screen')}
   else if(pendingIntent==='knife'){startKnife()}
   else{startGame()}
   pendingIntent=null;
 }
-
 function logout(){
   currentUser=null;currentUserData=null;
   localStorage.removeItem('bb_user');
@@ -478,9 +476,7 @@ function logout(){
   if(knife.animId){cancelAnimationFrame(knife.animId);knife.animId=null}
   initOnline();
 }
-
 loadUser();initOnline();
-
 function showGameSelect(){
   $('sidebar').classList.remove('open');
   if(!currentUser){pendingIntent='select';showOverlay('auth-screen');return}
@@ -489,7 +485,6 @@ function showGameSelect(){
 }
 function launchBlockBlast(){hideOverlay('game-select-screen');startGame()}
 function launchKnifeHit(){hideOverlay('game-select-screen');startKnife()}
-
 async function showProfile(){
   $('sidebar').classList.remove('open');
   if(!currentUser){pendingIntent='select';showOverlay('auth-screen');return}
@@ -512,15 +507,12 @@ async function showProfile(){
     else $('stat-time').innerText=Math.floor(s/86400)+'д';
   }
 }
-
 const QUESTS=[
   {id:'s30k',name:'НАБРАТЬ 30,000 ОЧКОВ',target:30000,reward:10,get:d=>d.max_score||0},
   {id:'g10',name:'СЫГРАТЬ 10 ИГР',target:10,reward:5,get:d=>d.games||0},
   {id:'p3',name:'PERFECT CLEAR x3',target:3,reward:8,get:d=>d.wins||0}
 ];
-
 function getClaimed(){try{return JSON.parse(currentUserData?.claimed_quests||'[]')}catch(e){return[]}}
-
 async function showQuests(){
   $('sidebar').classList.remove('open');
   if(!currentUser){pendingIntent='select';showOverlay('auth-screen');return}
@@ -529,7 +521,6 @@ async function showQuests(){
   showOverlay('quests-screen');
   renderQuests();
 }
-
 function renderQuests(){
   const list=$('quests-list');list.innerHTML='';
   const claimed=getClaimed(),d=currentUserData||{};
@@ -546,7 +537,6 @@ function renderQuests(){
     list.appendChild(div);
   });
 }
-
 async function claimQ(id){
   const q=QUESTS.find(x=>x.id===id);
   if(!q||!currentUserData)return;
@@ -559,7 +549,6 @@ async function claimQ(id){
   Object.assign(currentUserData,up);
   renderQuests();
 }
-
 let rouletteTimer=null,currentRot=0,spinning=false;
 async function playRoulette(){
   $('sidebar').classList.remove('open');
@@ -617,7 +606,6 @@ async function spinRoulette(){
     spinning=false;updateRoulette();
   },4200);
 }
-
 let lbTab='today';
 async function showLeaderboard(){
   $('sidebar').classList.remove('open');
@@ -665,14 +653,12 @@ async function loadLb(){
     c.appendChild(row);
   });
 }
-
 // ============ BLOCK BLAST ============
 const BS=8;
 let board=[],score=0,shownScore=0,perfectCombo=0,combo=0,missed=0,pieces=[],animating=false;
 let dragInfo=null,dragEl=null,hlCells=[],cells=[],lastRow=-1,lastCol=-1,ghostPos={x:0,y:0};
 let dragRaf=null,dragX=0,dragY=0;
 let gameMatrixInt=null;
-
 const SHAPES=[
   [[1]],[[1,1]],[[1],[1]],[[1,1],[1,1]],
   [[1,1,1]],[[1],[1],[1]],[[1,1,1,1]],[[1],[1],[1],[1]],
@@ -680,7 +666,6 @@ const SHAPES=[
   [[1,1],[1,0]],[[1,1],[0,1]],[[1,1,1],[0,1,0]],[[1,1,1],[1,0,0]],
   [[1,1,1],[0,0,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,1],[1,1],[1,1]],[[1,1,1],[1,1,1]]
 ];
-
 function startGameMatrix(){
   const c=$('game-matrix-canvas'),x=c.getContext('2d');
   c.width=innerWidth;c.height=innerHeight;
@@ -696,7 +681,6 @@ function startGameMatrix(){
     }
   },50);
 }
-
 async function startGame(){
   $('game-over').classList.remove('active');
   $('game-screen').classList.add('active');
@@ -714,7 +698,6 @@ async function startGame(){
   board=Array(BS).fill().map(()=>Array(BS).fill(0));
   initBoard();genPieces();renderBoard();renderTray();
 }
-
 function initBoard(){
   const n=3+Math.floor(Math.random()*3);
   for(let i=0;i<n;i++){
@@ -731,7 +714,6 @@ function initBoard(){
     }
   }
 }
-
 function genPieces(){
   let filled=0;for(let r=0;r<BS;r++)for(let c=0;c<BS;c++)if(board[r][c])filled++;
   const ratio=filled/(BS*BS);
@@ -748,7 +730,6 @@ function genPieces(){
   }
   pieces=[{shape:[[1]],placed:false},{shape:[[1]],placed:false},{shape:[[1]],placed:false}];
 }
-
 function canPlaceAll(list,b0){
   const sim=b0.map(r=>[...r]);
   function bt(i){
@@ -765,7 +746,6 @@ function canPlaceAll(list,b0){
   }
   return bt(0);
 }
-
 function canPlace(s,row,col,b){
   for(let r=0;r<s.length;r++)for(let c=0;c<s[0].length;c++)if(s[r][c]){
     const br=row+r,bc=col+c;
@@ -773,7 +753,6 @@ function canPlace(s,row,col,b){
   }
   return true;
 }
-
 function renderBoard(){
   const g=$('grid');g.innerHTML='';cells=[];
   for(let r=0;r<BS;r++)for(let c=0;c<BS;c++){
@@ -782,7 +761,6 @@ function renderBoard(){
     g.appendChild(el);cells.push(el);
   }
 }
-
 function renderTray(){
   const t=$('tray');t.innerHTML='';
   const grid=$('grid'),sc=grid.querySelector('.cell');
@@ -804,7 +782,6 @@ function renderTray(){
     t.appendChild(el);
   });
 }
-
 function startDrag(e,idx,el,shape){
   if(animating||dragInfo)return;
   e.preventDefault();
@@ -835,25 +812,18 @@ function startDrag(e,idx,el,shape){
   window.addEventListener('pointerup',onEnd);
   window.addEventListener('pointercancel',onEnd);
 }
-
 function updGhost(x,y){
   if(!dragEl||!dragInfo)return;
   const gx=x-dragInfo.ox,gy=y-dragInfo.oy-80;
   ghostPos={x:gx,y:gy};
   dragEl.style.transform=`translate3d(${gx}px,${gy}px,0)`;
 }
-
 function onMove(e){
   if(!dragInfo)return;e.preventDefault();
   dragX=e.clientX;dragY=e.clientY;
   if(!dragRaf)dragRaf=requestAnimationFrame(procFrame);
 }
-
-function procFrame(){
-  dragRaf=null;if(!dragInfo)return;
-  updGhost(dragX,dragY);highlight();
-}
-
+function procFrame(){dragRaf=null;if(!dragInfo)return;updGhost(dragX,dragY);highlight()}
 function getTarget(){
   if(!dragInfo)return null;
   const i=dragInfo;
@@ -865,7 +835,6 @@ function getTarget(){
   if(row<0||row>=BS||col<0||col>=BS)return null;
   return{row,col};
 }
-
 function highlight(){
   if(!dragInfo)return;
   const t=getTarget();
@@ -881,9 +850,7 @@ function highlight(){
     if(el){el.classList.add(ok?'valid':'invalid');hlCells.push(el)}
   }
 }
-
 function clearHl(){hlCells.forEach(c=>c.classList.remove('valid','invalid'));hlCells=[]}
-
 function onEnd(e){
   if(!dragInfo)return;
   if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=null}
@@ -906,14 +873,12 @@ function onEnd(e){
   window.removeEventListener('pointercancel',onEnd);
   if(placed){renderBoard();updScore();renderTray();checkLines()}
 }
-
 function updScore(){
   const el=$('score');
   const from=shownScore,to=score,start=performance.now(),dur=300;
   function step(t){
     const p=Math.min((t-start)/dur,1);
-    const v=Math.floor(from+(to-from)*p);
-    el.innerText=v;
+    el.innerText=Math.floor(from+(to-from)*p);
     if(p<1)requestAnimationFrame(step);
     else{shownScore=to;el.innerText=to}
   }
@@ -922,7 +887,6 @@ function updScore(){
   if(combo>0){cEl.innerText=missed>0?`x${combo} (${3-missed}/3)`:`x${combo}`;cEl.style.color='#fff'}
   else{cEl.innerText='x0';cEl.style.color='#555'}
 }
-
 function checkLines(){
   const toClear=[];
   const rows=new Set(),cols=new Set();
@@ -976,7 +940,6 @@ function checkLines(){
     if(!canPlay)gameOver();
   },400);
 }
-
 function floatText(txt,color){
   const el=document.createElement('div');el.className='fs';
   el.style.left='50%';el.style.top='25%';el.style.color=color;
@@ -984,7 +947,6 @@ function floatText(txt,color){
   $('game-screen').appendChild(el);
   setTimeout(()=>el.remove(),1100);
 }
-
 async function gameOver(){
   const prevBest=currentUserData?.max_score||0;
   const isNew=score>prevBest;
@@ -1007,7 +969,6 @@ async function gameOver(){
   },500);
   saveGameStats();
 }
-
 async function saveGameStats(){
   if(!currentUser||!currentUserData)return;
   const today=new Date().toISOString().slice(0,10);
@@ -1022,10 +983,13 @@ async function saveGameStats(){
   if(score>(currentUserData.max_score||0)){up.max_score=score;currentUserData.max_score=score}
   if(Object.keys(up).length)await sb.from('bb_users').update(up).eq('username',currentUser);
 }
-
-// ============ KNIFE HIT ============
-let knife={canvas:null,ctx:null,W:0,H:0,cx:0,cy:0,r:75,angle:0,speed:.8,knives:[],flying:null,stage:1,score:0,thisStage:0,needed:3,state:'idle',animId:null,particles:[],shake:0,flash:0,lastT:0,waitY:0};
-
+// ============ KNIFE HIT V2 ============
+const BOSSES={
+  red:{color:'#ff3344',glow:'#ff0000',name:'CRIMSON',speedMult:1.3},
+  blue:{color:'#00aaff',glow:'#0088ff',name:'AZURE',speedMult:1.5},
+  black:{color:'#ff00ff',glow:'#ff00ff',name:'VOID',speedMult:2.0}
+};
+let knife={canvas:null,ctx:null,W:0,H:0,cx:0,cy:0,r:130,angle:0,speed:.8,knives:[],flying:null,stage:1,score:0,thisStage:0,needed:3,state:'idle',animId:null,particles:[],shake:0,flash:0,lastT:0,waitY:0,isBoss:false,bossId:null,seriesMult:1,bossesDefeated:{red:false,blue:false,black:false},matrixDrops:[]};
 function startKnife(){
   $('knife-screen').classList.add('active');
   $('main-menu').style.display='none';
@@ -1033,46 +997,90 @@ function startKnife(){
   knife.ctx=knife.canvas.getContext('2d');
   resizeKnife();
   addEventListener('resize',resizeKnife);
-  resetKnife();
+  resetKnifeFull();
   knife.lastT=performance.now();
   knife.animId=requestAnimationFrame(kLoop);
   knife.canvas.addEventListener('pointerdown',onKnifeTap);
 }
-
+function resetKnifeFull(){
+  knife.stage=1;knife.score=0;knife.seriesMult=1;
+  knife.bossesDefeated={red:false,blue:false,black:false};
+  $('knife-gameover').classList.remove('active');
+  startStage();
+}
 function resizeKnife(){
   if(!knife.canvas)return;
   const c=knife.canvas;
   c.width=innerWidth;c.height=innerHeight;
   knife.W=c.width;knife.H=c.height;
-  knife.cx=knife.W/2;knife.cy=knife.H*.38;
-  knife.r=Math.max(65,Math.min(95,Math.min(c.width,c.height)*.12));
-  knife.waitY=knife.H-130;
+  knife.cx=knife.W/2;knife.cy=knife.H*.36;
+  knife.r=Math.max(100,Math.min(140,Math.min(c.width,c.height)*.16));
+  knife.waitY=knife.H-150;
+  initKnifeMatrix();
 }
-
-function resetKnife(){
-  knife.angle=0;knife.speed=.8;knife.knives=[];knife.flying=null;
-  knife.stage=1;knife.score=0;knife.thisStage=0;knife.needed=3;
+function initKnifeMatrix(){
+  knife.matrixDrops=[];
+  const cols=Math.floor(knife.W/16);
+  for(let i=0;i<cols;i++)knife.matrixDrops[i]=Math.random()*-50;
+}
+function startStage(){
+  knife.thisStage=0;knife.flying=null;knife.knives=[];
   knife.state='playing';knife.particles=[];knife.shake=0;knife.flash=0;
-  knife.waitY=knife.H-130;
-  $('knife-gameover').classList.remove('active');
-  updKnifeUI();
+  knife.waitY=knife.H-150;
+  const s=knife.stage;
+  knife.isBoss=(s%10===0);
+  if(knife.isBoss){
+    const bn=s/10;
+    if(bn===1)knife.bossId='red';
+    else if(bn===2)knife.bossId='blue';
+    else knife.bossId='black';
+    const b=BOSSES[knife.bossId];
+    knife.speed=Math.min(3.5,1.0*b.speedMult*knife.seriesMult);
+    knife.needed=6+bn*2;
+    knife.knives=generatePreplaced(2);
+  }else{
+    knife.bossId=null;
+    const bs=0.8+(s-1)*0.06;
+    knife.speed=Math.min(3.5,bs*knife.seriesMult);
+    let pre=0;
+    if(s===1)pre=0;
+    else if(s===2)pre=2;
+    else if(s===3)pre=3;
+    else pre=4;
+    knife.knives=generatePreplaced(pre);
+    knife.needed=3+Math.min(s,4);
+  }
+  updKnifeUI();renderBosses();
 }
-
+function generatePreplaced(count){
+  const ks=[];
+  for(let i=0;i<count;i++){
+    let ok=false,att=0;
+    while(!ok&&att<100){
+      const la=Math.random()*Math.PI*2;
+      let ov=false;
+      for(const k of ks){let d=Math.abs(k.la-la);if(d>Math.PI)d=Math.PI*2-d;if(d<0.6){ov=true;break}}
+      if(!ov){ks.push({la});ok=true}
+      att++;
+    }
+  }
+  return ks;
+}
 function onKnifeTap(e){
   e.preventDefault();
   if(knife.state!=='playing'||knife.flying)return;
-  knife.flying={y:knife.waitY,vy:-950};
+  if(knife.thisStage>=knife.needed)return;
+  knife.flying={y:knife.waitY,vy:-1000};
 }
-
 function kLoop(t){
-  const dt=Math.min(t-knife.lastT,50);knife.lastT=t;
+  const dt=Math.min(t-knife.lastT,50);
+  knife.lastT=t;
   updKnife(dt);drawKnife();
   knife.animId=requestAnimationFrame(kLoop);
 }
-
 function updKnife(dt){
   const d=dt/1000;
-  if(knife.state==='playing'||knife.state==='transition')knife.angle+=knife.speed*d;
+  if(knife.state==='playing'||knife.state==='victory')knife.angle+=knife.speed*d;
   if(knife.flying){
     knife.flying.y+=knife.flying.vy*d;
     const bot=knife.cy+knife.r-5;
@@ -1083,84 +1091,182 @@ function updKnife(dt){
   knife.shake*=Math.pow(.02,d);
   knife.flash*=Math.pow(.02,d);
 }
-
 function normAng(a){while(a<0)a+=Math.PI*2;while(a>=Math.PI*2)a-=Math.PI*2;return a}
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return Math.abs(d)}
-
 function landK(){
   const la=normAng(Math.PI/2-knife.angle);
   let hit=false;
   for(const k of knife.knives)if(angDiff(k.la,la)<.35){hit=true;break}
   if(hit){
     knife.state='gameover';knife.flying=null;
-    knife.shake=30;knife.flash=1;
-    for(let i=0;i<35;i++){const a=Math.random()*Math.PI*2,s=200+Math.random()*450;knife.particles.push({x:knife.cx,y:knife.cy+knife.r,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:3+Math.random()*4,life:1.5,color:'#f0f'})}
+    knife.shake=35;knife.flash=1;
+    for(let i=0;i<50;i++){
+      const a=Math.random()*Math.PI*2,s=200+Math.random()*500;
+      knife.particles.push({x:knife.cx,y:knife.cy+knife.r,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:3+Math.random()*4,life:1.5,color:'#f0f'});
+    }
     setTimeout(showKnifeOver,900);return;
   }
   knife.knives.push({la});
   knife.score+=10;knife.thisStage++;knife.flying=null;
-  knife.speed=Math.min(knife.speed+.04,2);
-  for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,s=100+Math.random()*200;knife.particles.push({x:knife.cx,y:knife.cy+knife.r-5,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:2+Math.random()*3,life:1})}
-  updKnifeUI();
-  if(knife.thisStage>=knife.needed){knife.state='transition';setTimeout(nextKStage,550)}
+  for(let i=0;i<15;i++){
+    const a=Math.random()*Math.PI*2,s=100+Math.random()*200;
+    knife.particles.push({x:knife.cx,y:knife.cy+knife.r-5,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:2+Math.random()*3,life:1});
+  }
+  updKnifeUI();pulseKnivesLeft();
+  if(knife.thisStage>=knife.needed){knife.state='victory';victoryExplosion()}
 }
-
-function nextKStage(){
-  knife.stage++;knife.thisStage=0;
-  knife.needed=Math.min(2+knife.stage,8);
-  knife.knives=[];knife.speed=Math.min(.8+(knife.stage-1)*.15,2);
-  knife.flying=null;knife.state='playing';knife.score+=50;
+function victoryExplosion(){
+  knife.shake=50;knife.flash=1;
+  const cx=knife.cx,cy=knife.cy;
+  for(let i=0;i<100;i++){
+    const a=Math.random()*Math.PI*2,s=300+Math.random()*700;
+    knife.particles.push({
+      x:cx+(Math.random()-.5)*knife.r*2,
+      y:cy+(Math.random()-.5)*knife.r*2,
+      vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+      size:4+Math.random()*6,life:2.5,
+      color:Math.random()>.5?'#fff':(knife.isBoss?BOSSES[knife.bossId].color:'#f0f')
+    });
+  }
+  if(knife.isBoss){
+    knife.score+=500;
+    knife.bossesDefeated[knife.bossId]=true;
+    knife.seriesMult*=2;
+    renderBosses();
+  }else{knife.score+=50}
   updKnifeUI();
+  setTimeout(()=>{if(knife.state==='victory'){knife.stage++;startStage()}},1000);
 }
-
+function updKnifeUI(){
+  $('knife-stage').innerText=knife.stage;
+  const left=knife.needed-knife.thisStage;
+  $('knife-knives-left').innerHTML=`<span style="color:#f0f">🔪</span> ${left}`;
+  $('knife-score-display').innerText=knife.score;
+  const bn=$('knife-boss-name');
+  if(knife.isBoss&&knife.bossId){
+    bn.innerText='BOSS: '+BOSSES[knife.bossId].name;
+    bn.style.color=BOSSES[knife.bossId].color;
+    bn.style.textShadow=`0 0 10px ${BOSSES[knife.bossId].color}`;
+  }else{bn.innerText=''}
+}
+function pulseKnivesLeft(){
+  const el=$('knife-knives-left');
+  el.style.transform='scale(1.3)';el.style.color='#f0f';
+  setTimeout(()=>{el.style.transform='scale(1)';el.style.color='#fff'},200);
+}
+function renderBosses(){
+  const c=$('knife-bosses');
+  if(!c)return;
+  c.innerHTML='';
+  ['red','blue','black'].forEach(id=>{
+    const b=BOSSES[id];
+    const div=document.createElement('div');
+    div.className='knife-boss-avatar';
+    if(knife.bossesDefeated[id])div.classList.add('defeated');
+    if(knife.bossId===id)div.classList.add('active');
+    const col=(knife.bossesDefeated[id]||knife.bossId===id)?b.color:'#333';
+    const glow=(knife.bossesDefeated[id]||knife.bossId===id)?b.color:'#000';
+    div.innerHTML=`<svg viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="27" fill="#0a0a0a" stroke="${col}" stroke-width="2" style="filter:drop-shadow(0 0 8px ${glow})"/>
+      <path d="M14 22 L22 19 L23 26 Z" fill="${col}" style="filter:drop-shadow(0 0 4px ${glow})"/>
+      <path d="M46 22 L38 19 L37 26 Z" fill="${col}" style="filter:drop-shadow(0 0 4px ${glow})"/>
+      <path d="M16 42 Q30 36 44 42" stroke="${col}" stroke-width="2" fill="none" style="filter:drop-shadow(0 0 4px ${glow})"/>
+    </svg>`;
+    c.appendChild(div);
+  });
+}
 function drawKnife(){
-  const x=knife.ctx,W=knife.W,H=knife.H,cx=knife.cx,cy=knife.cy,r=knife.r;
+  const x=knife.ctx,W=knife.W,H=knife.H;
+  const cx=knife.cx,cy=knife.cy,r=knife.r;
   x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,0.13)';x.font='16px monospace';
+  for(let i=0;i<knife.matrixDrops.length;i++){
+    const ch=matrixChars[Math.floor(Math.random()*matrixChars.length)];
+    x.fillText(ch,i*16,knife.matrixDrops[i]*16);
+    if(knife.matrixDrops[i]*16>H&&Math.random()>.95)knife.matrixDrops[i]=0;
+    knife.matrixDrops[i]++;
+  }
   const bg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);
-  bg.addColorStop(0,'rgba(60,0,80,.45)');bg.addColorStop(.5,'rgba(20,0,30,.15)');bg.addColorStop(1,'rgba(0,0,0,0)');
+  bg.addColorStop(0,'rgba(60,0,80,0.35)');bg.addColorStop(.5,'rgba(20,0,30,0.15)');bg.addColorStop(1,'rgba(0,0,0,0)');
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.save();
   if(knife.shake>.5)x.translate((Math.random()-.5)*knife.shake,(Math.random()-.5)*knife.shake);
   x.save();x.translate(cx,cy);x.rotate(knife.angle);
+  if(knife.isBoss)drawBossBody(x,r,knife.bossId);
+  else drawWoodBody(x,r);
+  x.restore();
+  for(const k of knife.knives){
+    const wa=k.la+knife.angle;
+    drawK(cx+Math.cos(wa)*(r-5),cy+Math.sin(wa)*(r-5),wa);
+  }
+  if(knife.flying)drawK(cx,knife.flying.y,Math.PI/2);
+  else if(knife.state==='playing'&&knife.thisStage<knife.needed)drawK(cx,knife.waitY,Math.PI/2);
+  x.shadowBlur=15;
+  for(const p of knife.particles){
+    x.shadowColor=p.color||'#fff';
+    x.globalAlpha=Math.max(0,p.life);
+    x.fillStyle=p.color||'#fff';
+    x.beginPath();x.arc(p.x,p.y,p.size,0,Math.PI*2);x.fill();
+  }
+  x.globalAlpha=1;x.shadowBlur=0;
+  if(knife.flash>.01){x.fillStyle=`rgba(255,255,255,${knife.flash*.3})`;x.fillRect(0,0,W,H)}
+  x.restore();
+}
+function drawWoodBody(x,r){
   x.shadowBlur=35;x.shadowColor='#fff';
   const g=x.createRadialGradient(0,0,0,0,0,r);
-  g.addColorStop(0,'#1f1f1f');g.addColorStop(1,'#050505');
+  g.addColorStop(0,'#2a1a0a');g.addColorStop(.5,'#1a0f05');g.addColorStop(1,'#0a0500');
   x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
   x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
   x.shadowBlur=0;
-  x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;
-  for(let i=1;i<=4;i++){x.beginPath();x.arc(0,0,r*i/5,0,Math.PI*2);x.stroke()}
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);x.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95);x.stroke()}
-  x.fillStyle='#fff';x.shadowBlur=25;x.shadowColor='#f0f';
-  x.beginPath();x.arc(0,0,6,0,Math.PI*2);x.fill();
-  x.restore();
-  for(const k of knife.knives){const wa=k.la+knife.angle;drawK(cx+Math.cos(wa)*(r-5),cy+Math.sin(wa)*(r-5),wa)}
-  if(knife.flying)drawK(cx,knife.flying.y,Math.PI/2);
-  else if(knife.state==='playing')drawK(cx,knife.waitY,Math.PI/2);
-  x.shadowBlur=15;
-  for(const p of knife.particles){x.shadowColor=p.color||'#fff';x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.color||'#fff';x.beginPath();x.arc(p.x,p.y,p.size,0,Math.PI*2);x.fill()}
-  x.globalAlpha=1;x.shadowBlur=0;
-  if(knife.flash>.01){x.fillStyle=`rgba(255,0,255,${knife.flash*.4})`;x.fillRect(0,0,W,H)}
-  x.restore();
+  x.strokeStyle='rgba(139,69,19,0.35)';
+  for(let i=1;i<=8;i++){x.beginPath();x.arc(0,0,r*i/9,0,Math.PI*2);x.stroke()}
+  x.strokeStyle='rgba(139,69,19,0.25)';x.lineWidth=1;
+  for(let i=0;i<16;i++){
+    const a=i/16*Math.PI*2;
+    x.beginPath();x.moveTo(Math.cos(a)*r*.15,Math.sin(a)*r*.15);x.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95);x.stroke();
+  }
+  x.fillStyle='#fff';x.shadowBlur=20;x.shadowColor='#fff';
+  x.beginPath();x.arc(0,0,8,0,Math.PI*2);x.fill();
+  x.shadowBlur=0;
 }
-
+function drawBossBody(x,r,bossId){
+  const b=BOSSES[bossId];
+  x.shadowBlur=40;x.shadowColor=b.glow;
+  const g=x.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,'#0a0000');g.addColorStop(1,'#000');
+  x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
+  x.strokeStyle=b.color;x.lineWidth=4;x.stroke();
+  x.shadowBlur=0;
+  x.strokeStyle=b.color+'44';x.lineWidth=1;
+  for(let i=1;i<=3;i++){x.beginPath();x.arc(0,0,r*i/4,0,Math.PI*2);x.stroke()}
+  x.shadowBlur=20;x.shadowColor=b.glow;x.fillStyle=b.color;
+  x.beginPath();x.moveTo(-r*.6,-r*.25);x.lineTo(-r*.15,-r*.15);x.lineTo(-r*.2,-r*.05);x.lineTo(-r*.55,-r*.1);x.closePath();x.fill();
+  x.beginPath();x.moveTo(r*.6,-r*.25);x.lineTo(r*.15,-r*.15);x.lineTo(r*.2,-r*.05);x.lineTo(r*.55,-r*.1);x.closePath();x.fill();
+  x.strokeStyle=b.color;x.lineWidth=3;
+  x.beginPath();x.moveTo(-r*.5,r*.35);x.quadraticCurveTo(0,r*.15,r*.5,r*.35);x.stroke();
+  if(bossId==='black'){
+    x.fillStyle=b.color;
+    for(let i=0;i<5;i++){
+      const tx=-r*.4+i*(r*.2);
+      x.beginPath();x.moveTo(tx,r*.25);x.lineTo(tx+r*.08,r*.25);x.lineTo(tx+r*.04,r*.38);x.closePath();x.fill();
+    }
+  }
+  x.fillStyle=b.color;x.beginPath();x.arc(0,0,5,0,Math.PI*2);x.fill();
+  x.shadowBlur=0;
+}
 function drawK(tx,ty,a){
   const x=knife.ctx,len=60;
   const bx=tx+Math.cos(a)*len*.55,by=ty+Math.sin(a)*len*.55;
   const hx=tx+Math.cos(a)*len,hy=ty+Math.sin(a)*len;
   const pa=a+Math.PI/2,px=Math.cos(pa),py=Math.sin(pa);
   x.shadowBlur=15;x.shadowColor='#fff';
-  x.fillStyle='#fff';x.beginPath();x.moveTo(tx,ty);x.lineTo(bx+px*5.5,by+py*5.5);x.lineTo(bx-px*5.5,by-py*5.5);x.closePath();x.fill();
-  x.strokeStyle='#fff';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(bx,by);x.lineTo(hx,hy);x.stroke();
+  x.fillStyle='#fff';
+  x.beginPath();x.moveTo(tx,ty);x.lineTo(bx+px*5.5,by+py*5.5);x.lineTo(bx-px*5.5,by-py*5.5);x.closePath();x.fill();
+  x.strokeStyle='#fff';x.lineWidth=7;x.lineCap='round';
+  x.beginPath();x.moveTo(bx,by);x.lineTo(hx,hy);x.stroke();
   x.shadowBlur=0;
 }
-
-function updKnifeUI(){
-  $('knife-stage').innerText=knife.stage;
-  $('knife-count').innerText=`${knife.thisStage}/${knife.needed}`;
-  $('knife-score-display').innerText=knife.score;
-}
-
 async function showKnifeOver(){
   $('knife-final-score').innerText=knife.score;
   $('knife-final-stage').innerText=knife.stage;
@@ -1170,12 +1276,10 @@ async function showKnifeOver(){
     currentUserData.stars=knife.score;
   }
 }
-
 function restartKnifeGame(){
   $('knife-gameover').classList.remove('active');
-  resetKnife();
+  resetKnifeFull();
 }
-
 function closeKnifeGame(){
   $('knife-screen').classList.remove('active');
   $('knife-gameover').classList.remove('active');
