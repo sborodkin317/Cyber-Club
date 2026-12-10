@@ -203,7 +203,6 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .announcement-title{font-family:'Cinzel',serif;font-size:20px;font-weight:900;color:#fff;letter-spacing:6px;margin-bottom:18px;text-shadow:0 0 15px #fff,0 0 30px rgba(255,255,255,.5)}
 .announcement-star{font-size:76px;line-height:1;margin:5px 0 15px;filter:drop-shadow(0 0 20px rgba(255,255,255,.8)) drop-shadow(0 0 40px rgba(255,255,255,.4));animation:starPulse 1.5s infinite alternate}
 @keyframes starPulse{0%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(255,255,255,.6))}100%{transform:scale(1.12);filter:drop-shadow(0 0 30px rgba(255,255,255,.9)) drop-shadow(0 0 60px rgba(255,255,255,.6))}}
-.announcement-place{font-family:'Cinzel',serif;font-size:42px;font-weight:900;color:#fff;letter-spacing:8px;line-height:1;text-shadow:0 0 20px #fff,0 0 40px #fff,0 0 80px rgba(255,255,255,.5);animation:textPulse 2s infinite alternate;margin-bottom:8px}
 .announcement-subtitle{font-family:'Courier New',monospace;font-size:12px;letter-spacing:4px;color:#888;text-transform:uppercase;margin-bottom:25px}
 .announcement-prize{font-family:'Cinzel',serif;font-size:34px;font-weight:900;color:#ffd700;letter-spacing:4px;line-height:1;text-shadow:0 0 15px #ffd700,0 0 30px rgba(255,215,0,.6);margin-bottom:8px;animation:goldPulse 2s infinite alternate}
 @keyframes goldPulse{0%{text-shadow:0 0 15px #ffd700,0 0 30px rgba(255,215,0,.6)}100%{text-shadow:0 0 25px #ffd700,0 0 50px rgba(255,215,0,.9),0 0 80px rgba(255,215,0,.5)}}
@@ -245,8 +244,6 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .quest-claim-btn{width:100%;margin-top:10px;padding:10px;background:#00ff88;color:#000;border:2px solid #00ff88;border-radius:8px;font-family:'Montserrat';font-weight:900;font-size:13px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;box-shadow:0 0 20px rgba(0,255,136,.7);animation:claimPulse 1.5s infinite alternate}
 @keyframes claimPulse{0%{box-shadow:0 0 15px rgba(0,255,136,.5)}100%{box-shadow:0 0 30px rgba(0,255,136,1)}}
 .quest-claim-btn:active{transform:scale(.96)}
-
-/* ===== GAME SELECT SCREEN ===== */
 .game-select-container{width:100%;max-width:400px;background:linear-gradient(180deg,#0a0a0a,#030303);border:2px solid #fff;border-radius:16px;padding:30px 20px;box-shadow:0 0 40px rgba(255,255,255,.3);text-align:center;animation:gameSelectIn .4s ease}
 @keyframes gameSelectIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .game-select-title{font-family:'Cinzel',serif;font-size:22px;letter-spacing:5px;color:#fff;margin-bottom:25px;text-shadow:0 0 15px #fff}
@@ -258,8 +255,6 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .knife-btn .neon-text{color:#ff00ff!important;text-shadow:0 0 10px #ff00ff,0 0 20px #ff00ff!important}
 .knife-btn .neon-text::before,.knife-btn .neon-text::after{color:#ff00ff!important;text-shadow:0 0 10px #ff00ff!important}
 .knife-btn:hover,.knife-btn:active{box-shadow:0 0 50px rgba(255,0,255,1),inset 0 0 40px rgba(255,0,255,.6)!important;background:#330033!important}
-
-/* ===== KNIFE HIT GAME ===== */
 #knife-screen{position:fixed;inset:0;z-index:300;background:#000;display:none;touch-action:none}
 #knife-screen.active{display:block}
 #knife-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
@@ -280,8 +275,8 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 .knife-over-stat-label{font-size:9px;letter-spacing:2px;color:#666;margin-bottom:6px}
 .knife-over-stat-val{font-family:'Cinzel',serif;font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 10px #fff}
 .knife-over-stat-val.pink{color:#ff00ff;text-shadow:0 0 15px #ff00ff,0 0 30px rgba(255,0,255,.6)}
-.knife-overlay .restart-btn{opacity:0;animation:knifeFadeUp .5s ease .8s forwards}
-.knife-overlay .restart-btn:nth-of-type(2){animation-delay:1s}
+.restart-btn{background:transparent;color:#fff;border:2px solid #fff;padding:12px 20px;font-family:'Montserrat';font-weight:900;letter-spacing:2px;cursor:pointer;text-transform:uppercase;box-shadow:0 0 15px rgba(255,255,255,.4);transition:.2s;border-radius:8px}
+.restart-btn:hover,.restart-btn:active{background:#fff;color:#000;box-shadow:0 0 25px rgba(255,255,255,.8)}
 </style>
 </head>
 <body>
@@ -357,7 +352,6 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 <button onclick="showGameSelect()" class="neon-btn main-btn play-btn"><span class="neon-text play-text" data-text="ИГРАТЬ">ИГРАТЬ</span></button>
 </div>
 
-<!-- ===== GAME SELECT ===== -->
 <div id="game-select-screen" class="full-screen-overlay">
 <div class="game-select-container">
 <div class="game-select-title">ВЫБЕРИ ИГРУ</div>
@@ -369,11 +363,10 @@ html,body{font-family:'Montserrat',sans-serif;background-color:var(--bg-color);c
 <span class="neon-text" data-text="KNIFE HIT">KNIFE HIT</span>
 </button>
 </div>
-<button class="restart-btn" style="width:100%;margin-top:10px;padding:15px;background:transparent;border:2px solid #666;color:#888;font-family:'Montserrat';font-weight:900;letter-spacing:2px;cursor:pointer;border-radius:8px;text-transform:uppercase;" onclick="closeGameSelect()">ЗАКРЫТЬ</button>
+<button class="restart-btn" style="width:100%;margin-top:10px" onclick="closeGameSelect()">ЗАКРЫТЬ</button>
 </div>
 </div>
 
-<!-- ===== KNIFE HIT GAME ===== -->
 <div id="knife-screen">
 <canvas id="knife-canvas"></canvas>
 <div class="knife-header">
@@ -638,12 +631,8 @@ function updateSidebarUser(){
 async function loadUserData(){
   if(!currentUser){updateSidebarUser();return;}
   const{data,error}=await supabaseClient.from('bb_users').select('*').eq('username',currentUser).maybeSingle();
-  if(data&&!error){
-    await checkDailyReset(data);
-    currentUserData=data;
-  }else{
-    currentUser=null;localStorage.removeItem('bb_current_user');
-  }
+  if(data&&!error){await checkDailyReset(data);currentUserData=data;}
+  else{currentUser=null;localStorage.removeItem('bb_current_user');}
   updateSidebarUser();
 }
 
@@ -658,13 +647,10 @@ async function checkDailyReset(userData){
     userData.yesterday_score=userData.daily_score||0;
     userData.yesterday_date=yesterday;
   }else{
-    updates.yesterday_score=0;
-    updates.yesterday_date=null;
-    userData.yesterday_score=0;
-    userData.yesterday_date=null;
+    updates.yesterday_score=0;updates.yesterday_date=null;
+    userData.yesterday_score=0;userData.yesterday_date=null;
   }
-  userData.daily_score=0;
-  userData.daily_date=today;
+  userData.daily_score=0;userData.daily_date=today;
   await supabaseClient.from('bb_users').update(updates).eq('username',currentUser);
   return true;
 }
@@ -705,7 +691,6 @@ function switchAuthTab(tab){
 }
 function closeAuth(){document.getElementById('auth-screen').classList.remove('active');}
 
-/* ======== GAME SELECTION ======== */
 function showGameSelect(){
   document.getElementById('sidebar').classList.remove('open');
   if(!currentUser){pendingGameIntent='select';document.getElementById('auth-screen').classList.add('active');return;}
@@ -755,11 +740,8 @@ async function handleLogin(){
     if(pendingGameIntent==='select'){
       document.getElementById('main-menu').style.display='none';
       document.getElementById('game-select-screen').classList.add('active');
-    }else if(pendingGameIntent==='knife'){
-      startKnifeGame();
-    }else{
-      startGame();
-    }
+    }else if(pendingGameIntent==='knife'){startKnifeGame();}
+    else{startGame();}
     pendingGameIntent=null;
   }else{showAuthError("INVALID PASSWORD");}
 }
@@ -787,11 +769,8 @@ async function handleRegister(){
   if(pendingGameIntent==='select'){
     document.getElementById('main-menu').style.display='none';
     document.getElementById('game-select-screen').classList.add('active');
-  }else if(pendingGameIntent==='knife'){
-    startKnifeGame();
-  }else{
-    startGame();
-  }
+  }else if(pendingGameIntent==='knife'){startKnifeGame();}
+  else{startGame();}
   pendingGameIntent=null;
 }
 
@@ -816,13 +795,10 @@ function showAuthError(msg){document.getElementById('auth-error').innerText=`[ER
 
 function getAccountAge(createdAtStr){
   if(!createdAtStr)return 'ТОЛЬКО ЧТО';
-  const created=new Date(createdAtStr).getTime();
-  const now=Date.now();
+  const created=new Date(createdAtStr).getTime();const now=Date.now();
   const diffSec=Math.floor((now-created)/1000);
   if(diffSec<60)return 'ТОЛЬКО ЧТО';
-  const d=Math.floor(diffSec/86400);
-  const h=Math.floor((diffSec%86400)/3600);
-  const m=Math.floor((diffSec%3600)/60);
+  const d=Math.floor(diffSec/86400);const h=Math.floor((diffSec%86400)/3600);const m=Math.floor((diffSec%3600)/60);
   if(d>0)return `${d}д ${h}ч`;
   if(h>0)return `${h}ч ${m}м`;
   return `${m}м`;
@@ -860,17 +836,12 @@ const QUESTS=[
   {id:'perfect_3',name:'PERFECT CLEAR x3',target:3,reward:8,neon:false,getProgress:d=>d.wins||0}
 ];
 
-function getClaimedQuests(){
-  try{return JSON.parse(currentUserData?.claimed_quests||'[]');}catch(e){return[];}
-}
+function getClaimedQuests(){try{return JSON.parse(currentUserData?.claimed_quests||'[]');}catch(e){return[];}}
 
 async function showQuests(){
   document.getElementById('sidebar').classList.remove('open');
   if(!currentUser){document.getElementById('auth-screen').classList.add('active');return;}
-  if(!currentUserData){
-    const{data}=await supabaseClient.from('bb_users').select('*').eq('username',currentUser).maybeSingle();
-    if(data)currentUserData=data;
-  }
+  if(!currentUserData){const{data}=await supabaseClient.from('bb_users').select('*').eq('username',currentUser).maybeSingle();if(data)currentUserData=data;}
   document.getElementById('main-menu').style.display='none';
   document.getElementById('profile-screen').classList.remove('active');
   document.getElementById('leaderboard-screen').classList.remove('active');
@@ -880,7 +851,6 @@ async function showQuests(){
   renderQuests();
   if(tg)tg.HapticFeedback.impactOccurred('light');
 }
-
 function closeQuests(){document.getElementById('quests-screen').classList.remove('active');document.getElementById('main-menu').style.display='flex';}
 
 function renderQuests(){
@@ -957,7 +927,6 @@ async function startGame(){
   const gs=document.getElementById('game-screen');
   gs.classList.remove('game-screen-shake');
   document.getElementById('go-text').classList.remove('glitching');
-
   document.getElementById('auth-screen').classList.remove('active');
   document.getElementById('game-screen').classList.add('active');
   document.getElementById('game-over').classList.remove('active');
@@ -1047,7 +1016,7 @@ function canPlaceAllSequentially(pieces,startBoard){
 function canPlacePieceOnBoard(shape,row,col,b){
   for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++)if(shape[r][c]===1){
     const br=row+r,bc=col+c;
-    if(br<0||bc<0||br>=boardSize||bc>=boardSize||b[br][bc]===1)return false; 
+    if(br<0||bc<0||br>=boardSize||bc>=boardSize||b[br][bc]===1)return false;
   }
   return true;
 }
@@ -1064,27 +1033,21 @@ function renderBoard(){
 
 function renderTray(){
   const trayEl=document.getElementById('tray');trayEl.innerHTML='';
-  const grid = document.getElementById('grid');
-  const sampleCell = grid.querySelector('.cell');
-  
-  const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
-  const maxPieceWidth = window.innerWidth * 0.95 / 3 - 20;
-  const scale = Math.min(1, maxPieceWidth / (4 * cellWidth + 6));
-  
+  const grid=document.getElementById('grid');
+  const sampleCell=grid.querySelector('.cell');
+  const cellWidth=sampleCell?sampleCell.getBoundingClientRect().width:32;
+  const maxPieceWidth=window.innerWidth*0.95/3-20;
+  const scale=Math.min(1,maxPieceWidth/(4*cellWidth+6));
   availablePieces.forEach((pieceObj,index)=>{
     if(pieceObj.placed)return;
     const pieceEl=document.createElement('div');pieceEl.className='piece';
     const shape=pieceObj.shape;
-    
-    pieceEl.style.gridTemplateColumns=`repeat(${shape[0].length}, ${cellWidth * scale}px)`;
-    pieceEl.style.gap = '2px';
-    
+    pieceEl.style.gridTemplateColumns=`repeat(${shape[0].length}, ${cellWidth*scale}px)`;
+    pieceEl.style.gap='2px';
     for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++){
       const block=document.createElement('div');
-      block.style.width = `${cellWidth * scale}px`;
-      block.style.height = `${cellWidth * scale}px`;
-      if(shape[r][c]===1)block.className='block';
-      else block.style.visibility='hidden';
+      block.style.width=`${cellWidth*scale}px`;block.style.height=`${cellWidth*scale}px`;
+      if(shape[r][c]===1)block.className='block';else block.style.visibility='hidden';
       pieceEl.appendChild(block);
     }
     pieceEl.addEventListener('pointerdown',(e)=>startDrag(e,index,pieceEl,shape));
@@ -1093,120 +1056,80 @@ function renderTray(){
 }
 
 function startDrag(e,index,pieceEl,shape){
-  if(isAnimating || draggedPieceInfo)return;
+  if(isAnimating||draggedPieceInfo)return;
   e.preventDefault();
   if(tg)tg.HapticFeedback.selectionChanged();
   lastTargetRow=-1;lastTargetCol=-1;
-  
-  let fbr=-1, fbc=-1;
-  let firstBlockEl = null;
+  let fbr=-1,fbc=-1;let firstBlockEl=null;
   for(let r=0;r<shape.length;r++){
     for(let c=0;c<shape[0].length;c++){
-      if(shape[r][c]===1){
-        fbr=r; fbc=c;
-        firstBlockEl = pieceEl.children[r * shape[0].length + c];
-        break;
-      }
+      if(shape[r][c]===1){fbr=r;fbc=c;firstBlockEl=pieceEl.children[r*shape[0].length+c];break;}
     }
-    if(fbr !== -1) break;
+    if(fbr!==-1)break;
   }
-  if(!firstBlockEl) return;
-  
-  const blockRect = firstBlockEl.getBoundingClientRect();
-  const grid = document.getElementById('grid');
-  const sampleCell = grid.querySelector('.cell');
-  const cellWidth = sampleCell ? sampleCell.getBoundingClientRect().width : 32;
-  
-  const scale = blockRect.width / cellWidth;
-  const offsetX = (e.clientX - blockRect.left) / scale;
-  const offsetY = (e.clientY - blockRect.top) / scale;
-  
-  const gridRect = grid.getBoundingClientRect();
-  const gap = 2;
-  const step = cellWidth + gap;
-  const contentWidth = gridRect.width - 12;
-  
-  draggedPieceInfo = {
-    index, shape, el: pieceEl, offsetX, offsetY, firstBlockRow: fbr, firstBlockCol: fbc, 
-    gridRect, cellWidth, step, contentWidth
-  };
-  
-  dragGhostEl = document.createElement('div');
-  dragGhostEl.className = 'dragging-piece';
-  dragGhostEl.style.gridTemplateColumns = `repeat(${shape[0].length}, ${cellWidth}px)`;
-  dragGhostEl.style.gap = `${gap}px`;
-  
-  for(let r=0;r<shape.length;r++){
-    for(let c=0;c<shape[0].length;c++){
-      const block = document.createElement('div');
-      block.style.width = `${cellWidth}px`;
-      block.style.height = `${cellWidth}px`;
-      if(shape[r][c]===1) block.className = 'block';
-      else block.style.visibility = 'hidden';
-      dragGhostEl.appendChild(block);
-    }
+  if(!firstBlockEl)return;
+  const blockRect=firstBlockEl.getBoundingClientRect();
+  const grid=document.getElementById('grid');
+  const sampleCell=grid.querySelector('.cell');
+  const cellWidth=sampleCell?sampleCell.getBoundingClientRect().width:32;
+  const scale=blockRect.width/cellWidth;
+  const offsetX=(e.clientX-blockRect.left)/scale;
+  const offsetY=(e.clientY-blockRect.top)/scale;
+  const gridRect=grid.getBoundingClientRect();
+  const gap=2;const step=cellWidth+gap;
+  const contentWidth=gridRect.width-12;
+  draggedPieceInfo={index,shape,el:pieceEl,offsetX,offsetY,firstBlockRow:fbr,firstBlockCol:fbc,gridRect,cellWidth,step,contentWidth};
+  dragGhostEl=document.createElement('div');
+  dragGhostEl.className='dragging-piece';
+  dragGhostEl.style.gridTemplateColumns=`repeat(${shape[0].length}, ${cellWidth}px)`;
+  dragGhostEl.style.gap=`${gap}px`;
+  for(let r=0;r<shape.length;r++)for(let c=0;c<shape[0].length;c++){
+    const block=document.createElement('div');
+    block.style.width=`${cellWidth}px`;block.style.height=`${cellWidth}px`;
+    if(shape[r][c]===1)block.className='block';else block.style.visibility='hidden';
+    dragGhostEl.appendChild(block);
   }
-  
   pieceEl.classList.add('hidden-piece');
   document.body.appendChild(dragGhostEl);
-  
-  updateGhostPosition(e.clientX, e.clientY);
-  document.addEventListener('pointermove', onDragMove, {passive:false});
-  window.addEventListener('pointerup', onDragEnd);
-  window.addEventListener('pointercancel', onDragEnd);
+  updateGhostPosition(e.clientX,e.clientY);
+  document.addEventListener('pointermove',onDragMove,{passive:false});
+  window.addEventListener('pointerup',onDragEnd);
+  window.addEventListener('pointercancel',onDragEnd);
 }
 
-let dragRafId = null;
-let dragLastX = 0, dragLastY = 0;
+let dragRafId=null;
+let dragLastX=0,dragLastY=0;
 
 function updateGhostPosition(x,y){
-  if(!dragGhostEl || !draggedPieceInfo)return;
-  const ghostX = x - draggedPieceInfo.offsetX;
-  const ghostY = y - draggedPieceInfo.offsetY - 80;
-  ghostPos.x = ghostX;
-  ghostPos.y = ghostY;
-  dragGhostEl.style.transform = `translate3d(${ghostX}px, ${ghostY}px, 0)`;
+  if(!dragGhostEl||!draggedPieceInfo)return;
+  const ghostX=x-draggedPieceInfo.offsetX;
+  const ghostY=y-draggedPieceInfo.offsetY-80;
+  ghostPos.x=ghostX;ghostPos.y=ghostY;
+  dragGhostEl.style.transform=`translate3d(${ghostX}px, ${ghostY}px, 0)`;
 }
 
-function processDragFrame(){
-  dragRafId = null;
-  if(!draggedPieceInfo) return;
-  updateGhostPosition(dragLastX, dragLastY);
-  highlightPlacement();
-}
+function processDragFrame(){dragRafId=null;if(!draggedPieceInfo)return;updateGhostPosition(dragLastX,dragLastY);highlightPlacement();}
 
 function onDragMove(e){
   if(!draggedPieceInfo)return;
   e.preventDefault();
-  dragLastX = e.clientX;
-  dragLastY = e.clientY;
-  if(!dragRafId){
-    dragRafId = requestAnimationFrame(processDragFrame);
-  }
+  dragLastX=e.clientX;dragLastY=e.clientY;
+  if(!dragRafId){dragRafId=requestAnimationFrame(processDragFrame);}
 }
 
 function getTargetCell(){
   if(!draggedPieceInfo)return null;
   const info=draggedPieceInfo;
-  const blockSize=info.cellWidth;
-  const step=info.step;
-  
-  const cx = ghostPos.x + info.firstBlockCol * step + blockSize/2;
-  const cy = ghostPos.y + info.firstBlockRow * step + blockSize/2;
-  
-  const gridStartX = info.gridRect.left + 6;
-  const gridStartY = info.gridRect.top + 6;
-  
-  const rx = cx - gridStartX;
-  const ry = cy - gridStartY;
-  
-  if(rx < 0 || ry < 0 || rx >= info.contentWidth || ry >= info.contentWidth) return null;
-  
-  const col = Math.floor(rx / step);
-  const row = Math.floor(ry / step);
-  
-  if(row < 0 || row >= boardSize || col < 0 || col >= boardSize) return null;
-  return {row, col};
+  const blockSize=info.cellWidth;const step=info.step;
+  const cx=ghostPos.x+info.firstBlockCol*step+blockSize/2;
+  const cy=ghostPos.y+info.firstBlockRow*step+blockSize/2;
+  const gridStartX=info.gridRect.left+6;
+  const gridStartY=info.gridRect.top+6;
+  const rx=cx-gridStartX;const ry=cy-gridStartY;
+  if(rx<0||ry<0||rx>=info.contentWidth||ry>=info.contentWidth)return null;
+  const col=Math.floor(rx/step);const row=Math.floor(ry/step);
+  if(row<0||row>=boardSize||col<0||col>=boardSize)return null;
+  return{row,col};
 }
 
 function highlightPlacement(){
@@ -1230,49 +1153,31 @@ function highlightPlacement(){
 function clearHighlights(){highlightedCells.forEach(cell=>cell.classList.remove('valid-placement','invalid-placement'));highlightedCells=[];}
 
 function onDragEnd(e){
-  if(!draggedPieceInfo) return;
-
-  if(dragRafId){
-    cancelAnimationFrame(dragRafId);
-    dragRafId = null;
-  }
-
-  const target = getTargetCell();
-  let placed = false;
-
+  if(!draggedPieceInfo)return;
+  if(dragRafId){cancelAnimationFrame(dragRafId);dragRafId=null;}
+  const target=getTargetCell();
+  let placed=false;
   if(target){
-    const shape = draggedPieceInfo.shape;
-    const startRow = target.row - draggedPieceInfo.firstBlockRow;
-    const startCol = target.col - draggedPieceInfo.firstBlockCol;
-
-    if(startRow >= 0 && startCol >= 0 && startRow + shape.length <= boardSize && startCol + shape[0].length <= boardSize){
-      if(canPlacePieceOnBoard(shape, startRow, startCol, board)){
-        placePiece(shape, startRow, startCol);
-        availablePieces[draggedPieceInfo.index].placed = true;
-        placed = true;
+    const shape=draggedPieceInfo.shape;
+    const startRow=target.row-draggedPieceInfo.firstBlockRow;
+    const startCol=target.col-draggedPieceInfo.firstBlockCol;
+    if(startRow>=0&&startCol>=0&&startRow+shape.length<=boardSize&&startCol+shape[0].length<=boardSize){
+      if(canPlacePieceOnBoard(shape,startRow,startCol,board)){
+        placePiece(shape,startRow,startCol);
+        availablePieces[draggedPieceInfo.index].placed=true;
+        placed=true;
       }
     }
   }
-
   clearHighlights();
-  if(dragGhostEl && dragGhostEl.parentNode){
-    dragGhostEl.parentNode.removeChild(dragGhostEl);
-  }
-  dragGhostEl = null;
-
-  if(draggedPieceInfo && draggedPieceInfo.el){
-    draggedPieceInfo.el.classList.remove('hidden-piece');
-  }
-  draggedPieceInfo = null;
-
-  document.removeEventListener('pointermove', onDragMove);
-  window.removeEventListener('pointerup', onDragEnd);
-  window.removeEventListener('pointercancel', onDragEnd);
-
-  if(placed){
-    if(tg) tg.HapticFeedback.impactOccurred('medium');
-    checkLinesAndAnimate();
-  }
+  if(dragGhostEl&&dragGhostEl.parentNode){dragGhostEl.parentNode.removeChild(dragGhostEl);}
+  dragGhostEl=null;
+  if(draggedPieceInfo&&draggedPieceInfo.el){draggedPieceInfo.el.classList.remove('hidden-piece');}
+  draggedPieceInfo=null;
+  document.removeEventListener('pointermove',onDragMove);
+  window.removeEventListener('pointerup',onDragEnd);
+  window.removeEventListener('pointercancel',onDragEnd);
+  if(placed){if(tg)tg.HapticFeedback.impactOccurred('medium');checkLinesAndAnimate();}
 }
 
 function placePiece(shape,row,col){
@@ -1362,11 +1267,7 @@ function animateScoreTo(targetScore){
   const start=currentDisplayedScore;
   const duration=400;
   const startTime=performance.now();
-  if(targetScore>start){
-    scoreEl.classList.remove('score-pop');
-    void scoreEl.offsetWidth;
-    scoreEl.classList.add('score-pop');
-  }
+  if(targetScore>start){scoreEl.classList.remove('score-pop');void scoreEl.offsetWidth;scoreEl.classList.add('score-pop');}
   function updateNumber(currentTime){
     const elapsed=currentTime-startTime;
     const progress=Math.min(elapsed/duration,1);
@@ -1385,9 +1286,7 @@ function updateScoreUI(){
   if(lineCombo>0){
     comboEl.innerText=missedMoves>0?`x${lineCombo} (${3-missedMoves}/3)`:`x${lineCombo}`;
     comboEl.style.color='#fff';comboEl.style.textShadow='0 0 15px #fff, 0 0 30px #fff';
-  }else{
-    comboEl.innerText=`x0`;comboEl.style.color='#555';comboEl.style.textShadow='none';
-  }
+  }else{comboEl.innerText=`x0`;comboEl.style.color='#555';comboEl.style.textShadow='none';}
 }
 
 function checkGameState(){
@@ -1404,81 +1303,63 @@ function checkGameState(){
 }
 
 async function gameOver(){
-  const prevBest = currentUserData?.max_score || 0;
-  const isNewRecord = score > prevBest;
-  const perfectsThisRun = perfectClearCombo;
-
-  const titleEl = document.getElementById('go-text');
-  titleEl.classList.remove('glitching');
-  titleEl.innerHTML = '';
-  const word = 'GAME OVER';
-  [...word].forEach((ch, i) => {
-    const span = document.createElement('span');
-    span.className = 'go-letter';
-    span.textContent = ch === ' ' ? '\u00A0' : ch;
-    span.style.animationDelay = (0.95 + i * 0.07) + 's';
+  const prevBest=currentUserData?.max_score||0;
+  const isNewRecord=score>prevBest;
+  const perfectsThisRun=perfectClearCombo;
+  const titleEl=document.getElementById('go-text');
+  titleEl.classList.remove('glitching');titleEl.innerHTML='';
+  const word='GAME OVER';
+  [...word].forEach((ch,i)=>{
+    const span=document.createElement('span');
+    span.className='go-letter';
+    span.textContent=ch===' '?'\u00A0':ch;
+    span.style.animationDelay=(0.95+i*0.07)+'s';
     titleEl.appendChild(span);
   });
-
-  const perfectEl = document.getElementById('go-perfect-count');
-  perfectEl.textContent = perfectsThisRun;
-  perfectEl.className = 'go-stat-val' + (perfectsThisRun > 0 ? ' gold' : '');
-
-  const bestEl = document.getElementById('go-best-score');
-  bestEl.textContent = isNewRecord ? '★ NEW' : prevBest.toLocaleString();
-  bestEl.className = 'go-stat-val' + (isNewRecord ? ' red' : '');
-
-  const flash = document.createElement('div');
-  flash.className = 'go-flash';
+  const perfectEl=document.getElementById('go-perfect-count');
+  perfectEl.textContent=perfectsThisRun;
+  perfectEl.className='go-stat-val'+(perfectsThisRun>0?' gold':'');
+  const bestEl=document.getElementById('go-best-score');
+  bestEl.textContent=isNewRecord?'★ NEW':prevBest.toLocaleString();
+  bestEl.className='go-stat-val'+(isNewRecord?' red':'');
+  const flash=document.createElement('div');
+  flash.className='go-flash';
   document.body.appendChild(flash);
-  requestAnimationFrame(() => flash.classList.add('active'));
-  setTimeout(() => { if (flash.parentNode) flash.remove(); }, 800);
-
-  const gs = document.getElementById('game-screen');
-  gs.classList.remove('game-screen-shake');
-  void gs.offsetWidth;
-  gs.classList.add('game-screen-shake');
-
-  for (let r = 0; r < boardSize; r++) {
-    for (let c = 0; c < boardSize; c++) {
-      if (board[r][c] === 1) {
-        const cell = cellElements[r * boardSize + c];
-        if (cell) {
-          cell.style.animationDelay = (Math.random() * 0.3) + 's';
-          cell.classList.add('go-dissolve');
-        }
-      }
+  requestAnimationFrame(()=>flash.classList.add('active'));
+  setTimeout(()=>{if(flash.parentNode)flash.remove();},800);
+  const gs=document.getElementById('game-screen');
+  gs.classList.remove('game-screen-shake');void gs.offsetWidth;gs.classList.add('game-screen-shake');
+  for(let r=0;r<boardSize;r++)for(let c=0;c<boardSize;c++){
+    if(board[r][c]===1){
+      const cell=cellElements[r*boardSize+c];
+      if(cell){cell.style.animationDelay=(Math.random()*0.3)+'s';cell.classList.add('go-dissolve');}
     }
   }
-
-  if (tg) {
+  if(tg){
     tg.HapticFeedback.notificationOccurred('error');
-    setTimeout(() => tg.HapticFeedback.impactOccurred('heavy'), 150);
-    setTimeout(() => tg.HapticFeedback.impactOccurred('medium'), 400);
-    setTimeout(() => tg.HapticFeedback.impactOccurred('light'), 900);
+    setTimeout(()=>tg.HapticFeedback.impactOccurred('heavy'),150);
+    setTimeout(()=>tg.HapticFeedback.impactOccurred('medium'),400);
+    setTimeout(()=>tg.HapticFeedback.impactOccurred('light'),900);
   }
-
-  setTimeout(() => {
+  setTimeout(()=>{
     stopGameMatrix();
     document.getElementById('game-over').classList.add('active');
-    setTimeout(() => animateFinalScore(score), 1500);
-    setTimeout(() => titleEl.classList.add('glitching'), 1600);
-  }, 600);
-
+    setTimeout(()=>animateFinalScore(score),1500);
+    setTimeout(()=>titleEl.classList.add('glitching'),1600);
+  },600);
   saveGameStats();
 }
 
 function animateFinalScore(target){
-  const el = document.getElementById('final-score-val');
-  if (!el) return;
-  const start = performance.now();
-  const duration = 1400;
+  const el=document.getElementById('final-score-val');
+  if(!el)return;
+  const start=performance.now();const duration=1400;
   function step(now){
-    const p = Math.min((now - start) / duration, 1);
-    const ease = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.floor(target * ease).toLocaleString();
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = target.toLocaleString();
+    const p=Math.min((now-start)/duration,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(target*ease).toLocaleString();
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target.toLocaleString();
   }
   requestAnimationFrame(step);
 }
@@ -1488,36 +1369,21 @@ async function saveGameStats(){
   const today=new Date().toISOString().slice(0,10);
   const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
   const updates={};
-
   if(currentUserData.daily_date!==today){
-    updates.daily_date=today;
-    updates.daily_score=score;
+    updates.daily_date=today;updates.daily_score=score;
     if(currentUserData.daily_date===yesterday){
       updates.yesterday_score=currentUserData.daily_score||0;
       updates.yesterday_date=yesterday;
       currentUserData.yesterday_score=currentUserData.daily_score||0;
       currentUserData.yesterday_date=yesterday;
     }else{
-      updates.yesterday_score=0;
-      updates.yesterday_date=null;
-      currentUserData.yesterday_score=0;
-      currentUserData.yesterday_date=null;
+      updates.yesterday_score=0;updates.yesterday_date=null;
+      currentUserData.yesterday_score=0;currentUserData.yesterday_date=null;
     }
-    currentUserData.daily_date=today;
-    currentUserData.daily_score=score;
-  }else if(score>(currentUserData.daily_score||0)){
-    updates.daily_score=score;
-    currentUserData.daily_score=score;
-  }
-
-  if(score>(currentUserData.max_score||0)){
-    updates.max_score=score;
-    currentUserData.max_score=score;
-  }
-
-  if(Object.keys(updates).length>0){
-    await supabaseClient.from('bb_users').update(updates).eq('username',currentUser);
-  }
+    currentUserData.daily_date=today;currentUserData.daily_score=score;
+  }else if(score>(currentUserData.daily_score||0)){updates.daily_score=score;currentUserData.daily_score=score;}
+  if(score>(currentUserData.max_score||0)){updates.max_score=score;currentUserData.max_score=score;}
+  if(Object.keys(updates).length>0){await supabaseClient.from('bb_users').update(updates).eq('username',currentUser);}
 }
 
 let currentLeaderboardTab='today';
@@ -1532,11 +1398,9 @@ async function showLeaderboard(){
   document.getElementById('game-select-screen').classList.remove('active');
   document.getElementById('leaderboard-screen').classList.add('active');
   stopGameMatrix();
-
   currentLeaderboardTab='today';
   document.getElementById('lb-tab-today').classList.add('active');
   document.getElementById('lb-tab-yesterday').classList.remove('active');
-
   await loadLeaderboardData('today');
   if(tg)tg.HapticFeedback.impactOccurred('light');
 }
@@ -1546,7 +1410,6 @@ function switchLeaderboardTab(tab){
   currentLeaderboardTab=tab;
   document.getElementById('lb-tab-today').classList.toggle('active',tab==='today');
   document.getElementById('lb-tab-yesterday').classList.toggle('active',tab==='yesterday');
-
   loadLeaderboardData(tab);
   if(tg)tg.HapticFeedback.impactOccurred('light');
 }
@@ -1555,51 +1418,22 @@ async function loadLeaderboardData(tab){
   const listContainer=document.getElementById('lb-list-container');
   const subtitle=document.getElementById('lb-subtitle');
   listContainer.innerHTML='<div class="loading-text">FETCHING DATA...</div>';
-
   const today=new Date().toISOString().slice(0,10);
   const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
-
   if(tab==='today'){
     subtitle.innerText='ОБНУЛЕНИЕ В 00:00';
-    const{data,error}=await supabaseClient
-      .from('bb_users')
-      .select('username, daily_score, created_at, has_crown')
-      .eq('daily_date',today)
-      .gt('daily_score',0)
-      .order('daily_score',{ascending:false})
-      .limit(10);
+    const{data,error}=await supabaseClient.from('bb_users').select('username, daily_score, created_at, has_crown').eq('daily_date',today).gt('daily_score',0).order('daily_score',{ascending:false}).limit(10);
     renderLeaderboardRows(listContainer,data,error,'daily_score',today);
-
-  } else {
+  }else{
     subtitle.innerText=`ПРОШЛЫЕ 3 ПОБЕДИТЕЛЯ (${yesterday})`;
     const[res1,res2]=await Promise.all([
-      supabaseClient.from('bb_users')
-        .select('username, yesterday_score, created_at, has_crown')
-        .eq('yesterday_date',yesterday)
-        .gt('yesterday_score',0)
-        .order('yesterday_score',{ascending:false})
-        .limit(3),
-      supabaseClient.from('bb_users')
-        .select('username, daily_score, created_at, has_crown')
-        .eq('daily_date',yesterday)
-        .gt('daily_score',0)
-        .order('daily_score',{ascending:false})
-        .limit(3)
+      supabaseClient.from('bb_users').select('username, yesterday_score, created_at, has_crown').eq('yesterday_date',yesterday).gt('yesterday_score',0).order('yesterday_score',{ascending:false}).limit(3),
+      supabaseClient.from('bb_users').select('username, daily_score, created_at, has_crown').eq('daily_date',yesterday).gt('daily_score',0).order('daily_score',{ascending:false}).limit(3)
     ]);
     const map=new Map();
-    (res1.data||[]).forEach(u=>map.set(u.username,{
-      username:u.username, score:u.yesterday_score,
-      created_at:u.created_at, has_crown:u.has_crown
-    }));
-    (res2.data||[]).forEach(u=>{
-      if(!map.has(u.username))map.set(u.username,{
-        username:u.username, score:u.daily_score,
-        created_at:u.created_at, has_crown:u.has_crown
-      });
-    });
-    const merged=Array.from(map.values())
-      .sort((a,b)=>b.score-a.score)
-      .slice(0,3);
+    (res1.data||[]).forEach(u=>map.set(u.username,{username:u.username,score:u.yesterday_score,created_at:u.created_at,has_crown:u.has_crown}));
+    (res2.data||[]).forEach(u=>{if(!map.has(u.username))map.set(u.username,{username:u.username,score:u.daily_score,created_at:u.created_at,has_crown:u.has_crown});});
+    const merged=Array.from(map.values()).sort((a,b)=>b.score-a.score).slice(0,3);
     renderLeaderboardRows(listContainer,merged,null,'score',yesterday);
   }
 }
@@ -1614,19 +1448,12 @@ function renderLeaderboardRows(container,data,error,scoreField,dateStr){
     const row=document.createElement('div');
     row.className='lb-row';
     if(index===0)row.classList.add('winner-1');
-
     let rankClass='';
-    if(index===0)rankClass='rank-1';
-    else if(index===1)rankClass='rank-2';
-    else if(index===2)rankClass='rank-3';
-
+    if(index===0)rankClass='rank-1';else if(index===1)rankClass='rank-2';else if(index===2)rankClass='rank-3';
     const scoreVal=entry[scoreField]||entry.score||0;
     const ageStr=entry.created_at?getAccountAge(entry.created_at):'';
-
-    let crownIcon = '';
-    if (entry.has_crown) crownIcon = ' 👑';
-    else if (index === 0) crownIcon = ' 👑';
-
+    let crownIcon='';
+    if(entry.has_crown)crownIcon=' 👑';else if(index===0)crownIcon=' 👑';
     row.innerHTML=`
       <div class="lb-rank ${rankClass}">#${index+1}</div>
       <div class="lb-name-container">
@@ -1640,10 +1467,7 @@ function renderLeaderboardRows(container,data,error,scoreField,dateStr){
   });
 }
 
-function closeLeaderboard(){
-  document.getElementById('leaderboard-screen').classList.remove('active');
-  document.getElementById('main-menu').style.display='flex';
-}
+function closeLeaderboard(){document.getElementById('leaderboard-screen').classList.remove('active');document.getElementById('main-menu').style.display='flex';}
 
 const canvas=document.getElementById('matrix-canvas');
 const ctx=canvas.getContext('2d');
@@ -1708,4 +1532,26 @@ function updateRouletteUI(){
     const m=Math.floor((remaining%3600000)/60000);
     const s=Math.floor((remaining%60000)/1000);
     btn.disabled=true;btn.style.opacity=0.35;btn.style.cursor='not-allowed';btn.innerText='НЕДОСТУПНО';
-    timer.innerText=`⏳ Следующая попытка через ${h}ч ${m}м ${s
+    timer.innerText=`⏳ Следующая попытка через ${h}ч ${m}м ${s}с`;
+  }else{
+    btn.disabled=false;btn.style.opacity=1;btn.style.cursor='pointer';
+    if(!isSpinning)btn.innerText='КРУТИТЬ';
+    timer.innerText='🎁 Готово к вращению!';
+  }
+}
+
+async function spinRoulette(){
+  if(isSpinning||!currentUserData)return;
+  const lastSpin=currentUserData.last_roulette?new Date(currentUserData.last_roulette):null;
+  if(lastSpin&&(new Date()-lastSpin)<24*60*60*1000){updateRouletteUI();return;}
+  isSpinning=true;
+  const btn=document.getElementById('spin-btn');
+  const resultEl=document.getElementById('roulette-result');
+  btn.disabled=true;btn.innerText='ВРАЩЕНИЕ...';resultEl.innerText='';
+  const wheel=document.getElementById('roulette-wheel');
+  let segmentIndex=0;let resultType='shard';let shardAmount=1;
+  const rand=Math.random();
+  if(rand<0.01){resultType='crown';segmentIndex=11;}
+  else if(rand<0.06){resultType='big_shard';shardAmount=5;segmentIndex=9;}
+  else{resultType='shard';shardAmount=1;const shardIndices=[0,1,2,3,4,5,6,7,8,10];segmentIndex=shardIndices[Math.floor(Math.random()*shardIndices.length)];}
+  const targetBase=-(segment
